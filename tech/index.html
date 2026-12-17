@@ -207,6 +207,7 @@ section.block:first-of-type { border-top: none; }
 }
 .block-label { position: sticky; top: 7.5rem; align-self: start; }
 .note { font-size: 0.95rem; color: var(--ink-soft); margin: 1.8rem 0 0; }
+.keep { white-space: nowrap; }
 .scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
   color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
 @media (min-width: 62.01rem) { .note { grid-column: 2; } }
@@ -458,7 +459,7 @@ footer .wrap {
   <div class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Mechanism-informed inference for physical systems</span>
+        <span class="eyebrow">Mechanism-informed inference <span class="keep">for physical systems</span></span>
         <h1>The plant determines what the record can say.</h1>
         <p class="lede">Instrumented systems are measured under the conditions that suit operation, not the conditions that would identify their parameters. A quantity read off such a record can be far less determined than the single number it is reported as &mdash; and whether that is so is a question the physics can answer before any data is fitted.</p>
         <p class="lede ai">Specifications state the governing relations first, declare what varying flows, loads or temperatures make identifiable, and refuse a record that cannot carry the answer.</p>
