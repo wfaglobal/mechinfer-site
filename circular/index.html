@@ -293,6 +293,13 @@ em { font-style: italic; }
   text-transform: uppercase; color: var(--ink-faint); margin: 0 0 0.9rem;
 }
 .crew-label.second { margin-top: 2rem; }
+.steps.crew4, .steps.crew3 { gap: 0.85rem; }
+.steps.crew4 li, .steps.crew3 li { padding: 1.15rem 1.2rem 1.25rem; }
+.steps.crew4 h3, .steps.crew3 h3 {
+  font-size: 1rem; line-height: 1.25; margin-bottom: 0.45rem; text-wrap: balance;
+}
+.steps.crew4 p, .steps.crew3 p { font-size: 0.875rem; line-height: 1.5; text-wrap: pretty; }
+
 @media (max-width: 62rem) {
   .steps.crew4, .steps.crew3 { grid-template-columns: repeat(2, 1fr); }
 }
