@@ -286,6 +286,19 @@ em { font-style: italic; }
 /* ---- method ---- */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
 .steps li { background: var(--card); border: 1px solid var(--rule); padding: 1.8rem; }
+.steps.crew4 { grid-template-columns: repeat(4, 1fr); }
+.steps.crew3 { grid-template-columns: repeat(3, 1fr); }
+.crew-label {
+  font-family: var(--data); font-size: 0.72rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-faint); margin: 0 0 0.9rem;
+}
+.crew-label.second { margin-top: 2rem; }
+@media (max-width: 62rem) {
+  .steps.crew4, .steps.crew3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 44rem) {
+  .steps.crew4, .steps.crew3 { grid-template-columns: 1fr; }
+}
 .steps .glyph {
   display: inline-flex; align-items: center; justify-content: center;
   width: 2.8rem; height: 2.8rem; background: var(--teal-soft); margin-bottom: 1.2rem;
@@ -457,36 +470,42 @@ footer .wrap {
   <section class="block" id="framework">
     <div class="wrap">
       <div class="block-label"><span class="idx">01</span><h2>CREWESG</h2></div>
-      <ul class="steps">
-        <li>
-          <h3>Circular design</h3>
-          <p>Whether a product is designed so that its materials can re-enter use rather than leave the system.</p>
-        </li>
-        <li>
-          <h3>Resource efficiency</h3>
-          <p>How much material and energy a unit of output requires, and how much of it is recovered.</p>
-        </li>
-        <li>
-          <h3>Environmental responsibility</h3>
-          <p>Emissions, discharges and the burden placed on the surrounding environment.</p>
-        </li>
-        <li>
-          <h3>Waste reduction</h3>
-          <p>What leaves the process as waste, and what fraction of it is avoidable.</p>
-        </li>
-        <li>
-          <h3>Economic responsibility</h3>
-          <p>Whether the economics of the activity hold without externalising its costs.</p>
-        </li>
-        <li>
-          <h3>Social responsibility</h3>
-          <p>The effect on the people and communities the activity depends on.</p>
-        </li>
-        <li>
-          <h3>Governance</h3>
-          <p>Whether the structures exist to make any of the above accountable.</p>
-        </li>
-      </ul>
+      <div>
+        <p class="crew-label">CREW &middot; the circular dimensions</p>
+        <ul class="steps crew4">
+          <li>
+            <h3>Circular design</h3>
+            <p>Whether a product is designed so that its materials can re-enter use rather than leave the system.</p>
+          </li>
+          <li>
+            <h3>Resource efficiency</h3>
+            <p>How much material and energy a unit of output requires, and how much of it is recovered.</p>
+          </li>
+          <li>
+            <h3>Economic responsibility</h3>
+            <p>Whether the economics of the activity hold without externalising its costs.</p>
+          </li>
+          <li>
+            <h3>Waste reduction</h3>
+            <p>What leaves the process as waste, and what fraction of it is avoidable.</p>
+          </li>
+        </ul>
+        <p class="crew-label second">ESG &middot; steered towards circularity</p>
+        <ul class="steps crew3">
+          <li>
+            <h3>Environmental responsibility</h3>
+            <p>Emissions, discharges and the burden placed on the surrounding environment.</p>
+          </li>
+          <li>
+            <h3>Social responsibility</h3>
+            <p>The effect on the people and communities the activity depends on.</p>
+          </li>
+          <li>
+            <h3>Governance</h3>
+            <p>Whether the structures exist to make any of the above accountable.</p>
+          </li>
+        </ul>
+      </div>
       <p style="grid-column:2; font-size:0.95rem; color:var(--ink-soft); margin:1.8rem 0 0">CREWESG was set out in earlier published work by Ravi S. Bhagavatula. It steers conventional ESG towards circularity: the environmental, social and governance components remain, and four dimensions drawn from circular economy practice join them, aligned to the United Nations Sustainable Development Goals on industry and infrastructure, responsible consumption and production, and climate action.</p>
     </div>
   </section>
