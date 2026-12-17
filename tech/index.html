@@ -11,7 +11,7 @@
 <meta property="og:description" content="Mechanism-informed inference for instrumented physical systems: thermal and fluid systems, energy and ground systems, materials and infrastructure.">
 <meta name="twitter:card" content="summary_large_image">
 <title>MechInfer Tech</title>
-<meta name="description" content="MechInfer Tech: mechanism-informed inference for instrumented physical systems, with MechInfer Infra as its data centre product line.">
+<meta name="description" content="MechInfer Tech: mechanism-informed inference for instrumented physical systems, with MechInfer Infra as its data center product line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -211,7 +211,7 @@ section.block:first-of-type { border-top: none; }
 .scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
   color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
 @media (min-width: 62.01rem) { .note { grid-column: 2; } }
-/* phone legibility: nothing important set in faint grey or under 0.8rem */
+/* phone legibility: nothing important set in faint gray or under 0.8rem */
 @media (max-width: 44rem) {
   .fact .k { font-size: 0.92rem; color: var(--ink-soft); }
   .note { font-size: 1rem; }
@@ -345,7 +345,7 @@ em { font-style: italic; }
 .limits ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.9rem; }
 .limits li { color: var(--ink-soft); font-size: 0.98rem; }
 
-/* ---- enquiry band ---- */
+/* ---- inquiry band ---- */
 .band { background: var(--band); color: var(--band-ink); padding-block: 5.5rem; }
 .band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 5rem; align-items: start; }
 .band h2 { color: #7FC4C7; margin-bottom: 1.2rem; }
@@ -449,7 +449,7 @@ footer .wrap {
       <a href="#collaborate">Collaboration</a>
       <a class="page" href="/approach/">Approach</a>
       <a class="page" href="/bio/">Bio</a>
-      <a class="cta" href="#enquiries">Enquiries</a>
+      <a class="cta" href="#inquiries">Inquiries</a>
     </nav>
   </div>
 </header>
@@ -481,7 +481,7 @@ footer .wrap {
   <div class="intro">
     <div class="wrap">
       <p>Physical systems are an unusually good setting for this approach, because the mechanism is rarely in doubt. Heat transfer relations, transport equations and conservation laws are not contested. What is contested is whether a particular set of readings can pin down the parameters inside them.</p>
-      <p>That question is answerable in advance, from the physics and the design of the measurement, and it is the question this division is organised around.</p>
+      <p>That question is answerable in advance, from the physics and the design of the measurement, and it is the question this division is organized around.</p>
     </div>
   </div>
 
@@ -511,7 +511,7 @@ footer .wrap {
       <ul class="steps pair">
         <li>
           <h3>The product line</h3>
-          <p>Infra applies the division's work to data centre infrastructure management. It reads what a DCIM system already records to suggest likely causes, show how close each rack is to its limit, and direct inspections. It needs no new hardware. <a href="https://infra.mechinfer.com/">infra.mechinfer.com &rarr;</a></p>
+          <p>Infra applies the division's work to data center infrastructure management. It reads what a DCIM system already records to suggest likely causes, show how close each rack is to its limit, and direct inspections. It needs no new hardware. <a href="https://infra.mechinfer.com/">infra.mechinfer.com &rarr;</a></p>
         </li>
         <li>
           <h3>Why cooling</h3>
@@ -537,14 +537,14 @@ footer .wrap {
     </div>
   </section>
 
-<section class="band" id="enquiries">
+<section class="band" id="inquiries">
     <div class="wrap">
       <div>
-        <h2>Enquiries</h2>
+        <h2>Inquiries</h2>
         <p class="big">What does your evidence actually support?</p>
         <p>Send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin.</p>
       </div>
-      <form class="form" id="enquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
+      <form class="form" id="inquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
         <div class="pair">
           <div class="field">
             <label for="f-name">Name</label>
@@ -556,8 +556,8 @@ footer .wrap {
           </div>
         </div>
         <div class="field">
-          <label for="f-org">Organisation</label>
-          <input id="f-org" name="organisation" type="text" autocomplete="organization">
+          <label for="f-org">Organization</label>
+          <input id="f-org" name="organization" type="text" autocomplete="organization">
         </div>
         <div class="field">
           <label for="f-msg">The decision, and what evidence bears on it</label>
@@ -568,7 +568,7 @@ footer .wrap {
           <input id="f-hp" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
         </div>
         <button type="submit">Send</button>
-        <p class="form-status" id="enquiry-status" role="status" aria-live="polite"></p>
+        <p class="form-status" id="inquiry-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -629,9 +629,9 @@ footer .wrap {
 })();
 
 (function () {
-  var form = document.getElementById("enquiry");
+  var form = document.getElementById("inquiry");
   if (!form) return;
-  var status = document.getElementById("enquiry-status");
+  var status = document.getElementById("inquiry-status");
   var button = form.querySelector("button");
 
   form.addEventListener("submit", function (e) {

@@ -211,7 +211,7 @@ section.block:first-of-type { border-top: none; }
 .scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
   color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
 @media (min-width: 62.01rem) { .note { grid-column: 2; } }
-/* phone legibility: nothing important set in faint grey or under 0.8rem */
+/* phone legibility: nothing important set in faint gray or under 0.8rem */
 @media (max-width: 44rem) {
   .fact .k { font-size: 0.92rem; color: var(--ink-soft); }
   .note { font-size: 1rem; }
@@ -345,7 +345,7 @@ em { font-style: italic; }
 .limits ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.9rem; }
 .limits li { color: var(--ink-soft); font-size: 0.98rem; }
 
-/* ---- enquiry band ---- */
+/* ---- inquiry band ---- */
 .band { background: var(--band); color: var(--band-ink); padding-block: 5.5rem; }
 .band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 5rem; align-items: start; }
 .band h2 { color: #7FC4C7; margin-bottom: 1.2rem; }
@@ -448,7 +448,7 @@ footer .wrap {
       <a class="page" href="/bio/">Bio</a>
       <a class="page" href="/tech/">Tech</a>
       <a class="page" href="/circular/">Circular</a>
-      <a class="cta" href="#enquiries">Enquiries</a>
+      <a class="cta" href="#inquiries">Inquiries</a>
     </nav>
   </div>
 </header>
@@ -480,7 +480,7 @@ footer .wrap {
   <div class="intro">
     <div class="wrap">
       <p>Most quantitative work answers the question it was given. The harder question, and the one that decides whether an answer is worth acting on, is whether the data could have determined that quantity at all. A great many figures are reported as single numbers from records that can only bound them.</p>
-      <p>MechInfer is built around that question. A specification states the physics or the pharmacology first, declares in advance what the measurements make identifiable, and only then fits. The work is organised into divisions by subject matter; the approach underneath them is the same.</p>
+      <p>MechInfer is built around that question. A specification states the physics or the pharmacology first, declares in advance what the measurements make identifiable, and only then fits. The work is organized into divisions by subject matter; the approach underneath them is the same.</p>
     </div>
   </div>
 
@@ -494,7 +494,7 @@ footer .wrap {
         </li>
         <li>
           <h3>MechInfer Tech</h3>
-          <p>The same approach applied to instrumented physical systems: thermal and fluid systems, energy and ground systems, materials, and infrastructure. Its product line for data centre infrastructure is MechInfer Infra. <a href="/tech/">MechInfer Tech &rarr;</a> <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
+          <p>The same approach applied to instrumented physical systems: thermal and fluid systems, energy and ground systems, materials, and infrastructure. Its product line for data center infrastructure is MechInfer Infra. <a href="/tech/">MechInfer Tech &rarr;</a> <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
         </li>
       </ul>
       <p class="note"><a href="/circular/">Circular economy and sustainability</a> assessment is where the approach is being extended next. The CREWESG framework sets out the dimensions; the measurable sub-questions underneath them, each with its own mechanism and its own verdict, are where the work starts.</p>
@@ -521,14 +521,14 @@ footer .wrap {
     </div>
   </section>
 
-<section class="band" id="enquiries">
+<section class="band" id="inquiries">
     <div class="wrap">
       <div>
-        <h2>Enquiries</h2>
+        <h2>Inquiries</h2>
         <p class="big">What does your evidence actually support?</p>
         <p>Send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin.</p>
       </div>
-      <form class="form" id="enquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
+      <form class="form" id="inquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
         <div class="pair">
           <div class="field">
             <label for="f-name">Name</label>
@@ -540,8 +540,8 @@ footer .wrap {
           </div>
         </div>
         <div class="field">
-          <label for="f-org">Organisation</label>
-          <input id="f-org" name="organisation" type="text" autocomplete="organization">
+          <label for="f-org">Organization</label>
+          <input id="f-org" name="organization" type="text" autocomplete="organization">
         </div>
         <div class="field">
           <label for="f-msg">The decision, and what evidence bears on it</label>
@@ -552,7 +552,7 @@ footer .wrap {
           <input id="f-hp" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
         </div>
         <button type="submit">Send</button>
-        <p class="form-status" id="enquiry-status" role="status" aria-live="polite"></p>
+        <p class="form-status" id="inquiry-status" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -613,9 +613,9 @@ footer .wrap {
 })();
 
 (function () {
-  var form = document.getElementById("enquiry");
+  var form = document.getElementById("inquiry");
   if (!form) return;
-  var status = document.getElementById("enquiry-status");
+  var status = document.getElementById("inquiry-status");
   var button = form.querySelector("button");
 
   form.addEventListener("submit", function (e) {
