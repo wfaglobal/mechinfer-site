@@ -6,12 +6,12 @@
 <link rel="canonical" href="https://mechinfer.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MechInfer">
-<meta property="og:title" content="MechInfer — independent evidence assessment for drug development and deployment">
+<meta property="og:title" content="MechInfer &mdash; mechanism-informed inference">
 <meta property="og:url" content="https://mechinfer.com/">
-<meta property="og:description" content="What a body of evidence implies for a decision: the quantities you cannot measure directly, the probability the whole path holds, where it is weakest, and the experiment worth running next.">
+<meta property="og:description" content="MechInfer builds inference tied to the mechanism being measured: it states what the evidence supports, what it cannot establish, and what to measure next.">
 <meta name="twitter:card" content="summary_large_image">
-<title>MechInfer Bio</title>
-<meta name="description" content="MechInfer is an independent evidence assessment for drug development and deployment: what a body of data implies for a decision, where the evidence is weakest, and the measurement that would most change the answer.">
+<title>MechInfer</title>
+<meta name="description" content="MechInfer: mechanism-informed inference and assessment, across life sciences and physical systems.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -98,6 +98,7 @@ a { color: inherit; }
   text-transform: uppercase; color: var(--ink-faint); margin-top: 0.3rem;
 }
 .nav { display: flex; align-items: center; gap: 2rem; }
+.nav .short { display: none; }
 .nav a {
   text-decoration: none; font-size: 0.9rem; font-weight: 500;
   color: var(--ink-soft);
@@ -108,7 +109,18 @@ a { color: inherit; }
   padding: 0.6rem 1.2rem; font-weight: 600; letter-spacing: 0.02em;
 }
 .nav a.cta:hover { background: var(--teal); color: var(--paper); }
-@media (max-width: 62rem) { .nav a:not(.cta) { display: none; } }
+@media (max-width: 62rem) {
+  .nav a:not(.cta):not(.page) { display: none; }
+  .nav { gap: 1.1rem; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.45rem; }
+  .nav a.page { font-size: 0.82rem; }
+  .nav .full { display: none; }
+  .nav .short { display: inline; }
+}
+@media (max-width: 34rem) {
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.76rem; }
+  .nav a.cta { display: none; }
+}
 @media (max-width: 34rem) {
   .mark svg { width: 60px; height: 43px; }
   .mark-type b { font-size: 1.6rem; }
@@ -374,7 +386,7 @@ footer .wrap {
 
 <header class="topbar">
   <div class="wrap">
-    <a class="mark" href="#top" aria-label="MechInfer home">
+    <a class="mark" href="/" aria-label="MechInfer home">
       <svg width="80" height="58" viewBox="0 0 68 64" aria-hidden="true">
         <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
           <path d="M10 32 H58" stroke-width="1.6" opacity="0.5"/>
@@ -397,15 +409,15 @@ footer .wrap {
         </g>
       </svg>
       <span class="mark-type">
-        <b>Mech<i>Infer</i> Bio</b>
+        <b>Mech<i>Infer</i></b>
         <span>Mechanism-informed inference</span>
       </span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#benchmark">Benchmark</a>
-      <a href="#reanalyses">Reanalyses</a>
-      <a href="#method">Method</a>
-      <a href="#engagement">Engagement</a>
+      <a href="#divisions">Divisions</a>
+      <a class="page" href="/approach/">Approach</a>
+      <a class="page" href="/bio/">Bio</a>
+      <a class="page" href="/tech/"><span class="full">Physical Sciences</span><span class="short">Physical</span></a>
       <a class="cta" href="#enquiries">Enquiries</a>
     </nav>
   </div>
@@ -416,184 +428,70 @@ footer .wrap {
   <div class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Independent evidence assessment for drug development and deployment</span>
-        <h1>What does your evidence actually support?</h1>
-        <p class="lede">MechInfer is an independent assessment of a programme's evidence. It takes the mechanism and the data you have, and returns the quantities you cannot measure directly, the probability that the whole path from molecule to patient holds, where that path is weakest, and the measurement that would most change the answer.</p>
+        <span class="eyebrow">Mechanism-informed inference and assessment</span>
+        <h1>Inference tied to the mechanism being measured.</h1>
+        <p class="lede">MechInfer takes the mechanism and the data you have, and returns what the evidence supports, what it cannot establish, and the measurement that would most change the answer. Where the data cannot carry a quantity, that is the finding, and it is reported as such rather than computed anyway.</p>
         <p class="lede ai">It is AI-powered, but not trained on past data: the AI reasons from a declared mechanism using Bayesian inference, so every answer can be traced and checked.</p>
         <div class="hero-actions">
-          <a class="btn solid" href="#enquiries">Start a pilot exploration</a>
-          <a class="btn line" href="#benchmark">See the benchmark</a>
+          <a class="btn solid" href="/approach/">How it works</a>
+          <a class="btn line" href="#divisions">The divisions</a>
         </div>
       </div>
-      <aside class="facts" aria-label="Key figures">
-        <div class="facts-head"><span>At a glance</span><span>Theophylline benchmark</span></div>
-        <div class="fact"><div class="v">94.7%<small>vs 95% nominal</small></div><div class="k">Observations inside the 95% posterior intervals</div></div>
-        <div class="fact"><div class="v">0.96&ndash;1.00</div><div class="k">Ratio of recovered to published estimates</div></div>
-        <div class="fact"><div class="v">2&ndash;4 weeks</div><div class="k">For a single programme assessment</div></div>
-        <div class="fact"><div class="v">Pilot exploration</div><div class="k">A first reanalysis, in your own area</div></div>
+      <aside class="facts" aria-label="At a glance">
+        <div class="facts-head"><span>At a glance</span><span>MechInfer</span></div>
+        <div class="fact"><div class="v">Declared, not learned</div><div class="k">A mechanism written down before the data arrives, so the fit can contradict it</div></div>
+        <div class="fact"><div class="v">Three verdicts</div><div class="k">An estimate, a bound, or not estimable &mdash; the third is a finding, not a failure</div></div>
+        <div class="fact"><div class="v">Checkable</div><div class="k">Every number traceable to the run and the script that produced it</div></div>
+        <div class="fact"><div class="v">Signed</div><div class="k">A named person is accountable for every assessment</div></div>
       </aside>
     </div>
   </div>
 
   <div class="intro">
     <div class="wrap">
-      <p>It is built on mechanism-informed inference: a declared model of the process that produced the data, fitted by Bayesian inference, reported as a calibrated distribution rather than a point estimate. Where the data cannot support a quantity at all, that is the finding, and it is reported as such rather than computed anyway.</p>
-      <p>The page below is arranged so that it can be checked: the benchmark, the reanalyses, the document you would receive, the method, and what the method does not do.</p>
+      <p>Most quantitative work answers the question it was given. The harder question, and the one that decides whether an answer is worth acting on, is whether the data could have determined that quantity at all. A great many figures are reported as single numbers from records that can only bound them.</p>
+      <p>MechInfer is built around that question. A specification states the physics or the pharmacology first, declares in advance what the measurements make identifiable, and only then fits. The work is organised into divisions by subject matter; the approach underneath them is the same.</p>
     </div>
   </div>
 
-  <section class="block" id="benchmark">
+  <section class="block" id="divisions">
     <div class="wrap">
-      <div class="block-label"><span class="idx">01</span><h2>Benchmark</h2></div>
-      <div>
-        <p>The framework is checked against published reference values rather than against itself. On the standard population pharmacokinetic benchmark &mdash; the theophylline dataset, 12 subjects, 132 samples &mdash; it recovers the published estimates:</p>
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead>
-              <tr><th>Parameter</th><th>Posterior median</th><th>95% interval</th><th>Published</th><th>Ratio</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Clearance</td><td>0.0400 L/h/kg</td><td>0.0333 &ndash; 0.0483</td><td>0.0403</td><td>0.99</td></tr>
-              <tr><td>Volume</td><td>0.459 L/kg</td><td>0.414 &ndash; 0.508</td><td>0.458</td><td>1.00</td></tr>
-              <tr><td>Absorption rate</td><td>1.51 1/h</td><td>1.01 &ndash; 2.31</td><td>1.57</td><td>0.96</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>The claim that matters is not the agreement in the last column but the calibration: the 95% posterior intervals contain 94.7% of the observations, against a nominal 95%. An interval that is honest about its own width is the only kind worth propagating into a decision.</p>
-      </div>
+      <div class="block-label"><span class="idx">01</span><h2>Divisions</h2></div>
+      <ul class="steps pair">
+        <li>
+          <h3>MechInfer Bio</h3>
+          <p>Mechanism-informed inference as an approach to model-informed drug development. Modules for pharmacokinetics, barrier transport and potency, each validated against published studies and checkable against the original. <a href="/bio/">Life sciences &rarr;</a></p>
+        </li>
+        <li>
+          <h3>MechInfer Physical Sciences</h3>
+          <p>The same approach applied to instrumented physical systems: thermal and fluid systems, energy and ground systems, materials, and infrastructure. Its product line for data centre infrastructure is MechInfer Infra. <a href="/tech/">Physical sciences &rarr;</a></p>
+        </li>
+      </ul>
+      <p style="grid-column:2; font-size:0.95rem; color:var(--ink-soft); margin:1.8rem 0 0">Circular economy and sustainability assessment is a research interest rather than a division. The CREWESG framework sets out the dimensions; the measurable sub-questions underneath them, each with its own mechanism and its own verdict, are the work that would have to come first.</p>
     </div>
   </section>
 
-  <section class="block alt" id="reanalyses">
+  <section class="block alt" id="approach-brief">
     <div class="wrap">
-      <div class="block-label"><span class="idx">02</span><h2>Reanalyses</h2></div>
-      <div>
-        <p>Published studies, reanalysed with the same core, to show what the method finds in real data. These are methodological: the point is what a design can and cannot support, not a verdict on anyone's science.</p>
-        <div class="cards">
-          <div class="finding">
-            <div class="num">The plateau was reached before the first sample</div>
-            <p>In a published gut&ndash;liver barrier transport study, the signal had levelled off before the first measurement at 30 minutes. A permeability calculated from those points describes the sampling schedule rather than the barrier, so it is reported as not estimable. One sample inside the first ten minutes would recover it. The same fit confirms the authors' conclusion on the combination of agents and puts an interval on it: 1.90&times; control, 1.61 &ndash; 2.22.</p>
-            <span class="src">Reanalysis of published transport data, two-concentration control check: observed 11.6&times;, interval 5.3 &ndash; 36.1, containing the predicted 20&times;.</span>
-          </div>
-          <div class="finding">
-            <div class="num">A 2.5&times; median ambiguity, from one assumption</div>
-            <p>In a published single-concentration drug screen, the Hill slope cannot be identified from one concentration per compound. Fixing it is unavoidable; what it costs is measurable. Across plausible slopes the implied potencies move by a median factor of 2.5, and for the most potent compounds by 33. Three of eighteen measurements report no activity &mdash; those are bounds, not values, and are reported as bounds.</p>
-            <span class="src">Reanalysis of a published RBD&ndash;ACE2 repurposing screen, 18 compound&ndash;strain measurements.</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block alt" style="border-top:none;padding-top:0">
-    <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>The same screen, read as potency</h2></div>
-      <div>
-        <div class="chart" id="chart"></div>
-        <p class="chart-cap">Strain difference per compound from the same published screen, with 95% credible intervals. Teal where the data support a difference, grey where the interval spans one. Two compounds are an order of magnitude <em>more</em> potent against the variant, which percentages of 45&nbsp;&rarr;&nbsp;95 and 57&nbsp;&rarr;&nbsp;99 obscure: the percentage scale compresses exactly where inhibition approaches complete.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="method">
-    <div class="wrap">
-      <div class="block-label"><span class="idx">04</span><h2>Method</h2></div>
+      <div class="block-label"><span class="idx">02</span><h2>The approach</h2></div>
       <ul class="steps">
         <li>
-          <span class="glyph">
-            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
-              <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--teal)">
-                <line x1="4" y1="2" x2="4" y2="12"/><line x1="1" y1="2" x2="7" y2="2"/><line x1="1" y1="12" x2="7" y2="12"/>
-                <line x1="15" y1="4" x2="15" y2="10"/><line x1="12" y1="4" x2="18" y2="4"/><line x1="12" y1="10" x2="18" y2="10"/>
-              </g>
-            </svg>
-          </span>
-          <h3>A mechanism, declared in advance</h3>
-          <p>The process that produced the data is written down, with parameters that mean something physically: clearance, permeability, potency. Nothing is learned from a corpus. The structure is declared, so it can be argued with, and the fit can contradict it.</p>
+          <h3>Declared in advance</h3>
+          <p>The process that produced the data is written down, with parameters that mean something physically. The structure is declared, so it can be argued with.</p>
         </li>
         <li>
-          <span class="glyph">
-            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
-              <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--teal)">
-                <path d="M2 7 H20" opacity="0.5"/>
-                <line x1="2" y1="5" x2="2" y2="9"/><line x1="11" y1="3" x2="11" y2="11"/><line x1="20" y1="1" x2="20" y2="13"/>
-              </g>
-            </svg>
-          </span>
-          <h3>Uncertainty carried along the chain</h3>
-          <p>A development decision rests on a sequence of separate studies. Each is propagated on common posterior draws, so correlations induced upstream survive into the joint result. The chain reports two different weakest links &mdash; the one least likely to hold, and the one least well evidenced. They are rarely the same link, and reporting only the first is how a chain of weak evidence comes to look like a confident conclusion.</p>
+          <h3>Identifiability first</h3>
+          <p>What the measurements can and cannot determine is settled before fitting, not discovered afterwards in a confidence interval.</p>
         </li>
         <li>
-          <span class="glyph">
-            <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">
-              <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--teal)">
-                <line x1="4" y1="1" x2="4" y2="13"/><line x1="1" y1="1" x2="7" y2="1"/><line x1="1" y1="13" x2="7" y2="13"/>
-                <line x1="16" y1="5" x2="16" y2="9"/><line x1="13" y1="5" x2="19" y2="5"/><line x1="13" y1="9" x2="19" y2="9"/>
-              </g>
-            </svg>
-          </span>
-          <h3>The next experiment, valued against the decision</h3>
-          <p>Every uncertain quantity is ranked by how much measuring it would change what the programme does, at a stated measurement precision rather than a perfect one. A quantity can carry wide uncertainty and still be worth nothing to measure, if no value it could take would alter the decision. Weak evidence and decision relevance are different things, and only one of them is worth an experiment.</p>
+          <h3>A verdict, not just a number</h3>
+          <p>An estimate where the data supports one, a bound where it supports only that, and a refusal where it supports neither. <a href="/approach/">The approach in full &rarr;</a></p>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="block alt" id="limits">
-    <div class="wrap">
-      <div class="block-label"><span class="idx">05</span><h2>What it does not do</h2></div>
-      <div class="limits">
-        <ul>
-          <li>It does not predict clinical outcome. It states what the supplied evidence supports under stated assumptions, and names the assumptions.</li>
-          <li>It cannot supply information an experiment did not contain. It can avoid discarding what is there, and refuse to invent what is not.</li>
-          <li>A mechanism may be incomplete or wrong. Conclusions are conditional on it, and must be tested under the conditions the decision will be made in.</li>
-          <li>It is not a regulatory qualification. Where a method is intended for a regulatory submission, the assessment documents the evidence for that specific context of use; the qualification itself is the agency's to grant.</li>
-          <li>Every assessment is signed by a named person who is accountable for it. Inference can propagate uncertainty and rank experiments; it cannot be accountable.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="engagement">
-    <div class="wrap">
-      <div class="block-label"><span class="idx">06</span><h2>What an engagement looks like</h2></div>
-      <dl class="defs">
-        <div><dt>What you send</dt>
-        <dd>The data as you have it, the mechanism as you understand it, and the decision you are facing &mdash; stated as a threshold, since the value of any measurement depends on what you would do differently. Published or summary-level data is enough to begin.</dd></div>
-        <div><dt>What comes back</dt>
-        <dd>A signed assessment: the quantities inferred with their intervals, the probability the path holds, both weakest links, the experiments ranked by what they are worth against your threshold, the assumptions register, and the limits. Where a quantity is not estimable from the design, that finding and the design change that would fix it.</dd></div>
-        <div><dt>How long</dt>
-        <dd>Two to four weeks for a single programme, depending on how much of the mechanism has to be specified from scratch.</dd></div>
-        <div><dt>First conversation</dt>
-        <dd>A reanalysis of something already published in your area, at no cost, so the method is judged on your own subject matter rather than on this page.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="block" id="writing">
-    <div class="wrap">
-      <div class="block-label"><span class="idx">07</span><h2>Writing</h2></div>
-      <div>
-        <ul class="papers">
-          <li>
-            <span class="t">Mechanism-informed inference models: a category and its scope conditions</span>
-            <span class="v">Working paper &middot; SSRN</span>
-          </li>
-          <li>
-            <span class="t">What a tissue model can and cannot tell us: identifiability in barrier transport</span>
-            <span class="v">In preparation</span>
-          </li>
-          <li>
-            <span class="t">What a single concentration can tell us: potency from percent inhibition</span>
-            <span class="v">In preparation</span>
-          </li>
-        </ul>
-        <p style="margin-top:1.6rem;color:var(--ink-soft)">The inference core, the modules built on it, and the scripts that reproduce every number on this page are maintained as a single codebase. It is the working platform rather than a public release, but any number on this page can be reproduced on request, with the script that produces it.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="enquiries">
+<section class="band" id="enquiries">
     <div class="wrap">
       <div>
         <h2>Enquiries</h2>
