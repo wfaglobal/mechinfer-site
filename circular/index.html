@@ -299,6 +299,16 @@ em { font-style: italic; }
   font-size: 1rem; line-height: 1.25; margin-bottom: 0.45rem; text-wrap: balance;
 }
 .steps.crew4 p, .steps.crew3 p { font-size: 0.875rem; line-height: 1.5; text-wrap: pretty; }
+.steps.crew4 li, .steps.crew3 li { position: relative; border-top-width: 2px; }
+.steps.crew4 li { border-top-color: var(--teal); }
+.steps.crew3 li { border-top-color: var(--navy); }
+.ltr {
+  display: block; font-family: var(--data); font-size: 0.74rem; font-weight: 600;
+  letter-spacing: 0.1em; margin-bottom: 0.5rem;
+}
+.steps.crew4 .ltr { color: var(--teal); }
+.steps.crew3 .ltr { color: var(--navy); opacity: 0.55; }
+
 
 @media (max-width: 62rem) {
   .steps.crew4, .steps.crew3 { grid-template-columns: repeat(2, 1fr); }
@@ -481,18 +491,22 @@ footer .wrap {
         <p class="crew-label">CREW &middot; the circular dimensions</p>
         <ul class="steps crew4">
           <li>
+            <span class="ltr">C</span>
             <h3>Circular design</h3>
             <p>Whether a product is designed so that its materials can re-enter use rather than leave the system.</p>
           </li>
           <li>
+            <span class="ltr">R</span>
             <h3>Resource efficiency</h3>
             <p>How much material and energy a unit of output requires, and how much of it is recovered.</p>
           </li>
           <li>
+            <span class="ltr">E</span>
             <h3>Economic responsibility</h3>
             <p>Whether the economics of the activity hold without externalising its costs.</p>
           </li>
           <li>
+            <span class="ltr">W</span>
             <h3>Waste reduction</h3>
             <p>What leaves the process as waste, and what fraction of it is avoidable.</p>
           </li>
@@ -500,14 +514,17 @@ footer .wrap {
         <p class="crew-label second">ESG &middot; steered towards circularity</p>
         <ul class="steps crew3">
           <li>
+            <span class="ltr">E</span>
             <h3>Environmental responsibility</h3>
             <p>Emissions, discharges and the burden placed on the surrounding environment.</p>
           </li>
           <li>
+            <span class="ltr">S</span>
             <h3>Social responsibility</h3>
             <p>The effect on the people and communities the activity depends on.</p>
           </li>
           <li>
+            <span class="ltr">G</span>
             <h3>Governance</h3>
             <p>Whether the structures exist to make any of the above accountable.</p>
           </li>
