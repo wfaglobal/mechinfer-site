@@ -206,6 +206,35 @@ section.block:first-of-type { border-top: none; }
   display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem;
 }
 .block-label { position: sticky; top: 7.5rem; align-self: start; }
+.note { font-size: 0.95rem; color: var(--ink-soft); margin: 1.8rem 0 0; }
+.scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
+  color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
+@media (min-width: 62.01rem) { .note { grid-column: 2; } }
+/* phone legibility: nothing important set in faint grey or under 0.8rem */
+@media (max-width: 44rem) {
+  .fact .k { font-size: 0.92rem; color: var(--ink-soft); }
+  .note { font-size: 1rem; }
+  .crew-label { font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.12em; }
+  .steps.crew4 p, .steps.crew3 p { font-size: 0.95rem; }
+  .steps.crew4 h3, .steps.crew3 h3 { font-size: 1.08rem; }
+  .ltr { font-size: 0.8rem; }
+  .block-label .idx { font-size: 0.82rem; color: var(--ink-soft); }
+  .tbl th { font-size: 0.74rem; color: var(--ink-soft); }
+  .tbl td { font-size: 0.9rem; }
+  .src { font-size: 0.86rem; color: var(--ink-soft); }
+  .facts-head { font-size: 0.76rem; }
+  .eyebrow { font-size: 0.8rem; }
+  footer .wrap { font-size: 0.88rem; color: var(--ink-soft); }
+  .scrollhint { display: block; }
+}
+@media (max-width: 34rem) {
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.74rem; }
+  .topbar .wrap { gap: 0.8rem; min-height: 4.4rem; padding-left: 16px; padding-right: 16px; }
+  .mark { gap: 0.55rem; }
+  .mark svg { width: 38px; height: 27px; }
+  .mark-type b { font-size: 1.25rem; }
+}
 h2 {
   font-family: var(--body); font-weight: 600; font-size: 0.76rem;
   letter-spacing: 0.15em; text-transform: uppercase;
@@ -446,7 +475,7 @@ footer .wrap {
     <nav class="nav" aria-label="Sections">
       <a href="#framework">The framework</a>
       <a href="#measurement">The measurement problem</a>
-      <a href="#work">What would be built</a>
+      <a href="#work">How the work would go</a>
       <a class="page" href="/approach/">Approach</a>
       <a class="cta" href="#enquiries">Enquiries</a>
     </nav>
@@ -460,8 +489,8 @@ footer .wrap {
       <div>
         <span class="eyebrow">Circular CSR and the CREWESG framework</span>
         <h1>The dimensions are agreed. The measurements are not.</h1>
-        <p class="lede">Circular CSR treats corporate responsibility as a question of circularity rather than as a separate reporting exercise alongside the business. CREWESG is the instrument inside that frame: conventional ESG steered towards circularity, by adding four dimensions drawn from circular economy practice to the three ESG components. Together they say what to look at. What they do not yet carry is a way to measure any of it &mdash; and until that exists, this is a research interest rather than a service.</p>
-        <p class="lede ai">That gap is the honest position, and this page states it rather than filling it with a score.</p>
+        <p class="lede">Circular CSR treats corporate responsibility as a question of circularity rather than as a separate reporting exercise alongside the business. CREWESG is the instrument inside that frame: conventional ESG steered towards circularity, by adding four dimensions drawn from circular economy practice to the three ESG components. Together they say what to look at. Turning that into something measurable &mdash; indicators, data, and a verdict you can check &mdash; is where the work starts, one question at a time.</p>
+        <p class="lede ai">We would rather name that gap and close it properly than paper over it with a score.</p>
         <div class="hero-actions">
           <a class="btn solid" href="#measurement">The measurement problem</a>
           <a class="btn line" href="/approach/">The approach</a>
@@ -472,7 +501,7 @@ footer .wrap {
         <div class="fact"><div class="v">Circular CSR</div><div class="k">Responsibility organised around circularity, not reported beside it</div></div>
         <div class="fact"><div class="v">CREWESG</div><div class="k">ESG steered towards circularity: seven dimensions, set out in prior published work</div></div>
         <div class="fact"><div class="v">No composite score</div><div class="k">A weighted total has no identifiable quantity underneath it</div></div>
-        <div class="fact"><div class="v">Research interest</div><div class="k">Not a division, and nothing is offered for sale</div></div>
+        <div class="fact"><div class="v">Where the work starts</div><div class="k">The measurable sub-questions, each with its own mechanism and verdict</div></div>
       </aside>
     </div>
   </div>
@@ -530,7 +559,7 @@ footer .wrap {
           </li>
         </ul>
       </div>
-      <p style="grid-column:2; font-size:0.95rem; color:var(--ink-soft); margin:1.8rem 0 0">CREWESG was set out in earlier published work by Ravi S. Bhagavatula. It steers conventional ESG towards circularity: the environmental, social and governance components remain, and four dimensions drawn from circular economy practice join them, aligned to the United Nations Sustainable Development Goals on industry and infrastructure, responsible consumption and production, and climate action.</p>
+      <p class="note">CREWESG was set out in earlier published work by Ravi S. Bhagavatula. It steers conventional ESG towards circularity: the environmental, social and governance components remain, and four dimensions drawn from circular economy practice join them, aligned to the United Nations Sustainable Development Goals on industry and infrastructure, responsible consumption and production, and climate action.</p>
     </div>
   </section>
 
@@ -540,7 +569,7 @@ footer .wrap {
       <ul class="steps">
         <li>
           <h3>A taxonomy is not a method</h3>
-          <p>Naming the dimensions says what matters. It does not say what to measure for each, what data would be sufficient, or how to tell a figure that was determined from one that was assumed. Those are separate pieces of work and none of them is done.</p>
+          <p>Naming the dimensions says what matters. It does not say what to measure for each, what data would be sufficient, or how to tell a figure that was determined from one that was assumed. Those are separate pieces of work, and they are the interesting part.</p>
         </li>
         <li>
           <h3>A weighted total is not a quantity</h3>
@@ -556,18 +585,18 @@ footer .wrap {
 
   <section class="block" id="work">
     <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>What would have to be built</h2></div>
+      <div class="block-label"><span class="idx">03</span><h2>How the work would go</h2></div>
       <ul class="steps pair">
         <li>
           <h3>One dimension at a time</h3>
           <p>A declared mechanism for a specific measurable question inside one dimension, with the data it requires stated in advance and its identifiability settled before any figure is produced.</p>
         </li>
         <li>
-          <h3>Then, and only then, a shape</h3>
-          <p>Once several such questions are answerable, how they are reported together becomes a real design problem. Starting from the composite and working backwards is how the existing scores were built, and why they cannot be checked.</p>
+          <h3>Then the shape</h3>
+          <p>Once several such questions are answerable, how they are reported together becomes a genuinely interesting design problem, and one worth solving properly. Starting from the composite and working backwards is how the existing scores were built, and why they cannot be checked.</p>
         </li>
       </ul>
-      <p style="grid-column:2; font-size:0.95rem; color:var(--ink-soft); margin:1.8rem 0 0">If you work on circular or sustainability measurement and have a question of this kind &mdash; a quantity you are asked to report that you suspect the data cannot determine &mdash; that is the conversation worth having.</p>
+      <p class="note">If you work on circular or sustainability measurement and have a question of this kind &mdash; a quantity you are asked to report that you suspect the data cannot determine &mdash; that is the conversation worth having.</p>
     </div>
   </section>
 

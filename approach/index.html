@@ -206,6 +206,35 @@ section.block:first-of-type { border-top: none; }
   display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem;
 }
 .block-label { position: sticky; top: 7.5rem; align-self: start; }
+.note { font-size: 0.95rem; color: var(--ink-soft); margin: 1.8rem 0 0; }
+.scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
+  color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
+@media (min-width: 62.01rem) { .note { grid-column: 2; } }
+/* phone legibility: nothing important set in faint grey or under 0.8rem */
+@media (max-width: 44rem) {
+  .fact .k { font-size: 0.92rem; color: var(--ink-soft); }
+  .note { font-size: 1rem; }
+  .crew-label { font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.12em; }
+  .steps.crew4 p, .steps.crew3 p { font-size: 0.95rem; }
+  .steps.crew4 h3, .steps.crew3 h3 { font-size: 1.08rem; }
+  .ltr { font-size: 0.8rem; }
+  .block-label .idx { font-size: 0.82rem; color: var(--ink-soft); }
+  .tbl th { font-size: 0.74rem; color: var(--ink-soft); }
+  .tbl td { font-size: 0.9rem; }
+  .src { font-size: 0.86rem; color: var(--ink-soft); }
+  .facts-head { font-size: 0.76rem; }
+  .eyebrow { font-size: 0.8rem; }
+  footer .wrap { font-size: 0.88rem; color: var(--ink-soft); }
+  .scrollhint { display: block; }
+}
+@media (max-width: 34rem) {
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.74rem; }
+  .topbar .wrap { gap: 0.8rem; min-height: 4.4rem; padding-left: 16px; padding-right: 16px; }
+  .mark { gap: 0.55rem; }
+  .mark svg { width: 38px; height: 27px; }
+  .mark-type b { font-size: 1.25rem; }
+}
 h2 {
   font-family: var(--body); font-weight: 600; font-size: 0.76rem;
   letter-spacing: 0.15em; text-transform: uppercase;
@@ -517,7 +546,7 @@ footer .wrap {
           <p>Where the data supports neither, the assessment says so and names the measurement that would change it. This is the finding most often lost: refusing is harder to demonstrate than answering, and more useful than answering wrongly.</p>
         </li>
       </ul>
-      <p style="grid-column:2; font-size:0.95rem; color:var(--ink-soft); margin:1.8rem 0 0">A refusal propagates. Where a quantity cannot be identified, anything computed downstream of it inherits that, rather than quietly acquiring a precision it never had.</p>
+      <p class="note">A refusal propagates. Where a quantity cannot be identified, anything computed downstream of it inherits that, rather than quietly acquiring a precision it never had.</p>
     </div>
   </section>
 
