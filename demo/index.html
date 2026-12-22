@@ -224,28 +224,32 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 <body>
 
 <header class="top"><div class="wrap">
-  <a class="mark" href="#" id="home" aria-label="MechInfer"><svg width="62" height="46" viewBox="0 0 68 64" aria-hidden="true">
-  <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
-    <path d="M10 32 H58" stroke-width="1.8" opacity="0.72"/>
-    <line x1="10" y1="24" x2="10" y2="40" stroke-width="2.4"/>
-    <line x1="6" y1="24" x2="14" y2="24" stroke-width="2.2"/>
-    <line x1="6" y1="40" x2="14" y2="40" stroke-width="2.2"/>
-  </g>
-  <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--teal)">
-    <line x1="34" y1="16" x2="34" y2="48" stroke-width="2.4"/>
-    <line x1="30" y1="16" x2="38" y2="16" stroke-width="2.2"/>
-    <line x1="30" y1="48" x2="38" y2="48" stroke-width="2.2"/>
-    <g opacity="0.75">
-      <line x1="58" y1="10" x2="58" y2="54" stroke-width="2.4"/>
-      <line x1="54" y1="10" x2="62" y2="10" stroke-width="2.2"/>
-      <line x1="54" y1="54" x2="62" y2="54" stroke-width="2.2"/>
-    </g>
-  </g>
-  <g fill="currentColor" style="color:var(--navy)">
-    <circle cx="10" cy="32" r="3.4"/><circle cx="34" cy="32" r="3.4"/>
-    <circle cx="58" cy="32" r="3.4"/>
-  </g>
-</svg><span class="mark-type">Mech<i>Infer</i><span class="mark-sub">Demonstration</span></span></a>
+  <a class="mark" href="#" id="home" aria-label="MechInfer">
+      <svg width="80" height="58" viewBox="0 0 68 64" aria-hidden="true">
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
+          <path d="M10 32 H58" stroke-width="1.6" opacity="0.5"/>
+          <line x1="10" y1="24" x2="10" y2="40" stroke-width="2.4"/>
+          <line x1="6" y1="24" x2="14" y2="24" stroke-width="2.2"/>
+          <line x1="6" y1="40" x2="14" y2="40" stroke-width="2.2"/>
+        </g>
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--teal)">
+          <line x1="34" y1="16" x2="34" y2="48" stroke-width="2.4"/>
+          <line x1="30" y1="16" x2="38" y2="16" stroke-width="2.2"/>
+          <line x1="30" y1="48" x2="38" y2="48" stroke-width="2.2"/>
+          <g opacity="0.75">
+            <line x1="58" y1="10" x2="58" y2="54" stroke-width="2.4"/>
+            <line x1="54" y1="10" x2="62" y2="10" stroke-width="2.2"/>
+            <line x1="54" y1="54" x2="62" y2="54" stroke-width="2.2"/>
+          </g>
+        </g>
+        <g fill="currentColor" style="color:var(--navy)">
+          <circle cx="10" cy="32" r="3.4"/><circle cx="34" cy="32" r="3.4"/><circle cx="58" cy="32" r="3.4"/>
+        </g>
+      </svg>
+      <span class="mark-type">
+        <b>Mech<i>Infer</i></b>
+        </span>
+    </a>
   <div class="who" id="who"></div>
 </div></header>
 
@@ -264,11 +268,8 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-signin">
     <div class="signin">
       <span class="eyebrow">Demonstration</span>
-      <h1>See what the engine can determine.</h1>
-      <p class="lede">Things you can drive yourself, and the engine's
-        own output on eight records: what it determined, what it refused,
-        and what it said to measure next. It cannot accept a record of
-        your own &mdash; a licence is what carries that.</p>
+      <h1>What the engine can determine.</h1>
+      <p class="lede">The engine's own output on eight records, and controls you can drive yourself: what it determined, how precisely, and what it said to measure next. It will not take a record of your own; a licence carries that.</p>
       <label class="k">Which library</label>
       <div class="routes">
         <button data-route="bio">Bio</button>
@@ -285,10 +286,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-board" class="hidden">
     <span class="eyebrow" id="b-eyebrow"></span>
     <h1>What your record already answers.</h1>
-    <p class="lede">Tick what the facility measures. Each mechanism lights
-      when its inputs are all present and names what is missing when they
-      are not &mdash; before anything is fitted, and without seeing a single
-      reading.</p>
+    <p class="lede">Tick what the facility measures. Each mechanism lights when its inputs are present, and names what is missing when they are not. Before anything is fitted, and without seeing a reading.</p>
     <div class="tags-panel">
       <span class="k">What you record</span>
       <div class="tagset" id="tagset"></div>
@@ -307,10 +305,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <div class="back"><button class="ghost" id="inst-back">&larr; Back to the board</button></div>
     <span class="eyebrow">Your installation</span>
     <h1 id="inst-h1"></h1>
-    <p class="lede">What this would run, on what cadence, against the tags
-      you already record. Nothing here is provisioned &mdash; it is the
-      specification a licensed copy is built from, and it is worth reading
-      for what it refuses as much as for what it runs.</p>
+    <p class="lede">What would run, on what cadence, against tags you already record. Nothing here is provisioned: this is the specification a licensed copy is built from.</p>
     <div id="inst-body"></div>
   </section>
 
@@ -318,10 +313,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-library" class="hidden">
     <span class="eyebrow" id="lib-eyebrow"></span>
     <h1>What this engine can infer.</h1>
-    <p class="lede">Read from the engine's own registries, so nothing here
-      is a mechanism it does not hold. What each infers comes first; how it
-      is solved, the cadence the quantity asks for, and how far it has been
-      taken against data follow.</p>
+    <p class="lede">Read from the engine's own registries, so nothing listed is a mechanism it does not hold. What each one infers comes first. How it is solved, the cadence the quantity asks for, and how far it has been taken against real data follow.</p>
     <p><button class="ghost" id="lib-to-board">&larr; What your record answers</button></p>
     <div id="lib" style="margin-top:1.4rem"></div>
   </section>
@@ -345,11 +337,6 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 <footer><div class="wrap" id="foot">
   Verdicts and intervals only. No measurement is stored: a record is parsed
   in memory and discarded.
-  <span style="display:block;margin-top:.5rem">
-    <a href="https://mechinfer.com/">mechinfer.com</a> &middot;
-    <a href="https://mechinfer.com/approach/">the method</a> &middot;
-    <a href="https://mechinfer.com/tech/#pilot">what a pilot covers</a>
-  </span>
 </div></footer>
 
 <script>
