@@ -469,7 +469,7 @@ footer .wrap {
     <div>
       <span class="eyebrow">Sample assessment <span class="keep">&middot; data hall cooling loop</span></span>
       <h1>One question refused. A narrower one answered to 0.03%.</h1>
-      <p class="lede">This is a worked assessment, reproduced from the engine that produces them. The record is a week of fifteen-minute averages from a chilled-water loop with constant-speed pumps &mdash; the shape a DCIM historian exports, with nothing added for the occasion.</p>
+      <p class="lede">A week of fifteen-minute averages from a chilled-water loop with constant-speed pumps &mdash; the shape a DCIM historian exports, with nothing added for the occasion.</p>
       <p class="lede ai">It is published because the refusal is the part worth seeing. An assessment that can only say yes is not worth commissioning.</p>
       <div class="hero-actions">
         <a class="btn solid" href="/tech/#pilot">The pilot</a>
@@ -488,87 +488,81 @@ footer .wrap {
 
 <div class="intro">
   <div class="wrap">
-    <p>Two questions can be asked of a cooling loop. <em>How does its conductance change with flow?</em> &mdash; a commissioning question, which tells you how the loop will behave at a flow it has not yet run. And <em>what is its conductance now?</em> &mdash; a monitoring question, which tells you whether it is degrading.</p>
-    <p>The same physics answers both, but they do not need the same evidence. This record can answer one of them. A single assessment that offered only the first would have been refused outright; the value in reading it is seeing which one survived, and why.</p>
+    <p>Two questions can be asked of a cooling loop. <em>How does its conductance change with flow?</em> &mdash; which tells you how it behaves at a flow it has not run. And <em>what is its conductance now?</em> &mdash; which tells you whether it is degrading.</p>
+    <p>The same physics answers both, but they do not need the same evidence. This record can answer one of them.</p>
   </div>
 </div>
 
 <section class="block" id="record">
   <div class="wrap">
     <div class="block-label"><span class="idx">01</span><h2>The record</h2></div>
-    <dl class="defs">
-      <div><dt>What it is</dt>
-      <dd>A hot-side and cold-side chilled-water loop serving one data hall: supply and return temperatures on both sides, both mass flows, 672 consecutive fifteen-minute averages over seven days in November. Taken from the facility&rsquo;s existing monitoring. No instrument was added and no test was run.</dd></div>
-      <div><dt>What varied</dt>
-      <dd>The IT load drifted, so the hot-side inlet moved over roughly 3 K and the approach averaged 25 K. The pumps are constant speed, so the flow spans a factor of 1.00 &mdash; it did not vary at all.</dd></div>
-      <div><dt>What was declared first</dt>
-      <dd>The counterflow effectiveness relations, the series split of the resistance, and two symmetries: the far resistance and the film coefficient are identifiable only as their series sum, and the film coefficient and its flow exponent only as a product group at the flows actually visited. These were written into the specification before this record was seen, not discovered in it.</dd></div>
-    </dl>
+    <div>
+      <dl class="defs">
+        <div><dt>What it is</dt>
+        <dd>Supply and return temperatures on both sides of one data hall loop, both mass flows, 672 consecutive fifteen-minute averages. Taken from existing monitoring; no instrument added, no test run. The IT load drifted, so the hot inlet moved about 3 K. The pumps are constant speed, so the flow spans a factor of 1.00.</dd></div>
+        <div><dt>What was declared first</dt>
+        <dd>The counterflow relations, and two symmetries: the far resistance and the film coefficient are identifiable only as their series sum, the film coefficient and its flow exponent only as a product group at the flows visited. Written into the specification before this record was seen.</dd></div>
+      </dl>
+    </div>
   </div>
 </section>
 
 <section class="block alt" id="findings">
   <div class="wrap">
     <div class="block-label"><span class="idx">02</span><h2>What came back</h2></div>
-      <div>
+    <div>
+      <h3 class="phase">The commissioning question: refused</h3>
+      <div class="limits">
+        <ul>
+          <li><strong>No fit was attempted.</strong> Declined on a scope condition: <em>flow spans a factor of 1.00, below the 2.0 needed to resolve a power law; UA is determined at this flow only.</em></li>
+          <li>A power law in flow cannot be recovered from a loop that ran at one flow, and no quantity of further readings at that flow changes it. An exponent here would have been the prior with an interval drawn around it.</li>
+        </ul>
+      </div>
 
-    <h3 class="phase">The commissioning question: refused</h3>
-    <div class="limits">
-      <ul>
-        <li><strong>No fit was attempted.</strong> The record was declined on a scope condition before any parameter was estimated: <em>flow spans a factor of 1.00, below the 2.0 needed to resolve a power law; UA is determined at this flow only.</em></li>
-        <li>This is not a failure of the data or of the fit. A power law in flow cannot be recovered from a loop that ran at one flow, and no quantity of additional readings at that same flow changes it. Returning an exponent here would have been returning the prior with a confidence interval drawn around it.</li>
-      </ul>
-    </div>
+      <h3 class="phase">The monitoring question: answered</h3>
+      <dl class="defs">
+        <div><dt>Conductance at 7 kg/s</dt>
+        <dd><strong>19,496 W/K</strong>, 95% interval 19,471 to 19,521 &mdash; at the flow the loop ran, and not outside it. The true value was held back and is 19,502 W/K: inside the interval, 0.03% from the estimate.</dd></div>
+        <div><dt>Evidence quality</dt>
+        <dd><strong>34 of 100</strong>, bound by evidence. Fit 100, envelope 100, precision 99.8. What caps it is that a week of one loop is a single independent group, however many rows it holds. The number is right and the evidence is thin; both are reported, because only one is visible from the number alone.</dd></div>
+        <div><dt>The three parameters</dt>
+        <dd><strong>Not estimable</strong>, each individually. Declared non-identifiable before the record arrived, and it did not resolve them. The conductance they combine into is what a plant can act on.</dd></div>
+        <div><dt>Convergence</dt>
+        <dd>Four chains, r&#770; 1.007, effective sample size 545 &mdash; reported so the result can be rejected on its own diagnostics.</dd></div>
+      </dl>
 
-    <h3 class="phase">The monitoring question: answered</h3>
-    <dl class="defs">
-      <div><dt>Conductance at 7 kg/s</dt>
-      <dd><strong>19,496 W/K</strong>, 95% interval 19,471 to 19,521. Reported at the flow the loop actually ran and not outside the range it ran. In this worked example the true value was held back and is 19,502 W/K &mdash; inside the interval, and 0.03% from the estimate.</dd></div>
-      <div><dt>Evidence quality</dt>
-      <dd><strong>34 of 100</strong>, bound by evidence. Fit scored 100, the operating envelope 100, precision 99.8. What caps it is that a week of one loop is a single independent group, however many rows it contains. The number is right and the evidence behind it is thin; both are reported, because only one of them is visible from the number alone.</dd></div>
-      <div><dt>The three parameters</dt>
-      <dd><strong>Not estimable</strong> &mdash; the far resistance, the film coefficient and the flow exponent, each individually. They were declared non-identifiable before the record arrived and the record did not resolve them. The conductance they combine into is what a plant can act on, and that is what is reported.</dd></div>
-      <div><dt>Convergence</dt>
-      <dd>Four chains, r&#770; 1.007, effective sample size 545. Reported so the result can be rejected on its own diagnostics.</dd></div>
-    </dl>
-
-    <h3 class="phase">What to measure next</h3>
-    <div class="limits">
-      <ul>
-        <li><strong>To raise the conductance from 34 toward a strong estimate:</strong> more independent groups &mdash; other loops, other weeks &mdash; not more rows inside the week already held. Evidence is what caps this result, and more of the same record does not add evidence.</li>
-        <li><strong>To obtain the flow dependence at all:</strong> sweep the hot-side flow by a factor of two or more across several settings. Only the hot side enters the conductance, so this separates the pair; sweeping the cold side changes the duty and resolves nothing.</li>
-        <li><strong>Ranked, not listed.</strong> Each of these carries what it is worth against the decision in hand. A refusal is never improved by more of the same measurement, and the assessment says so rather than recommending a larger export.</li>
-      </ul>
-    </div>
+      <h3 class="phase">What to measure next</h3>
+      <div class="limits">
+        <ul>
+          <li><strong>To raise 34 toward a strong estimate:</strong> more independent groups &mdash; other loops, other weeks &mdash; not more rows inside the week already held.</li>
+          <li><strong>To obtain the flow dependence at all:</strong> sweep the hot-side flow by a factor of two or more. Only the hot side enters the conductance; sweeping the cold side changes the duty and resolves nothing.</li>
+        </ul>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
 <section class="block" id="reading">
   <div class="wrap">
     <div class="block-label"><span class="idx">03</span><h2>How to read it</h2></div>
-      <div>
-    <dl class="defs">
-      <div><dt>A number and a verdict, never a number alone</dt>
-      <dd>Every quantity comes back as an estimate, a bound, or not estimable. The verdict is set by the mechanism and the design of the measurement, not by how the fit happened to go, and a quantity declared not estimable is reported as such however well the sampler behaved.</dd></div>
-      <div><dt>The quality score can disagree with the number</dt>
-      <dd>This assessment is a case of it. 0.03% accuracy and 34 of 100 are both true: the estimate is close because the mechanism is right and the readings are clean, and the score is low because one loop over one week cannot tell you how much of that was luck. A report that showed only the first would read better and inform worse.</dd></div>
-      <div><dt>It is reproducible and sealed</dt>
-      <dd>Each assessment carries an identifier over the specification, its version, the declared shape of the dataset and the settings of the run. Re-running the same record against the same specification reproduces the same figures; the shape of the data is recorded, its contents never leave the client.</dd></div>
-      <div><dt>What a real engagement adds</dt>
-      <dd>Declarations the client signs &mdash; that the readings are from normal operation and not from a test, and the period the record covers &mdash; and a report signed against them. This page omits the declarations because there is no client to make them.</dd></div>
-    </dl>
-    <p class="note">The record in this example is constructed, so that a true value exists to check the estimate against and no facility&rsquo;s data is published. The specification, the engine, the refusal, the interval, the quality score and the ranking are the production ones, and the figures above are its output rather than an illustration of it.</p>
-      </div>
+    <div>
+      <dl class="defs">
+        <div><dt>The score can disagree with the number</dt>
+        <dd>This assessment is a case of it. 0.03% and 34 of 100 are both true: the estimate is close because the mechanism is right and the readings are clean, and the score is low because one loop over one week cannot tell you how much of that was luck.</dd></div>
+        <div><dt>Reproducible and sealed</dt>
+        <dd>Each assessment carries an identifier over the specification, its version, the declared shape of the dataset and the settings of the run. The shape is recorded; the contents never leave the client.</dd></div>
+      </dl>
+      <p class="note">The record here is constructed, so that a true value exists to check the estimate against and no facility&rsquo;s data is published. The specification, the engine, the refusal, the interval, the score and the ranking are the production ones, and the figures above are their output.</p>
     </div>
-  </section>
+  </div>
+</section>
 
 <section class="band" id="next">
   <div class="wrap">
     <div>
       <h2>A pilot</h2>
       <p class="big">The same assessment, on one of your halls.</p>
-      <p>A pilot runs on historical data you already hold, against success criteria agreed before it starts &mdash; including what a refusal would mean and what it would be worth. <a href="/tech/#pilot" style="color:var(--band-ink)">What a pilot covers &rarr;</a></p>
+      <p>Historical data you already hold, against criteria agreed before it starts &mdash; including what a refusal would mean. <a href="/tech/#pilot" style="color:var(--band-ink)">What a pilot covers &rarr;</a></p>
     </div>
   </div>
 </section>
