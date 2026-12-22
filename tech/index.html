@@ -543,33 +543,41 @@ footer .wrap {
       <div class="block-label"><span class="idx">03</span><h2>Assessment, advice, and a standing answer</h2></div>
       <div>
         <dl class="defs">
-          <div><dt>An assessment</dt>
-          <dd>One record, read once. Each quantity comes back as an estimate,
-            a bound, or not estimable, with the reason and the measurement
-            that would change it most.</dd></div>
+          <div><dt>A sharper answer from the record you have</dt>
+          <dd>Declaring the mechanism is not a caution, it is a sharpening.
+            On a simulated cooling loop the declared reading returns an
+            interval 18 times narrower than the conventional one, and
+            contains the true value more often rather than less: coverage
+            1.0 against 0.6, bias 0.4% against 6.1%. On a swept-flow record
+            it recovered a conductance of 19,496 W/K against a true 19,502,
+            and said so with an interval of &plusmn;25.</dd></div>
           <div><dt>What it supports doing</dt>
           <dd>Every verdict carries an action, declared in the mechanism
             before the data arrives rather than read off the answer
             afterwards. A scaling index clear of the band says dose or
             increase blowdown; one measured precisely near zero says hold;
-            one that is not estimable says resample and names the range.
-            A refusal is not an absence of advice &mdash; it is the cheaper
-            thing to do first.</dd></div>
+            one that is not estimable says resample and names the
+            range.</dd></div>
+          <div><dt>What to measure next, priced against the decision</dt>
+          <dd>Each uncertain input is ranked by how much pinning it down
+            would change what you do, at a realistic precision rather than a
+            perfect one. A quantity can be wildly uncertain and still be
+            worth nothing to measure, because no value it could take would
+            alter the next step &mdash; which is the useful half of the
+            answer, and the half usually left out.</dd></div>
           <div><dt>A standing answer</dt>
           <dd>The same mechanism runs continuously at the cadence the
-            quantity asks for, not the cadence a solver allows. Instrument
-            closure wants checking on every reading, because a sensor can
-            fail between two of them and everything downstream silently
-            inherits it. A conductance changes over weeks, so nightly is
-            already finer than the fouling it tracks. Water chemistry cannot
-            move faster than it is sampled.</dd></div>
+            quantity asks for, not the cadence a solver allows: closure on
+            every reading, because a sensor can fail between two of them and
+            everything downstream silently inherits it; a conductance
+            nightly, because fouling takes weeks; water chemistry each
+            sample. A reading takes milliseconds, so the cadence is set by
+            the plant rather than by the compute.</dd></div>
           <div><dt>And when it goes stale</dt>
           <dd>A standing answer is scored on how current its calibration is
-            against the policy of the loop it serves. This matters because a
-            stale model does not announce itself: its intervals stay narrow
-            while the plant it described moves away underneath it. A one-off
-            assessment carries no such score, correctly, since there is no
-            standing claim to go stale.</dd></div>
+            against the policy of the loop it serves. A stale model does not
+            announce itself: its intervals stay narrow while the plant it
+            described moves away underneath it.</dd></div>
         </dl>
       </div>
     </div>

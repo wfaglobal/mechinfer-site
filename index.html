@@ -474,7 +474,7 @@ footer .wrap {
       <div>
         <span class="eyebrow">Mechanism-informed inference <span class="keep">and assessment</span></span>
         <h1>Inference tied to the mechanism being measured.</h1>
-        <p class="lede">MechInfer takes the mechanism and the data you have. It returns what the evidence supports, what it cannot establish, and the measurement that would most change the answer. Where the data cannot carry a quantity, that is the finding, and it is reported as such rather than computed anyway.</p>
+        <p class="lede">MechInfer takes the mechanism and the data you have, and gets more out of both: tighter intervals that are honest about their own width, the measurement worth buying next, and a standing answer that says when it has gone stale. Where the record cannot carry a quantity, it says so rather than computing one anyway.</p>
         <p class="lede ai">Every answer carries the mechanism it came from, the evidence behind it and the reason for its verdict, so it can be checked rather than believed.</p>
         <div class="hero-actions">
           <a class="btn solid" href="/approach/">How it works</a>
@@ -500,36 +500,61 @@ footer .wrap {
 
   <section class="block" id="what">
     <div class="wrap">
-      <div class="block-label"><span class="idx">01</span><h2>What a mechanism does for you</h2></div>
+      <div class="block-label"><span class="idx">01</span><h2>What you get</h2></div>
       <ul class="steps">
         <li>
-          <h3>Assess a record you already have</h3>
-          <p>Send the measurements and the decision. Each quantity comes back
-            as an estimate, a bound, or not estimable, with the reason, the
-            evidence behind it, and the measurement that would change it
-            most.</p>
+          <h3>More out of the record you already have</h3>
+          <p>Declaring the mechanism first is not a caution, it is a
+            sharpening. On a simulated cooling loop the declared reading
+            returns an interval <strong>18 times narrower</strong> than the
+            conventional one &mdash; and contains the true value more often,
+            not less: coverage 1.0 against 0.6, bias 0.4% against 6.1%. The
+            usual trade between a tight answer and an honest one is not a
+            law.</p>
         </li>
         <li>
-          <h3>Design the measurement before you pay for it</h3>
-          <p>Whether a design can determine a quantity is answerable from the
+          <h3>Intervals you can act on</h3>
+          <p>An interval is only worth propagating into a decision if it is
+            honest about its own width. On a public pharmacokinetic dataset
+            the fitted clearance sits within 0.3% of the published analysis,
+            and 94.7% of the observations fall inside their own 95%
+            intervals, against a nominal 95%.</p>
+        </li>
+        <li>
+          <h3>The next measurement, priced against your decision</h3>
+          <p>Every uncertain quantity is ranked by how much measuring it
+            would change what you do, at a realistic precision rather than a
+            perfect one. A quantity can be wildly uncertain and still be
+            worth nothing to measure, because no value it could take would
+            alter the next step.</p>
+        </li>
+        <li>
+          <h3>A design settled before you pay for it</h3>
+          <p>Whether an experiment can determine a quantity follows from the
             mechanism alone, before anything is collected. Where the
             concentrations sit, when the first sample is taken, whether the
-            flow varied &mdash; each settles what the experiment can and
-            cannot yield.</p>
+            flow varied &mdash; each is answerable in advance, and each is
+            cheaper to change then than to regret afterwards.</p>
         </li>
         <li>
-          <h3>Monitor it standing, and know when it goes stale</h3>
+          <h3>A standing answer that knows when it is stale</h3>
           <p>The same mechanism runs continuously at the cadence the quantity
-            asks for: a closure check on every reading, a conductance
-            nightly, water chemistry each sample. A standing answer is also
-            scored on how current its calibration is, because a stale model
-            does not announce itself &mdash; its intervals stay narrow.</p>
+            asks for: closure on every reading, a conductance nightly, water
+            chemistry each sample. It is scored on how current its
+            calibration is, because a stale model does not announce itself
+            &mdash; its intervals stay narrow while the plant moves away
+            underneath it.</p>
+        </li>
+        <li>
+          <h3>And a refusal where one is due</h3>
+          <p>Where the record cannot carry a quantity, that is the finding.
+            It arrives with the reason and the measurement that would fix it,
+            which is a cheaper thing to be told early than a number that was
+            never there.</p>
         </li>
       </ul>
-      <p class="note">Each returns a verdict and what that verdict supports
-        doing. A refusal is not an absence of advice: it names the
-        measurement that would let a decision be made.
-        <a href="/demo/">See it run &rarr;</a></p>
+      <p class="note">Every answer carries a verdict and what that verdict
+        supports doing. <a href="/demo/">See it run &rarr;</a></p>
     </div>
   </section>
 
