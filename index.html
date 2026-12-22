@@ -475,7 +475,7 @@ footer .wrap {
         <span class="eyebrow">Mechanism-informed inference <span class="keep">and assessment</span></span>
         <h1>Inference tied to the mechanism being measured.</h1>
         <p class="lede">MechInfer takes the mechanism and the data you have. It returns what the evidence supports, what it cannot establish, and the measurement that would most change the answer. Where the data cannot carry a quantity, that is the finding, and it is reported as such rather than computed anyway.</p>
-        <p class="lede ai">Powered by mechanism-informed Bayesian inference and AI-assisted reasoning, rather than historical pattern recognition, so every answer can be traced and checked.</p>
+        <p class="lede ai">Every answer carries the mechanism it came from, the evidence behind it and the reason for its verdict, so it can be checked rather than believed.</p>
         <div class="hero-actions">
           <a class="btn solid" href="/approach/">How it works</a>
           <a class="btn line" href="#divisions">The divisions</a>
@@ -494,30 +494,75 @@ footer .wrap {
   <div class="intro">
     <div class="wrap">
       <p>Most quantitative work answers the question it was given. The harder question, and the one that decides whether an answer is worth acting on, is whether the data could have determined that quantity at all. A great many figures are reported as single numbers from records that can only bound them.</p>
-      <p>MechInfer is built around that question. A specification states the physics or the pharmacology first, declares in advance what the measurements make identifiable, and only then fits. The work is organized into divisions by subject matter; the approach underneath them is the same.</p>
+      <p>MechInfer is built around that question. A mechanism states the physics or the pharmacology first, declares in advance what the measurements make identifiable, and only then fits. The answer carries a verdict: an estimate, a bound, or a refusal, and what each of the three supports doing.</p>
     </div>
   </div>
 
-  <section class="block" id="divisions">
+  <section class="block" id="what">
     <div class="wrap">
-      <div class="block-label"><span class="idx">01</span><h2>Divisions</h2></div>
-      <ul class="steps pair">
+      <div class="block-label"><span class="idx">01</span><h2>What a mechanism does for you</h2></div>
+      <ul class="steps">
         <li>
-          <h3>MechInfer Bio</h3>
-          <p>Mechanism-informed inference as an approach to model-informed drug development. Modules for pharmacokinetics, barrier transport and potency, each validated against published studies and checkable against the original. <a href="/bio/">Life sciences &rarr;</a></p>
+          <h3>Assess a record you already have</h3>
+          <p>Send the measurements and the decision. Each quantity comes back
+            as an estimate, a bound, or not estimable, with the reason, the
+            evidence behind it, and the measurement that would change it
+            most.</p>
         </li>
         <li>
-          <h3>MechInfer Tech</h3>
-          <p>The same approach applied to instrumented physical systems: thermal and fluid systems, energy and ground systems, materials, and infrastructure. Its product line for data center infrastructure is MechInfer Infra. <a href="/tech/">MechInfer Tech &rarr;</a> <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
+          <h3>Design the measurement before you pay for it</h3>
+          <p>Whether a design can determine a quantity is answerable from the
+            mechanism alone, before anything is collected. Where the
+            concentrations sit, when the first sample is taken, whether the
+            flow varied &mdash; each settles what the experiment can and
+            cannot yield.</p>
+        </li>
+        <li>
+          <h3>Monitor it standing, and know when it goes stale</h3>
+          <p>The same mechanism runs continuously at the cadence the quantity
+            asks for: a closure check on every reading, a conductance
+            nightly, water chemistry each sample. A standing answer is also
+            scored on how current its calibration is, because a stale model
+            does not announce itself &mdash; its intervals stay narrow.</p>
         </li>
       </ul>
-      <p class="note">A <a href="/demo/">demonstration</a> of the engine runs in the browser: what each mechanism determines, what it refuses, and what either supports doing. The approach is being extended to <a href="/circular/">circular economy and sustainability</a> assessment.</p>
+      <p class="note">Each returns a verdict and what that verdict supports
+        doing. A refusal is not an absence of advice: it names the
+        measurement that would let a decision be made.
+        <a href="/demo/">See it run &rarr;</a></p>
     </div>
   </section>
 
-  <section class="block alt" id="approach-brief">
+  <section class="block alt" id="divisions">
     <div class="wrap">
-      <div class="block-label"><span class="idx">02</span><h2>The approach</h2></div>
+      <div class="block-label"><span class="idx">02</span><h2>Where it applies</h2></div>
+      <ul class="steps pair">
+        <li>
+          <h3>Life sciences</h3>
+          <p>Mechanism-informed inference for model-informed drug development:
+            pharmacokinetics, barrier transport and potency, each validated
+            against published studies and checkable against the original.
+            <a href="/bio/">MechInfer Bio &rarr;</a></p>
+        </li>
+        <li>
+          <h3>Instrumented physical systems</h3>
+          <p>The same approach where the mechanism is physical law: thermal
+            and fluid systems, energy and ground systems, water chemistry and
+            instrument closure. Data centre infrastructure is served by
+            MechInfer Infra.
+            <a href="/tech/">MechInfer Tech &rarr;</a>
+            <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
+        </li>
+      </ul>
+      <p class="note">The approach is being extended to
+        <a href="/circular/">circular economy and sustainability</a>
+        assessment.</p>
+    </div>
+  </section>
+
+  <section class="block" id="approach-brief">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">03</span><h2>How it works</h2></div>
       <ul class="steps">
         <li>
           <h3>Declared in advance</h3>

@@ -459,6 +459,7 @@ footer .wrap {
     <nav class="nav" aria-label="Sections">
         <a href="#what">What it covers</a>
         <a href="#who">Who it is for</a>
+        <a href="#standing">Standing answers</a>
         <a href="#pilot">Pilot</a>
         <a class="page" href="/demo/tech/">Demonstration</a>
         <a class="page" href="/approach/">Approach</a>
@@ -525,8 +526,8 @@ footer .wrap {
       <div class="block-label"><span class="idx">02</span><h2>MechInfer Infra</h2></div>
       <ul class="steps pair">
         <li>
-          <h3>The product line</h3>
-          <p>Infra applies the division's work to data center infrastructure management. It reads what a DCIM system already records to suggest likely causes, show how close each rack is to its limit, and direct inspections. It needs no new hardware. <a href="https://infra.mechinfer.com/">infra.mechinfer.com &rarr;</a></p>
+          <h3>Data centre infrastructure</h3>
+          <p>Infra applies these mechanisms to data centre infrastructure. It reads what a DCIM system already records to suggest likely causes, show how close each rack is to its limit, and direct inspections. It needs no new hardware. <a href="https://infra.mechinfer.com/">infra.mechinfer.com &rarr;</a></p>
         </li>
         <li>
           <h3>Why cooling</h3>
@@ -537,9 +538,46 @@ footer .wrap {
   </section>
 
 
-  <section class="block" id="who">
+  <section class="block" id="standing">
     <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>Who it is for</h2></div>
+      <div class="block-label"><span class="idx">03</span><h2>Assessment, advice, and a standing answer</h2></div>
+      <div>
+        <dl class="defs">
+          <div><dt>An assessment</dt>
+          <dd>One record, read once. Each quantity comes back as an estimate,
+            a bound, or not estimable, with the reason and the measurement
+            that would change it most.</dd></div>
+          <div><dt>What it supports doing</dt>
+          <dd>Every verdict carries an action, declared in the mechanism
+            before the data arrives rather than read off the answer
+            afterwards. A scaling index clear of the band says dose or
+            increase blowdown; one measured precisely near zero says hold;
+            one that is not estimable says resample and names the range.
+            A refusal is not an absence of advice &mdash; it is the cheaper
+            thing to do first.</dd></div>
+          <div><dt>A standing answer</dt>
+          <dd>The same mechanism runs continuously at the cadence the
+            quantity asks for, not the cadence a solver allows. Instrument
+            closure wants checking on every reading, because a sensor can
+            fail between two of them and everything downstream silently
+            inherits it. A conductance changes over weeks, so nightly is
+            already finer than the fouling it tracks. Water chemistry cannot
+            move faster than it is sampled.</dd></div>
+          <div><dt>And when it goes stale</dt>
+          <dd>A standing answer is scored on how current its calibration is
+            against the policy of the loop it serves. This matters because a
+            stale model does not announce itself: its intervals stay narrow
+            while the plant it described moves away underneath it. A one-off
+            assessment carries no such score, correctly, since there is no
+            standing claim to go stale.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="who">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">04</span><h2>Who it is for</h2></div>
       <div>
         <ul class="steps">
           <li><h3>Data center operators</h3>
@@ -558,7 +596,7 @@ footer .wrap {
 
   <section class="block alt" id="pilot">
     <div class="wrap">
-      <div class="block-label"><span class="idx">04</span><h2>What a pilot covers</h2></div>
+      <div class="block-label"><span class="idx">05</span><h2>What a pilot covers</h2></div>
       <div>
         <dl class="defs">
           <div><dt>What you send</dt>
@@ -576,7 +614,7 @@ footer .wrap {
 
   <section class="block" id="limits">
     <div class="wrap">
-      <div class="block-label"><span class="idx">05</span><h2>What it does not do</h2></div>
+      <div class="block-label"><span class="idx">06</span><h2>What it does not do</h2></div>
       <div class="limits">
         <ul>
           <li><strong>It does not replace your monitoring system.</strong> It reads what a DCIM or historian already records. No agent, no controller, nothing in a control loop.</li>
@@ -590,7 +628,7 @@ footer .wrap {
 
   <section class="block alt" id="collaborate">
     <div class="wrap">
-      <div class="block-label"><span class="idx">06</span><h2>Collaboration</h2></div>
+      <div class="block-label"><span class="idx">07</span><h2>Collaboration</h2></div>
       <ul class="steps pair">
         <li>
           <h3>Faculty and research groups</h3>
