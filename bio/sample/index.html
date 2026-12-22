@@ -476,11 +476,7 @@ footer .wrap {
       <div>
         <span class="eyebrow">A worked assessment</span>
         <h1>Is 20&nbsp;mg every three weeks sufficient?</h1>
-        <p class="lede">A published dose question, assessed end to end. This is
-          the document that arrives: the decision, the probability the evidence
-          supports it, what is costing the most, and the one measurement worth
-          buying next. Every figure below came from the engine, on evidence
-          drawn entirely from the published literature.</p>
+        <p class="lede">A published dose question, worked through from start to finish. This is the document a client receives: the decision, how likely the evidence is to support it, what is holding it back, and the one measurement worth buying next. Every figure below came from the engine, using evidence taken entirely from published studies.</p>
       </div>
     </div>
   </div>
@@ -497,15 +493,8 @@ footer .wrap {
           needlessly if it is higher than required.</p>
         <p class="big">On the evidence supplied, the probability that every
           requirement along the path holds is <b>0.76</b>.</p>
-        <p>The link costing the path most is <b>sufficiency</b>; were its
-          requirement assured, the path would stand at 1.00. It is also the
-          least well evidenced, carrying a quality score of <b>10 out of
-          100</b>. The chain is scored on its weakest component, not its
-          average.</p>
-        <p class="note">On current evidence the decision is <b>do not
-          advance</b>. That is not a negative finding about the drug. It says
-          the evidence does not yet carry the question &mdash; and the third
-          section says precisely what would.</p>
+        <p>The weakest link is <b>sufficiency</b>. If it held, the whole path would stand at 1.00. It is also the least well evidenced, scoring <b>10 out of 100</b>. The chain is scored on its weakest link, not the average.</p>
+        <p class="note">On the current evidence the decision is <b>do not advance</b>. That is not a negative finding about the drug. It says the evidence does not yet answer the question &mdash; and the next section says exactly what would.</p>
       </div>
     </div>
   </section>
@@ -515,12 +504,7 @@ footer .wrap {
       <div class="block-label"><span class="idx">02</span><h2>The path</h2></div>
       <div>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Link</th><th>Quantity</th><th>95% interval</th><th>Holds</th><th>Cost to path</th><th>Evidence</th></tr></thead><tbody><tr><td>exposure</td><td>4.164 &micro;g/mL</td><td>[1.67, 10.4]</td><td>1.00</td><td>0.00</td><td>70</td></tr><tr><td>occupancy</td><td>0.6991 fraction</td><td>[0.495, 0.84]</td><td>1.00</td><td>0.00</td><td>45</td></tr><tr class="binding"><td>sufficiency</td><td>0.1872 fraction</td><td>[&minus;0.256, 0.632]</td><td>0.76</td><td>0.24</td><td>10</td></tr></tbody></table></div>
-        <p class="note"><b>Cost to path</b> is the improvement in the joint
-          probability if that link's requirement were assured &mdash; not its
-          marginal probability. A link that fails only when another has
-          already failed costs nothing. Two of the three links here cost
-          nothing at all, which is itself the finding: the whole question
-          rests on sufficiency.</p>
+        <p class="note"><b>Cost to path</b> is how much the overall probability would improve if that link held &mdash; not how likely the link is on its own. A link that only fails when another has already failed costs nothing. Two of the three links here cost nothing, which is itself the finding: the whole question rests on sufficiency.</p>
       </div>
     </div>
   </section>
@@ -530,15 +514,8 @@ footer .wrap {
       <div class="block-label"><span class="idx">03</span><h2>What to measure next</h2></div>
       <div>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Link</th><th>EVPPI</th><th>Reverses decision</th><th>P(path) across its range</th></tr></thead><tbody><tr class="binding"><td>occupancy required for effect</td><td>sufficiency</td><td>+0.639</td><td>0.65</td><td>0.01 &ndash; 1.00</td></tr><tr><td>maximum measurable occupancy</td><td>occupancy</td><td>+0.387</td><td>0.45</td><td>0.46 &ndash; 0.94</td></tr><tr><td>occupancy EC50</td><td>occupancy</td><td>+0.042</td><td>0.05</td><td>0.67 &ndash; 0.83</td></tr><tr><td>clearance</td><td>exposure</td><td>+0.040</td><td>0.05</td><td>0.70 &ndash; 0.80</td></tr></tbody></table></div>
-        <p class="note">Valued against the decision, not against the
-          uncertainty. A quantity may carry wide uncertainty and still score
-          zero, if no value it could take would change what the programme
-          does. Clearance is the clearest case: uncertain by a factor of six,
-          and worth +0.04.</p>
-        <p style="margin-top:1.2rem">The top row is the commercial point of the document. One
-          measurement &mdash; occupancy and outcome recorded in the same
-          subjects &mdash; decides a question that otherwise gets settled by
-          running the trial.</p>
+        <p class="note">Each quantity is valued by how much measuring it would change the decision, not by how uncertain it is. Something can be very uncertain and still be worth nothing to measure, if no value it could take would change what you do. Clearance is the clearest case: uncertain by a factor of six, and worth +0.04.</p>
+        <p style="margin-top:1.2rem">The top row is the point of the whole document. One measurement &mdash; occupancy and outcome recorded in the same patients &mdash; settles a question that would otherwise be settled by running the trial.</p>
       </div>
     </div>
   </section>
@@ -548,12 +525,7 @@ footer .wrap {
       <div class="block-label"><span class="idx">04</span><h2>What it rests on</h2></div>
       <div>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Median</th><th>95% interval</th><th>Basis</th></tr></thead><tbody><tr><td>clearance</td><td>0.2287 L/day</td><td>[0.0918, 0.571]</td><td>FDA BLA 125554 clinical pharmacology review</td></tr><tr><td>occupancy EC50</td><td>0.1013 &micro;g/mL</td><td>[0.0262, 0.387]</td><td>ex vivo receptor-binding EC50, human T cells</td></tr><tr><td>maximum measurable occupancy</td><td>0.7223 fraction</td><td>[0.515, 0.861]</td><td>Brahmer et al. 2010, n=15</td></tr><tr class="binding"><td>occupancy required for effect</td><td>0.4999 fraction</td><td>[0.105, 0.899]</td><td>never measured by any study</td></tr></tbody></table></div>
-        <p class="note">These quantities were stated rather than measured.
-          Every interval above depends on them, and a reader who disagrees
-          with a value can substitute their own and re-run. The last row is
-          why the assessment refuses: the quantity the decision turns on has
-          never been measured by anyone, and the document says so on its own
-          face rather than absorbing it into a number.</p>
+        <p class="note">These four quantities were assumed, not measured. Every interval above depends on them, and anyone who disagrees with a value can put in their own and run it again. The last row is why the assessment holds back: the quantity the decision turns on has never been measured by anyone, and the document says so plainly instead of hiding it inside a number.</p>
       </div>
     </div>
   </section>
@@ -563,19 +535,11 @@ footer .wrap {
       <div class="block-label"><span class="idx">05</span><h2>What it does not establish</h2></div>
       <div>
         <ul class="limits">
-          <li>It states what the supplied evidence supports under the stated
-            assumptions. It is not a prediction of clinical outcome, and does
-            not substitute for the sponsor's regulatory, safety and clinical
-            judgement.</li>
-          <li>Probabilities are conditional on the mechanism as specified. If
-            a link is governed by a process not represented here, the path
-            probability is an overstatement.</li>
+          <li>It says what the supplied evidence supports, given the stated assumptions. It is not a prediction of what will happen in patients, and it does not replace the sponsor's regulatory, safety and clinical judgement.</li>
+          <li>The probabilities assume the mechanism is as described. If something not represented here is at work, the overall probability is too high.</li>
           <li>The median occupancy difference between 5&nbsp;mg q3w and
             240&nbsp;mg q2w is <b>not estimable</b> from this design.</li>
-          <li>Every quantity in this chain is stated rather than measured. The
-            analysis is a structured reading of the published literature, not
-            an inference from data &mdash; and the engine's own diagnostic
-            flagged it as such rather than letting it pass.</li>
+          <li>Every quantity in this chain was assumed rather than measured. This is a structured reading of the published literature, not an inference from data &mdash; and the engine's own check flagged it as such rather than letting it pass.</li>
         </ul>
         <p class="note">An assessment is not valid until a named person signs
           it, accepting accountability for the conclusion and for the
