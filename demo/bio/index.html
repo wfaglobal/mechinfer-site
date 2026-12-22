@@ -55,11 +55,10 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
 /* ---- top bar ---- */
 .top{border-bottom:1px solid var(--rule);background:var(--paper);
   position:sticky;top:0;z-index:10}
-.top .wrap{display:flex;align-items:center;gap:1rem;padding:.85rem 24px;
-  min-height:3.6rem}
-.mark{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:5.5rem;max-width:76rem;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.mark{display:flex;align-items:center;gap:1rem;text-decoration:none}
 .mark svg{flex:none}
-.mark-type{font-family:var(--display);font-weight:400;font-size:1.6rem;
+.mark-type{font-family:var(--display);font-weight:400;font-size:2.1rem;
   letter-spacing:-.01em;color:var(--navy);line-height:1}
 .mark-type i{font-style:normal;color:var(--teal)}
 .mark-sub{display:block;font-family:var(--body);font-size:.6rem;
@@ -212,9 +211,17 @@ main{padding:2.2rem 0 4rem}
 .bar i{height:5px;border-radius:999px;background:var(--teal);opacity:.55;
   min-width:1px}
 .bar b{font-weight:500;color:var(--ink-faint)}
-.recorded{background:var(--chip);border-bottom:1px solid var(--rule);
-  font-size:.86rem;color:var(--ink-soft);padding:.7rem 0}
-.recorded strong{color:var(--ink)}
+@media (max-width:34rem){
+  .top .wrap{gap:.8rem;min-height:4.4rem;padding-left:16px;padding-right:16px}
+  .mark{gap:.55rem}
+  .mark svg{width:50px;height:36px}
+  .mark-type{font-size:1.5rem}
+}
+@media (max-width:22.5rem){
+  .mark{gap:.45rem}
+  .mark svg{width:38px;height:27px}
+  .mark-type{font-size:1.2rem}
+}
 footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   color:var(--ink-faint)}
 @media (max-width:40rem){.rows{grid-template-columns:1fr;gap:.1rem}
@@ -253,15 +260,6 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <div class="who" id="who"></div>
 </div></header>
 
-<div class="recorded"><div class="wrap">
-  <strong>Six things here compute live.</strong> Four Tech
-  mechanisms are closed form and run in your browser; both Bio
-  design questions are Fisher information and run here too &mdash;
-  all six checked figure by figure against the engine. The
-  bundled-record runs are recorded output from 2026-12-22,
-  replayed rather than computed.
-</div></div>
-
 <main><div class="wrap">
 
   <!-- 1. sign in -->
@@ -269,7 +267,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <div class="signin">
       <span class="eyebrow">Demonstration</span>
       <h1>What the engine can determine.</h1>
-      <p class="lede">The engine's own output on eight records, and controls you can drive yourself: what it determined, how precisely, and what it said to measure next. It will not take a record of your own; a licence carries that.</p>
+      
       <label class="k">Which library</label>
       <div class="routes">
         <button data-route="bio">Bio</button>
@@ -286,6 +284,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-board" class="hidden">
     <span class="eyebrow" id="b-eyebrow"></span>
     <h1>What your record already answers.</h1>
+    <p class="lede">The mechanisms and design questions here compute in your browser, checked figure by figure against the engine. The bundled-record runs are recorded output from 2026-12-22, replayed rather than computed.</p>
     <p class="lede">Tick what the facility measures. Each mechanism lights when its inputs are present, and names what is missing when they are not. Before anything is fitted, and without seeing a reading.</p>
     <div class="tags-panel">
       <span class="k">What you record</span>
