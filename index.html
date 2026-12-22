@@ -327,6 +327,12 @@ em { font-style: italic; }
 }
 .steps p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
 .steps .gets { color: var(--navy); font-weight: 600; margin-bottom: 0.6rem; }
+.steps .four { list-style: none; margin: 0; padding: 0; }
+.steps .four li { background: none; border: none; padding: 0 0 0 1.35rem; margin: 0 0 0.7rem;
+  position: relative; font-size: 0.95rem; color: var(--ink-soft); }
+.steps .four li:last-child { margin-bottom: 0; }
+.steps .four li::before { content: "\2014"; position: absolute; left: 0; color: var(--teal); }
+
 .excerpt { border-left: 3px solid var(--teal); background: var(--card);
   padding: 1.6rem 1.8rem; margin: 1.2rem 0 1.4rem; }
 .excerpt p { font-size: 0.97rem; color: var(--ink-soft); margin: 0 0 0.9rem; }
@@ -495,9 +501,9 @@ footer .wrap {
       </div>
       <aside class="facts" aria-label="What you get">
         <div class="facts-head"><span>What you get</span><span>MechInfer</span></div>
-        <div class="fact"><div class="v">Assess</div><div class="k">A signed assessment: the decision, how likely your evidence is to support it, and the one measurement worth buying next</div></div>
-        <div class="fact"><div class="v">Design</div><div class="k">Before you run the study or buy the instrument, whether it could answer your question at all</div></div>
-        <div class="fact"><div class="v">Monitor</div><div class="k">The same mechanism kept running, telling you when its answer is going out of date</div></div>
+        <div class="fact"><div class="v">Assess</div><div class="k">We assess the mechanism: what your evidence supports, the weakest link, and the one measurement worth buying next</div></div>
+        <div class="fact"><div class="v">Design</div><div class="k">We design the process and the experiment: whether it could answer your question, before you pay for it</div></div>
+        <div class="fact"><div class="v">Monitor</div><div class="k">We monitor the outcomes and the processes, and tell you when an answer is going out of date</div></div>
         <div class="fact"><div class="v">All three, one mechanism</div><div class="k">Each step makes the next cheaper &mdash; the assessment names the weak link, the design prices the fix, the monitor keeps it current</div></div>
       </aside>
     </div>
@@ -516,21 +522,38 @@ footer .wrap {
       <ul class="steps">
         <li>
           <h3>Assess</h3>
-          <p class="gets">You receive a signed assessment.</p>
-          <p>It states the decision, how likely the evidence is to support it, which weak link is costing you most, and the one measurement worth buying next. Every assumption is listed with its source, and the whole thing can be run again and checked.</p>
+          <p class="gets">We assess the mechanism.</p>
+          <ul class="four">
+            <li>What your evidence supports: a number, a range, or not answerable</li>
+            <li>The weakest link, and what it is costing you</li>
+            <li>A quality score on every answer &mdash; the lowest of its five parts, never the average</li>
+            <li>Signed by a named person, who is accountable for it</li>
+          </ul>
         </li>
         <li>
           <h3>Design</h3>
-          <p class="gets">You receive an answer before you spend.</p>
-          <p>Before you run the study or buy the instrument, we can tell you whether it could answer your question. Much cheaper to find out then than afterwards.</p>
+          <p class="gets">We design the process and the experiment.</p>
+          <ul class="four">
+            <li>Whether the measurements could answer the question, before you collect any</li>
+            <li>Which measurement to buy next, ranked by how much it would change your decision</li>
+            <li>What the design cannot settle, however much you spend on it</li>
+            <li>Options compared at equal cost: more samples, more repeats, or a wider range</li>
+          </ul>
         </li>
         <li>
           <h3>Monitor</h3>
-          <p class="gets">You receive a standing answer.</p>
-          <p>The same mechanism keeps running, as often as the quantity needs checking, and tells you when it is going out of date. An out-of-date model does not warn you: it keeps giving confident answers while the plant drifts away from it.</p>
+          <p class="gets">We monitor the outcomes and the processes.</p>
+          <ul class="four">
+            <li>The same mechanism running, as often as each quantity needs checking</li>
+            <li>Whether conditions have moved outside what the mechanism was calibrated for</li>
+            <li>When the calibration is going out of date, before it misleads you</li>
+            <li>What to do about each answer: act, hold, or measure again</li>
+          </ul>
         </li>
       </ul>
-      <p class="note">Every mechanism does all three. The assessment names the weak link, the design prices the measurement that would fix it, and the monitor keeps the answer current once it is measured.</p>
+      <p class="note">Every mechanism does all three. The assessment names the
+        weak link, the design prices the measurement that would fix it, and the
+        monitor keeps the answer current once it is measured.</p>
     </div>
   </section>
 
