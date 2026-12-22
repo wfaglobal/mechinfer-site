@@ -368,13 +368,13 @@ em { font-style: italic; }
   font-weight: 600; font-size: 0.7rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink-faint);
 }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   font-family: var(--body); font-size: 0.97rem; color: var(--ink);
   background: var(--paper); border: 1px solid var(--rule); border-radius: 0;
   padding: 0.7rem 0.8rem; width: 100%; min-width: 0;
 }
 .field textarea { resize: vertical; min-height: 8rem; line-height: 1.5; }
-.field input:focus-visible, .field textarea:focus-visible {
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
   outline: 2px solid var(--teal); outline-offset: -1px; border-color: var(--teal);
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
@@ -461,7 +461,7 @@ footer .wrap {
         <a href="#who">Who it is for</a>
         <a href="#standing">Standing answers</a>
         <a href="#pilot">Pilot</a>
-        <a class="page" href="/demo/tech/">Demonstration</a>
+        <a href="#inquiries">Request a demo</a>
         <a class="page" href="/approach/">Approach</a>
         <a class="page" href="/bio/">Bio</a>
         <a class="cta" href="#inquiries">Inquiries</a>
@@ -479,8 +479,7 @@ footer .wrap {
         <p class="lede">Instrumented systems are measured under the conditions that suit operation, not the conditions that would identify their parameters. A quantity read off such a record can be far less determined than the single number it is reported as. Whether that is so is a question the physics can answer before any data is fitted.</p>
         <p class="lede ai">Specifications state the governing relations first, declare what varying flows, loads or temperatures make identifiable, and refuse a record that cannot carry the answer.</p>
         <div class="hero-actions">
-          <a class="btn solid" href="/demo/tech/">See the demonstration</a>
-          <a class="btn line" href="/tech/sample/">A worked assessment</a>
+          <a class="btn solid" href="#inquiries">Request a demo</a>
           <a class="btn line" href="https://infra.mechinfer.com/">MechInfer Infra</a>
         </div>
       </div>
@@ -610,7 +609,7 @@ footer .wrap {
           <div><dt>What you send</dt>
           <dd>An export from the monitoring system you already run, and the decision you are facing stated as a threshold. No instrument is installed and nothing connects to live plant.</dd></div>
           <div><dt>What comes back</dt>
-          <dd>A signed assessment: what your record can determine and what it cannot, the physics behind each refusal, the evidence quality behind each figure, and the measurements ranked against your threshold. A <a href="/tech/sample/">worked example</a> is published in full.</dd></div>
+          <dd>A signed assessment: what your record can determine and what it cannot, the physics behind each refusal, the evidence quality behind each figure, and the measurements ranked against your threshold.</dd></div>
           <div><dt>What counts as success</dt>
           <dd>Agreed in writing beforehand, and <strong>a refusal counts</strong>. The pilot succeeds if it establishes which quantities your record determines and which it does not, with the measurement that would change it.</dd></div>
           <div><dt>Scope</dt>
@@ -655,7 +654,7 @@ footer .wrap {
       <div>
         <h2>Inquiries</h2>
         <p class="big">What does your evidence actually support?</p>
-        <p>Send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin.</p>
+        <p>Ask for a demonstration, or send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin. We reply by email.</p>
       </div>
       <form class="form" id="inquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
         <div class="pair">
@@ -673,14 +672,38 @@ footer .wrap {
           <input id="f-org" name="organization" type="text" autocomplete="organization">
         </div>
         <div class="field">
-          <label for="f-msg">The decision, and what evidence bears on it</label>
-          <textarea id="f-msg" name="message" required></textarea>
+          <label for="f-want">What you would like</label>
+          <select id="f-want" name="interest" required>
+            <option value="" selected disabled>Select one</option>
+            <option>A demonstration</option>
+            <option>An assessment of a decision we are facing</option>
+            <option>A pilot</option>
+            <option>Research or collaboration</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-role">Role</label>
+          <select id="f-role" name="role" required>
+            <option value="" selected disabled>Select one</option>
+            <option>Clinical pharmacology or pharmacometrics</option>
+            <option>Regulatory affairs</option>
+            <option>R&amp;D or programme leadership</option>
+            <option>Data centre, facilities or plant engineering</option>
+            <option>Reliability or operations</option>
+            <option>Researcher or academic</option>
+            <option>Investor</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg">What you would like to see, or the decision you are facing</label>
+          <textarea id="f-msg" name="message"></textarea>
         </div>
         <div class="hp" aria-hidden="true">
           <label for="f-hp">Leave this empty</label>
           <input id="f-hp" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
         </div>
-        <button type="submit">Send</button>
+        <button type="submit">Send request</button>
         <p class="form-status" id="inquiry-status" role="status" aria-live="polite"></p>
       </form>
     </div>

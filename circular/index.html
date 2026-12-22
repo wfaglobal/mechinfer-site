@@ -397,13 +397,13 @@ em { font-style: italic; }
   font-weight: 600; font-size: 0.7rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink-faint);
 }
-.field input, .field textarea {
+.field input, .field textarea, .field select {
   font-family: var(--body); font-size: 0.97rem; color: var(--ink);
   background: var(--paper); border: 1px solid var(--rule); border-radius: 0;
   padding: 0.7rem 0.8rem; width: 100%; min-width: 0;
 }
 .field textarea { resize: vertical; min-height: 8rem; line-height: 1.5; }
-.field input:focus-visible, .field textarea:focus-visible {
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
   outline: 2px solid var(--teal); outline-offset: -1px; border-color: var(--teal);
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
@@ -618,7 +618,7 @@ footer .wrap {
       <div>
         <h2>Inquiries</h2>
         <p class="big">What does your evidence actually support?</p>
-        <p>Send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin.</p>
+        <p>Ask for a demonstration, or send the decision you are facing and the evidence you have. Published or summary-level data is enough to begin. We reply by email.</p>
       </div>
       <form class="form" id="inquiry" method="POST" action="https://formspree.io/f/mzeevnrn">
         <div class="pair">
@@ -636,14 +636,38 @@ footer .wrap {
           <input id="f-org" name="organization" type="text" autocomplete="organization">
         </div>
         <div class="field">
-          <label for="f-msg">The decision, and what evidence bears on it</label>
-          <textarea id="f-msg" name="message" required></textarea>
+          <label for="f-want">What you would like</label>
+          <select id="f-want" name="interest" required>
+            <option value="" selected disabled>Select one</option>
+            <option>A demonstration</option>
+            <option>An assessment of a decision we are facing</option>
+            <option>A pilot</option>
+            <option>Research or collaboration</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-role">Role</label>
+          <select id="f-role" name="role" required>
+            <option value="" selected disabled>Select one</option>
+            <option>Clinical pharmacology or pharmacometrics</option>
+            <option>Regulatory affairs</option>
+            <option>R&amp;D or programme leadership</option>
+            <option>Data centre, facilities or plant engineering</option>
+            <option>Reliability or operations</option>
+            <option>Researcher or academic</option>
+            <option>Investor</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-msg">What you would like to see, or the decision you are facing</label>
+          <textarea id="f-msg" name="message"></textarea>
         </div>
         <div class="hp" aria-hidden="true">
           <label for="f-hp">Leave this empty</label>
           <input id="f-hp" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
         </div>
-        <button type="submit">Send</button>
+        <button type="submit">Send request</button>
         <p class="form-status" id="inquiry-status" role="status" aria-live="polite"></p>
       </form>
     </div>
