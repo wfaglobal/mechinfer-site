@@ -326,6 +326,13 @@ em { font-style: italic; }
   width: 2.8rem; height: 2.8rem; background: var(--teal-soft); margin-bottom: 1.2rem;
 }
 .steps p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
+.steps.pair { grid-template-columns: repeat(2, 1fr); }
+.steps.pair li { padding: 2rem 2.1rem; }
+.steps .go { margin-top: 1rem; font-size: 0.92rem; }
+.steps .go a { color: var(--teal); text-decoration: none; font-weight: 500;
+  border-bottom: 1px solid transparent; }
+.steps .go a:hover { border-bottom-color: currentColor; }
+.steps .go a + a { margin-left: 1.1rem; }
 
 /* ---- engagement ---- */
 .defs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
@@ -456,12 +463,10 @@ footer .wrap {
         </span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="#divisions">Divisions</a>
-      <a class="page" href="/demo/">Demonstration</a>
-          <a class="page" href="/approach/">Approach</a>
       <a class="page" href="/bio/">Bio</a>
       <a class="page" href="/tech/">Tech</a>
-      <a class="page" href="/circular/">Circular</a>
+      <a class="page" href="/approach/">Approach</a>
+      <a class="page" href="/demo/">Demo</a>
       <a class="cta" href="#inquiries">Inquiries</a>
     </nav>
   </div>
@@ -474,11 +479,10 @@ footer .wrap {
       <div>
         <span class="eyebrow">Mechanism-informed inference <span class="keep">and assessment</span></span>
         <h1>Inference tied to the mechanism being measured.</h1>
-        <p class="lede">MechInfer takes the mechanism and the data you have, and gets more out of both: tighter intervals that are honest about their own width, the measurement worth buying next, and a standing answer that says when it has gone stale. Where the record cannot carry a quantity, it says so rather than computing one anyway.</p>
-        <p class="lede ai">Every answer carries the mechanism it came from, the evidence behind it and the reason for its verdict, so it can be checked rather than believed.</p>
+        <p class="lede">MechInfer determines what the available evidence supports, what it cannot establish, and what to measure next. Mechanism-informed Bayesian inference does the determining; AI-assisted reasoning is how the mechanism itself is proposed, argued with and revised. Every conclusion is traceable and reproducible.</p>
         <div class="hero-actions">
-          <a class="btn solid" href="/approach/">How it works</a>
-          <a class="btn line" href="#divisions">The divisions</a>
+          <a class="btn solid" href="/demo/">Explore the demo</a>
+          <a class="btn line" href="/approach/">How it works</a>
         </div>
       </div>
       <aside class="facts" aria-label="At a glance">
@@ -500,88 +504,58 @@ footer .wrap {
 
   <section class="block" id="what">
     <div class="wrap">
-      <div class="block-label"><span class="idx">01</span><h2>What you get</h2></div>
+      <div class="block-label"><span class="idx">01</span><h2>What a mechanism does</h2></div>
       <ul class="steps">
         <li>
-          <h3>More out of the record you already have</h3>
-          <p>Declaring the mechanism first is not a caution, it is a
-            sharpening. On a simulated cooling loop the declared reading
-            returns an interval <strong>18 times narrower</strong> than the
-            conventional one &mdash; and contains the true value more often,
-            not less: coverage 1.0 against 0.6, bias 0.4% against 6.1%. The
-            usual trade between a tight answer and an honest one is not a
-            law.</p>
+          <h3>Assess</h3>
+          <p>Declaring the mechanism is a sharpening, not a caution. On a
+            simulated cooling loop the declared reading returns an interval
+            18 times narrower than the conventional one &mdash; and contains
+            the true value more often, not less. On a public
+            pharmacokinetic dataset the fitted clearance sits within 0.3% of
+            the published analysis.</p>
         </li>
         <li>
-          <h3>Intervals you can act on</h3>
-          <p>An interval is only worth propagating into a decision if it is
-            honest about its own width. On a public pharmacokinetic dataset
-            the fitted clearance sits within 0.3% of the published analysis,
-            and 94.7% of the observations fall inside their own 95%
-            intervals, against a nominal 95%.</p>
+          <h3>Design</h3>
+          <p>What a measurement would buy is answerable from the mechanism
+            alone, before anything is collected. Each uncertain input is
+            also ranked by how much pinning it down would change what you
+            do &mdash; and a quantity can be wildly uncertain and still be
+            worth nothing to measure.</p>
         </li>
         <li>
-          <h3>The next measurement, priced against your decision</h3>
-          <p>Every uncertain quantity is ranked by how much measuring it
-            would change what you do, at a realistic precision rather than a
-            perfect one. A quantity can be wildly uncertain and still be
-            worth nothing to measure, because no value it could take would
-            alter the next step.</p>
-        </li>
-        <li>
-          <h3>A design settled before you pay for it</h3>
-          <p>Whether an experiment can determine a quantity follows from the
-            mechanism alone, before anything is collected. Where the
-            concentrations sit, when the first sample is taken, whether the
-            flow varied &mdash; each is answerable in advance, and each is
-            cheaper to change then than to regret afterwards.</p>
-        </li>
-        <li>
-          <h3>A standing answer that knows when it is stale</h3>
-          <p>The same mechanism runs continuously at the cadence the quantity
-            asks for: closure on every reading, a conductance nightly, water
-            chemistry each sample. It is scored on how current its
-            calibration is, because a stale model does not announce itself
-            &mdash; its intervals stay narrow while the plant moves away
-            underneath it.</p>
-        </li>
-        <li>
-          <h3>And a refusal where one is due</h3>
-          <p>Where the record cannot carry a quantity, that is the finding.
-            It arrives with the reason and the measurement that would fix it,
-            which is a cheaper thing to be told early than a number that was
-            never there.</p>
+          <h3>Monitor</h3>
+          <p>The same mechanism runs standing, at the cadence the quantity
+            asks for, and is scored on how current its calibration is. A
+            stale model does not announce itself: its intervals stay narrow
+            while the plant moves away underneath it.</p>
         </li>
       </ul>
-      <p class="note">Every answer carries a verdict and what that verdict
-        supports doing. <a href="/demo/">See it run &rarr;</a></p>
+      <p class="note">Each returns a verdict &mdash; an estimate, a bound, or
+        not estimable &mdash; and what that verdict supports doing.
+        <a href="/demo/">See it run &rarr;</a></p>
     </div>
   </section>
 
   <section class="block alt" id="divisions">
     <div class="wrap">
-      <div class="block-label"><span class="idx">02</span><h2>Where it applies</h2></div>
+      <div class="block-label"><span class="idx">02</span><h2>Two divisions</h2></div>
       <ul class="steps pair">
         <li>
-          <h3>Life sciences</h3>
-          <p>Mechanism-informed inference for model-informed drug development:
-            pharmacokinetics, barrier transport and potency, each validated
-            against published studies and checkable against the original.
-            <a href="/bio/">MechInfer Bio &rarr;</a></p>
+          <h3>MechInfer Bio</h3>
+          <p>Mechanism-informed inference for drug development, experimental
+            design and clinical translation.</p>
+          <p class="go"><a href="/bio/">Explore Bio &rarr;</a></p>
         </li>
         <li>
-          <h3>Instrumented physical systems</h3>
-          <p>The same approach where the mechanism is physical law: thermal
-            and fluid systems, energy and ground systems, water chemistry and
-            instrument closure. Data centre infrastructure is served by
-            MechInfer Infra.
-            <a href="/tech/">MechInfer Tech &rarr;</a>
+          <h3>MechInfer Tech</h3>
+          <p>Mechanism-informed inference for physical sciences, engineering
+            and infrastructure. Data centre infrastructure is served by
+            MechInfer Infra.</p>
+          <p class="go"><a href="/tech/">Explore Tech &rarr;</a>
             <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
         </li>
       </ul>
-      <p class="note">The approach is being extended to
-        <a href="/circular/">circular economy and sustainability</a>
-        assessment.</p>
     </div>
   </section>
 
