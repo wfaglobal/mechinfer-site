@@ -473,7 +473,7 @@ footer .wrap {
         <p class="lede ai">Specifications state the governing relations first, declare what varying flows, loads or temperatures make identifiable, and refuse a record that cannot carry the answer.</p>
         <div class="hero-actions">
           <a class="btn solid" href="https://infra.mechinfer.com/">MechInfer Infra</a>
-          <a class="btn line" href="https://infra.mechinfer.com/techflyer/">Work with us</a>
+          <a class="btn line" href="/tech/sample/">Sample assessment</a>
         </div>
       </div>
       <aside class="facts" aria-label="At a glance">
@@ -529,9 +529,85 @@ footer .wrap {
     </div>
   </section>
 
-  <section class="block" id="collaborate">
+
+  <section class="block" id="who">
     <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>Collaboration</h2></div>
+      <div class="block-label"><span class="idx">03</span><h2>Who it is for</h2></div>
+      <div>
+      <ul class="steps">
+        <li>
+          <h3>Data center operators and colocation providers</h3>
+          <p>Teams carrying a thermal margin they cannot verify, deciding where the next rack goes and which loop to inspect first. The work reads the DCIM record already held; the question is cooling capacity and equipment degradation on a hall that is running now.</p>
+        </li>
+        <li>
+          <h3>Owners of instrumented plant</h3>
+          <p>Industrial thermal and fluid systems, energy and ground systems, process and materials plant &mdash; where the governing relations are settled, the asset is already monitored, and the quantity that matters is reached only through its effect on something a sensor records.</p>
+        </li>
+        <li>
+          <h3>Engineering and consulting firms</h3>
+          <p>Firms that already hold the client relationship and the domain judgement, and want the identifiability and uncertainty layer under an assessment they are signing. The specification is the deliverable; attribution and scope are agreed per engagement.</p>
+        </li>
+        <li>
+          <h3>Equipment manufacturers</h3>
+          <p>OEMs embedding diagnosis in a product line, where a figure shown to a customer has to be defensible and a monitoring feature that silently reports an unidentifiable quantity is a liability rather than a differentiator.</p>
+        </li>
+        <li>
+          <h3>Investors and technical diligence</h3>
+          <p>Parties assessing an infrastructure or industrial asset, where the question is what the operating record genuinely establishes about capacity and condition, and what the vendor&rsquo;s performance claims rest on.</p>
+        </li>
+        <li>
+          <h3>Faculty and research groups</h3>
+          <p>Collaborators developing a specification in their own field, with industrial measurement problems and funding supplied. See <a href="#collaborate">collaboration</a> below.</p>
+        </li>
+      </ul>
+      <p class="note">An engagement needs an instrumented system, a mechanism that is not in dispute, and a decision that a number would change. Where any of the three is missing, the honest answer is that this method has nothing to add, and we say so before a pilot rather than after one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="pilot">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">04</span><h2>What a pilot covers</h2></div>
+      <div>
+      <p class="note" style="margin-top:0;margin-bottom:1.6rem">A pilot runs on historical data already held, on one system, against criteria agreed before it starts. No instrument is installed and nothing is connected to live plant.</p>
+      <dl class="defs">
+        <div><dt>What you send</dt>
+        <dd>An export from the monitoring system you already run &mdash; temperatures, flows and loads as recorded, at whatever interval it keeps &mdash; together with the decision you are facing, stated as a threshold. The threshold matters because the worth of any further measurement depends on what you would do differently at what value.</dd></div>
+        <div><dt>What comes back</dt>
+        <dd>A signed assessment: the quantities that are estimable with their intervals, the quantities that are not and the physics that makes them so, the evidence quality behind each figure, the convergence diagnostics, the assumptions register, and the measurements ranked by what they are worth against your threshold. A <a href="/tech/sample/">worked example</a> is published in full.</dd></div>
+        <div><dt>How long</dt>
+        <dd>Three to six weeks for one system, depending on how much of the mechanism has to be specified from scratch. A specification that already exists shortens this considerably; a new one is the bulk of the work and is reusable afterwards.</dd></div>
+        <div><dt>What counts as success</dt>
+        <dd>Agreed in writing before the pilot begins, and <strong>a refusal counts</strong>. The pilot succeeds if it establishes which quantities your record can determine and which it cannot, with the reason and the measurement that would change it. It fails if it cannot answer even that &mdash; if the mechanism turns out to be in dispute, the record is not what it was described as, or the work cannot be reproduced.</dd></div>
+        <div><dt>Why a refusal is a result</dt>
+        <dd>A loop running at one flow cannot yield how its conductance varies with flow, and the useful finding is that no amount of further export will change it. Knowing that stops a monitoring programme being built on a quantity that was never identifiable, and points at the one test that would make it so. An assessment that can only return a number is not independent of the number it returns.</dd></div>
+        <div><dt>What it does not commit you to</dt>
+        <dd>Nothing beyond the pilot. There is no integration, no agent on your network and no data egress obligation; the shape of the record is retained and its contents are not. Whether a monitoring arrangement follows is a decision taken on the pilot&rsquo;s findings.</dd></div>
+        <div><dt>Scope and fees</dt>
+        <dd>Scoped per engagement against the system, the state of the specification and the decision at hand, and agreed before work starts. Send the decision and the record and we will say what it would take &mdash; including when it is not worth doing.</dd></div>
+      </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="limits">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">05</span><h2>What it does not do</h2></div>
+      <div class="limits">
+        <ul>
+          <li><strong>It does not replace your monitoring system.</strong> It reads what a DCIM or historian already records and sits above it. There is no agent, no controller and nothing in a control loop; it does not act on plant.</li>
+          <li><strong>It does not predict behaviour outside the record.</strong> A quantity is reported at conditions the system actually ran and not beyond them. Extrapolating to a flow, load or temperature the plant has never reached is the error this method exists to refuse.</li>
+          <li><strong>The cooling specification has not yet run on a measured field record.</strong> It is validated against simulation, and the one outside dataset it has met &mdash; a public simulated chiller plant &mdash; it correctly refused, on the grounds that a chiller is not a passive exchanger and the pumps were constant speed. The ground-loop specification has run on published field thermal response tests and returns a bound rather than an estimate on them. Where a pilot would be the first measured record of its kind, we say so in scoping it.</li>
+          <li><strong>It is not a substitute for domain engineering judgement.</strong> It states what the evidence supports under declared assumptions and names the assumptions. Deciding what to do about a degrading loop remains an engineering decision, taken by people who know the asset.</li>
+          <li><strong>It cannot rescue a record of the wrong shape.</strong> Where the driver never varied, the instrument cannot resolve the difference that matters, or the energy balance does not close, the finding is a refusal and the remedy is a measurement, not a better fit.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="collaborate">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">06</span><h2>Collaboration</h2></div>
       <ul class="steps pair">
         <li>
           <h3>Faculty and research groups</h3>
