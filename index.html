@@ -340,6 +340,28 @@ em { font-style: italic; }
 .excerpt b { color: var(--navy); }
 .excerpt .x-foot { font-size: 0.88rem; padding-top: 0.9rem;
   border-top: 1px solid var(--rule); }
+.arch { margin: 0 0 2.4rem; }
+.arch-row { display: grid; gap: 1rem; }
+.arch-row.three { grid-template-columns: repeat(3, 1fr); }
+.arch-row.two { grid-template-columns: repeat(2, 1fr); }
+.arch-band { background: var(--band); color: var(--band-ink); border-radius: 2px;
+  padding: 1.1rem 1.4rem; text-align: center; }
+.arch-band .n { font-family: var(--display); font-size: 1.35rem; }
+.arch-band .d { font-size: 0.88rem; color: var(--band-soft); margin-top: 0.15rem; }
+.arch-box { background: var(--card); border: 1px solid var(--rule); border-radius: 2px;
+  padding: 1.1rem 1.2rem; text-align: center; }
+.arch-box.sunk { background: var(--panel); }
+.arch-box .n { font-family: var(--display); font-size: 1.15rem; color: var(--ink); }
+.arch-box .d { font-size: 0.86rem; color: var(--ink-soft); margin-top: 0.3rem; }
+.arch-box .go { margin: 0.9rem 0 0; font-size: 0.88rem; }
+.arch-box .go a { color: var(--teal); text-decoration: none; font-weight: 500;
+  border-bottom: 1px solid transparent; }
+.arch-box .go a:hover { border-bottom-color: currentColor; }
+.arch-box .go a + a { margin-left: 1rem; }
+.arch-link { height: 1.1rem; border-left: 1px solid var(--rule); width: 0; margin: 0 auto; }
+@media (max-width: 46rem) {
+  .arch-row.three, .arch-row.two { grid-template-columns: 1fr; }
+}
 .steps.pair { grid-template-columns: repeat(2, 1fr); }
 .steps.pair li { padding: 2rem 2.1rem; }
 .steps .go { margin-top: 1rem; font-size: 0.92rem; }
@@ -568,22 +590,49 @@ footer .wrap {
   <section class="block alt" id="verticals">
     <div class="wrap">
       <div class="block-label"><span class="idx">03</span><h2>Verticals</h2></div>
-      <ul class="steps pair">
-        <li>
-          <h3>MechInfer Bio</h3>
-          <p>Mechanism-informed inference for drug development, experimental
-            design and clinical translation.</p>
-          <p class="go"><a href="/bio/">Explore Bio &rarr;</a></p>
-        </li>
-        <li>
-          <h3>MechInfer Tech</h3>
-          <p>Mechanism-informed inference for physical sciences, engineering
-            and infrastructure. Data centre infrastructure is served by
-            MechInfer Infra.</p>
-          <p class="go"><a href="/tech/">Explore Tech &rarr;</a>
-            <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
-        </li>
-      </ul>
+      <div>
+        <div class="arch">
+          <div class="arch-band">
+            <div class="n">MechInfer</div>
+            <div class="d">Mechanism-informed inference and assessment</div>
+          </div>
+          <div class="arch-link"></div>
+          <div class="arch-row three">
+            <div class="arch-box"><div class="n">Assess</div>
+              <div class="d">What does the evidence support?</div></div>
+            <div class="arch-box"><div class="n">Design</div>
+              <div class="d">What should we measure next?</div></div>
+            <div class="arch-box"><div class="n">Monitor</div>
+              <div class="d">Does the conclusion still hold?</div></div>
+          </div>
+          <div class="arch-link"></div>
+          <div class="arch-box sunk">
+            <div class="n">One inference engine, and an MIQ on every answer</div>
+            <div class="d">Declared science &middot; Bayesian inference &middot;
+              identifiability &middot; uncertainty carried through &middot; a
+              named person accountable</div>
+          </div>
+          <div class="arch-link"></div>
+          <div class="arch-row two">
+            <div class="arch-box">
+              <div class="n">MechInfer Bio</div>
+              <div class="d">Drug development, experimental design and
+                clinical translation</div>
+              <p class="go"><a href="/bio/">Explore Bio &rarr;</a></p>
+            </div>
+            <div class="arch-box">
+              <div class="n">MechInfer Tech</div>
+              <div class="d">Physical sciences, engineering and
+                infrastructure. Data centre infrastructure is served by
+                MechInfer Infra</div>
+              <p class="go"><a href="/tech/">Explore Tech &rarr;</a>
+                <a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration &rarr;</a></p>
+            </div>
+          </div>
+        </div>
+        <p class="note">Each capability is sold on its own. Buy one, two or
+          all three, on our mechanisms or on a model you already have.</p>
+      </div>
     </div>
   </section>
 
