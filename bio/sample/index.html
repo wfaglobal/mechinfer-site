@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0D1B3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mechinfer.com/bio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MechInfer">
+<meta property="og:title" content="MechInfer Bio — independent evidence assessment and mechanism-informed inference solutions for clinical translation">
+<meta property="og:url" content="https://mechinfer.com/bio/">
+<meta property="og:description" content="What a body of evidence implies for a decision: the quantities you cannot measure directly, the probability the whole path holds, where it is weakest, and the experiment worth running next.">
+<meta name="twitter:card" content="summary_large_image">
+<title>A worked assessment &mdash; MechInfer Bio</title>
+<meta name="description" content="Independent evidence assessment and mechanism-informed inference solutions for clinical translation: what a body of data implies for a decision, where the evidence is weakest, and the measurement that would most change the answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+/* A page built to be checked rather than believed: the results, the artefact,
+   the method, the person, the limits. The interval is the structural device. */
+:root {
+  --ink:        #15202E;
+  --ink-soft:   #4A586B;
+  --ink-faint:  #8694A7;
+  --paper:      #FBFBFA;
+  --panel:      #F2F3F2;
+  --card:       #FFFFFF;
+  --rule:       #DDE0E2;
+  --navy:       #0D1B3E;
+  --teal:       #2E7D82;
+  --teal-soft:  #E7F0F0;
+  --band:       #0D1B3E;
+  --band-ink:   #E6EAEF;
+  --band-soft:  #A9B6C8;
+
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #E6EAEF; --ink-soft: #A5B2C2; --ink-faint: #6D7C8E;
+    --paper: #0E1620; --panel: #121C27; --card: #16202C; --rule: #26323F;
+    --navy: #C9D6EA; --teal: #67B3B6; --teal-soft: #15282B;
+    --band: #16202C; --band-ink: #E6EAEF; --band-soft: #A5B2C2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #E6EAEF; --ink-soft: #A5B2C2; --ink-faint: #6D7C8E;
+  --paper: #0E1620; --panel: #121C27; --card: #16202C; --rule: #26323F;
+  --navy: #C9D6EA; --teal: #67B3B6; --teal-soft: #15282B;
+  --band: #16202C; --band-ink: #E6EAEF; --band-soft: #A5B2C2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6.5rem; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.65;
+  margin: 0;
+}
+a { color: inherit; }
+
+.wrap {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+
+/* ---- top bar ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem; min-height: 5.5rem;
+}
+.mark { display: flex; align-items: center; gap: 1rem; text-decoration: none; }
+.mark svg { flex: none; }
+.mark-type { line-height: 1.05; }
+.mark-type b {
+  font-family: var(--display); font-weight: 400;
+  font-size: 2.1rem; letter-spacing: -0.01em; color: var(--navy);
+}
+.mark-type b i { font-style: normal; color: var(--teal); }
+.mark-type span {
+  display: block; font-size: 0.68rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-faint); margin-top: 0.3rem;
+}
+.nav { display: flex; align-items: center; gap: 2rem; }
+.nav .short { display: none; }
+.nav a {
+  text-decoration: none; font-size: 0.9rem; font-weight: 500;
+  color: var(--ink-soft);
+}
+.nav a:hover { color: var(--teal); }
+.nav a.cta {
+  color: var(--paper); background: var(--navy);
+  padding: 0.6rem 1.2rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.nav a.cta:hover { background: var(--teal); color: var(--paper); }
+@media (max-width: 62rem) {
+  .nav a:not(.cta):not(.page) { display: none; }
+  .nav { gap: 1.1rem; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.45rem; }
+  .nav a.page { font-size: 0.82rem; }
+  .nav .full { display: none; }
+  .nav .short { display: inline; }
+}
+@media (max-width: 34rem) {
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.76rem; }
+  .nav a.cta { display: none; }
+}
+@media (max-width: 34rem) {
+  .mark svg { width: 60px; height: 43px; }
+  .mark-type b { font-size: 1.6rem; }
+  .mark-type span { display: none; }
+}
+
+/* ---- hero ---- */
+.hero {
+  background:
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 4rem,
+    var(--panel);
+  background-blend-mode: normal;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 70%, transparent) 60%, var(--panel) 100%);
+}
+.hero .wrap {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 4.5rem; padding-block: 5.5rem 5rem; align-items: center;
+}
+.eyebrow {
+  display: block; font-weight: 600; font-size: 0.76rem;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 1.2rem;
+}
+h1 {
+  font-family: var(--display); font-weight: 300;
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
+  line-height: 1.08; letter-spacing: -0.02em;
+  text-wrap: balance; margin: 0 0 1.6rem; color: var(--navy);
+}
+.lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 40rem; }
+.lede.ai {
+  border-left: 3px solid var(--teal); padding-left: 1.1rem;
+  color: var(--ink); font-size: 1.1rem;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2.2rem; }
+.btn {
+  display: inline-block; text-decoration: none;
+  font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em;
+  padding: 0.85rem 1.5rem; border: 1px solid var(--navy);
+}
+.btn.solid { background: var(--navy); color: var(--paper); }
+.btn.solid:hover { background: var(--teal); border-color: var(--teal); }
+.btn.line { color: var(--navy); }
+.btn.line:hover { border-color: var(--teal); color: var(--teal); }
+
+.facts {
+  background: var(--card); border: 1px solid var(--rule);
+  box-shadow: 0 20px 50px -30px rgba(13, 27, 62, 0.35);
+}
+.facts-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--rule);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.fact { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--rule); }
+.fact:last-child { border-bottom: none; }
+.fact .v {
+  font-family: var(--display); font-size: 2.1rem; line-height: 1.1;
+  color: var(--navy); font-weight: 400;
+}
+.fact .v small { font-size: 1rem; color: var(--ink-faint); margin-left: 0.3rem; }
+.fact .k { font-size: 0.86rem; color: var(--ink-soft); margin-top: 0.3rem; }
+
+/* ---- intro strip ---- */
+.intro { border-bottom: 1px solid var(--rule); }
+.intro .wrap {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4.5rem;
+  padding-block: 3.5rem;
+}
+.intro p { color: var(--ink-soft); max-width: none; margin: 0; }
+
+/* ---- sections ---- */
+section.block { padding-block: 5rem; border-top: 1px solid var(--rule); }
+section.block:first-of-type { border-top: none; }
+.block .wrap {
+  display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem;
+}
+.block-label { position: sticky; top: 7.5rem; align-self: start; }
+.note { font-size: 0.95rem; color: var(--ink-soft); margin: 1.8rem 0 0; }
+.scrollhint { display: none; font-family: var(--data); font-size: 0.76rem;
+  color: var(--ink-soft); margin: -1.1rem 0 1.6rem; }
+@media (min-width: 62.01rem) { .note { grid-column: 2; } }
+/* phone legibility: nothing important set in faint gray or under 0.8rem */
+@media (max-width: 44rem) {
+  .fact .k { font-size: 0.92rem; color: var(--ink-soft); }
+  .note { font-size: 1rem; }
+  .crew-label { font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.12em; }
+  .steps.crew4 p, .steps.crew3 p { font-size: 0.95rem; }
+  .steps.crew4 h3, .steps.crew3 h3 { font-size: 1.08rem; }
+  .ltr { font-size: 0.8rem; }
+  .block-label .idx { font-size: 0.82rem; color: var(--ink-soft); }
+  .tbl th { font-size: 0.74rem; color: var(--ink-soft); }
+  .tbl td { font-size: 0.9rem; }
+  .src { font-size: 0.86rem; color: var(--ink-soft); }
+  .facts-head { font-size: 0.76rem; }
+  .eyebrow { font-size: 0.8rem; }
+  footer .wrap { font-size: 0.88rem; color: var(--ink-soft); }
+  .scrollhint { display: block; }
+}
+@media (max-width: 34rem) {
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.74rem; }
+  .topbar .wrap { gap: 0.8rem; min-height: 4.4rem; padding-left: 16px; padding-right: 16px; }
+  .mark { gap: 0.55rem; }
+  .mark svg { width: 50px; height: 36px; }
+  .mark-type b { font-size: 1.5rem; }
+}
+h2 {
+  font-family: var(--body); font-weight: 600; font-size: 0.76rem;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--teal); margin: 0;
+}
+.block-label .idx {
+  display: block; font-family: var(--data); font-size: 0.78rem;
+  color: var(--ink-faint); margin-bottom: 0.6rem;
+}
+h3 {
+  font-family: var(--display); font-weight: 500;
+  font-size: 1.3rem; line-height: 1.25; margin: 0 0 0.6rem;
+  text-wrap: balance; color: var(--navy);
+}
+p { margin: 0 0 1.1rem; max-width: 46rem; }
+p:last-child { margin-bottom: 0; }
+em { font-style: italic; }
+.alt { background: var(--panel); }
+
+/* ---- the interval device ---- */
+.chart {
+  margin: 0; background: var(--card); border: 1px solid var(--rule);
+  padding: 2rem 2rem 1.5rem;
+}
+.chart-cap { font-size: 0.9rem; color: var(--ink-soft); max-width: 50rem; margin: 1.3rem 0 0; }
+.row {
+  display: grid; grid-template-columns: 9.5rem 1fr;
+  align-items: center; gap: 0.8rem; padding-block: 0.45rem;
+}
+.row-name { font-size: 0.9rem; color: var(--ink-soft); }
+.track { position: relative; height: 1.4rem; min-width: 0; }
+.track .base { position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted var(--rule); }
+.bar { position: absolute; top: 50%; height: 3px; background: var(--teal); transform: translateY(-50%); border-radius: 1px; }
+.bar.quiet { background: var(--ink-faint); opacity: 0.55; }
+.cap { position: absolute; top: 50%; width: 1.5px; height: 0.75rem; background: var(--teal); transform: translateY(-50%); }
+.cap.quiet { background: var(--ink-faint); opacity: 0.55; }
+.dot { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--navy); transform: translate(-50%, -50%); }
+.dot.quiet { background: var(--ink-faint); }
+.ref { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink-faint); opacity: 0.45; }
+.axis { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.8rem; margin-top: 0.5rem; }
+.axis-track { position: relative; height: 1.1rem; font-family: var(--data); }
+.tick { position: absolute; top: 0; font-size: 0.7rem; color: var(--ink-faint); transform: translateX(-50%); white-space: nowrap; }
+
+/* ---- benchmark table ---- */
+.tbl-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--rule); margin: 0.4rem 0 1.6rem; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.tbl th {
+  text-align: left; font-weight: 600; font-size: 0.68rem;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+  padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--rule);
+  white-space: nowrap; background: var(--panel);
+}
+.tbl td {
+  padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--rule);
+  font-family: var(--data); font-size: 0.86rem; color: var(--ink-soft); white-space: nowrap;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr.binding td { background: rgba(0,128,128,0.045); }
+  .tbl td:last-child { white-space: normal; }
+.tbl tr.binding td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
+
+.tbl td:first-child { font-family: var(--body); font-size: 0.92rem; color: var(--ink); font-weight: 500; }
+.tbl td:last-child { color: var(--teal); font-weight: 500; }
+
+/* ---- findings ---- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.8rem; }
+.finding {
+  background: var(--card); border: 1px solid var(--rule);
+  border-top: 3px solid var(--teal); padding: 1.8rem;
+  display: flex; flex-direction: column;
+}
+.finding .num {
+  font-family: var(--display); font-size: 1.3rem; line-height: 1.3;
+  color: var(--navy); font-weight: 500; margin-bottom: 0.8rem;
+}
+.finding p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
+.finding .src {
+  display: block; font-size: 0.76rem; color: var(--ink-faint);
+  margin-top: auto; padding-top: 1.2rem; font-family: var(--data);
+}
+
+/* ---- method ---- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.steps li { background: var(--card); border: 1px solid var(--rule); padding: 1.8rem; }
+.steps .glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.8rem; height: 2.8rem; background: var(--teal-soft); margin-bottom: 1.2rem;
+}
+.steps p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
+
+/* ---- engagement ---- */
+.defs { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.defs div { background: var(--card); border: 1px solid var(--rule); padding: 1.6rem 1.8rem; }
+.defs dt {
+  font-weight: 600; font-size: 0.74rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--teal);
+}
+.defs dd { margin: 0.6rem 0 0; font-size: 0.97rem; color: var(--ink-soft); }
+
+/* ---- writing ---- */
+.papers { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.papers li {
+  display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: baseline;
+  padding-block: 1.2rem; border-bottom: 1px solid var(--rule);
+}
+.papers .t { font-family: var(--display); font-size: 1.2rem; color: var(--navy); }
+.papers .v { font-size: 0.8rem; color: var(--ink-faint); font-family: var(--data); white-space: nowrap; }
+
+/* ---- limits panel ---- */
+.limits { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--ink-faint); padding: 2rem 2.2rem; }
+.limits ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.9rem; }
+.limits li { color: var(--ink-soft); font-size: 0.98rem; }
+
+/* ---- inquiry band ---- */
+.band { background: var(--band); color: var(--band-ink); padding-block: 5.5rem; }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 5rem; align-items: start; }
+.band h2 { color: #7FC4C7; margin-bottom: 1.2rem; }
+.band .big {
+  font-family: var(--display); font-weight: 300; font-size: 2.4rem;
+  line-height: 1.15; margin: 0 0 1.2rem; color: var(--band-ink);
+}
+.band p { color: var(--band-soft); }
+.form {
+  display: grid; gap: 1.1rem; background: var(--card); color: var(--ink);
+  padding: 2.2rem; border: 1px solid var(--rule);
+}
+.field { display: grid; gap: 0.4rem; min-width: 0; }
+.field label {
+  font-weight: 600; font-size: 0.7rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.field input, .field textarea {
+  font-family: var(--body); font-size: 0.97rem; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 0;
+  padding: 0.7rem 0.8rem; width: 100%; min-width: 0;
+}
+.field textarea { resize: vertical; min-height: 8rem; line-height: 1.5; }
+.field input:focus-visible, .field textarea:focus-visible {
+  outline: 2px solid var(--teal); outline-offset: -1px; border-color: var(--teal);
+}
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.form button {
+  font-family: var(--body); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.03em;
+  color: var(--paper); background: var(--navy);
+  border: none; padding: 0.85rem 1.8rem; cursor: pointer; justify-self: start;
+}
+.form button:hover, .form button:focus-visible { background: var(--teal); }
+.form button[disabled] { opacity: 0.45; cursor: default; }
+.form-status { font-size: 0.88rem; color: var(--ink-soft); min-height: 1.3rem; margin: 0; font-family: var(--data); }
+.form-status[data-state="error"] { color: var(--navy); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+footer { border-top: 1px solid var(--rule); }
+footer .wrap {
+  padding-block: 2rem 2.5rem; font-size: 0.82rem; color: var(--ink-faint);
+  display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; justify-content: space-between;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 62rem) {
+  .hero .wrap, .intro .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .hero .wrap { padding-block: 3.5rem; }
+  .block .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .block-label { position: static; }
+  .steps { grid-template-columns: 1fr; }
+  section.block { padding-block: 3.5rem; }
+  .band { padding-block: 3.5rem; }
+}
+@media (max-width: 44rem) {
+  .cards, .defs, .pair { grid-template-columns: 1fr; }
+  .papers li { grid-template-columns: 1fr; gap: 0.3rem; }
+  .row, .axis { grid-template-columns: 6.6rem 1fr; }
+  .row-name { font-size: 0.78rem; }
+  .chart { padding: 1.2rem 1rem 1rem; }
+  .form { padding: 1.4rem; }
+  .band .big { font-size: 1.9rem; }
+}
+
+@media (max-width: 22.5rem) {
+  .mark svg { width: 38px; height: 27px; }
+  .mark-type b { font-size: 1.2rem; }
+  .mark { gap: 0.45rem; }
+  .nav { gap: 0.55rem; }
+  .nav a.page { font-size: 0.72rem; }
+}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="MechInfer home">
+      <svg width="80" height="58" viewBox="0 0 68 64" aria-hidden="true">
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
+          <path d="M10 32 H58" stroke-width="1.6" opacity="0.5"/>
+          <line x1="10" y1="24" x2="10" y2="40" stroke-width="2.4"/>
+          <line x1="6" y1="24" x2="14" y2="24" stroke-width="2.2"/>
+          <line x1="6" y1="40" x2="14" y2="40" stroke-width="2.2"/>
+        </g>
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--teal)">
+          <line x1="34" y1="16" x2="34" y2="48" stroke-width="2.4"/>
+          <line x1="30" y1="16" x2="38" y2="16" stroke-width="2.2"/>
+          <line x1="30" y1="48" x2="38" y2="48" stroke-width="2.2"/>
+          <g opacity="0.75">
+            <line x1="58" y1="10" x2="58" y2="54" stroke-width="2.4"/>
+            <line x1="54" y1="10" x2="62" y2="10" stroke-width="2.2"/>
+            <line x1="54" y1="54" x2="62" y2="54" stroke-width="2.2"/>
+          </g>
+        </g>
+        <g fill="currentColor" style="color:var(--navy)">
+          <circle cx="10" cy="32" r="3.4"/><circle cx="34" cy="32" r="3.4"/><circle cx="58" cy="32" r="3.4"/>
+        </g>
+      </svg>
+      <span class="mark-type">
+        <b>Mech<i>Infer</i> Bio</b>
+        
+      </span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#conclusion">Conclusion</a>
+      <a href="#path">The path</a>
+      <a href="#next">What to measure next</a>
+      <a class="page" href="/bio/">Bio</a>
+      <a class="cta" href="/bio/#inquiries">Inquiries</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">A worked assessment</span>
+        <h1>Is 20&nbsp;mg every three weeks sufficient?</h1>
+        <p class="lede">A published dose question, assessed end to end. This is
+          the document that arrives: the decision, the probability the evidence
+          supports it, what is costing the most, and the one measurement worth
+          buying next. Every figure below came from the engine, on evidence
+          drawn entirely from the published literature.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="conclusion">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">01</span><h2>The conclusion</h2></div>
+      <div>
+        <p><b>Decision under assessment.</b> Does 20&nbsp;mg every three weeks
+          maintain PD-1 occupancy at the level believed necessary for effect?
+          Support the reduced dose as mechanistically justified if the
+          probability exceeds 0.8. Consequence of an incorrect decision:
+          patients undertreated if the dose is too low; cost carried
+          needlessly if it is higher than required.</p>
+        <p class="big">On the evidence supplied, the probability that every
+          requirement along the path holds is <b>0.76</b>.</p>
+        <p>The link costing the path most is <b>sufficiency</b>; were its
+          requirement assured, the path would stand at 1.00. It is also the
+          least well evidenced, carrying a quality score of <b>10 out of
+          100</b>. The chain is scored on its weakest component, not its
+          average.</p>
+        <p class="note">On current evidence the decision is <b>do not
+          advance</b>. That is not a negative finding about the drug. It says
+          the evidence does not yet carry the question &mdash; and the third
+          section says precisely what would.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="path">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">02</span><h2>The path</h2></div>
+      <div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Link</th><th>Quantity</th><th>95% interval</th><th>Holds</th><th>Cost to path</th><th>Evidence</th></tr></thead><tbody><tr><td>exposure</td><td>4.164 &micro;g/mL</td><td>[1.67, 10.4]</td><td>1.00</td><td>0.00</td><td>70</td></tr><tr><td>occupancy</td><td>0.6991 fraction</td><td>[0.495, 0.84]</td><td>1.00</td><td>0.00</td><td>45</td></tr><tr class="binding"><td>sufficiency</td><td>0.1872 fraction</td><td>[&minus;0.256, 0.632]</td><td>0.76</td><td>0.24</td><td>10</td></tr></tbody></table></div>
+        <p class="note"><b>Cost to path</b> is the improvement in the joint
+          probability if that link's requirement were assured &mdash; not its
+          marginal probability. A link that fails only when another has
+          already failed costs nothing. Two of the three links here cost
+          nothing at all, which is itself the finding: the whole question
+          rests on sufficiency.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="next">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">03</span><h2>What to measure next</h2></div>
+      <div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Link</th><th>EVPPI</th><th>Reverses decision</th><th>P(path) across its range</th></tr></thead><tbody><tr class="binding"><td>occupancy required for effect</td><td>sufficiency</td><td>+0.639</td><td>0.65</td><td>0.01 &ndash; 1.00</td></tr><tr><td>maximum measurable occupancy</td><td>occupancy</td><td>+0.387</td><td>0.45</td><td>0.46 &ndash; 0.94</td></tr><tr><td>occupancy EC50</td><td>occupancy</td><td>+0.042</td><td>0.05</td><td>0.67 &ndash; 0.83</td></tr><tr><td>clearance</td><td>exposure</td><td>+0.040</td><td>0.05</td><td>0.70 &ndash; 0.80</td></tr></tbody></table></div>
+        <p class="note">Valued against the decision, not against the
+          uncertainty. A quantity may carry wide uncertainty and still score
+          zero, if no value it could take would change what the programme
+          does. Clearance is the clearest case: uncertain by a factor of six,
+          and worth +0.04.</p>
+        <p style="margin-top:1.2rem">The top row is the commercial point of the document. One
+          measurement &mdash; occupancy and outcome recorded in the same
+          subjects &mdash; decides a question that otherwise gets settled by
+          running the trial.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="assumptions">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">04</span><h2>What it rests on</h2></div>
+      <div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quantity</th><th>Median</th><th>95% interval</th><th>Basis</th></tr></thead><tbody><tr><td>clearance</td><td>0.2287 L/day</td><td>[0.0918, 0.571]</td><td>FDA BLA 125554 clinical pharmacology review</td></tr><tr><td>occupancy EC50</td><td>0.1013 &micro;g/mL</td><td>[0.0262, 0.387]</td><td>ex vivo receptor-binding EC50, human T cells</td></tr><tr><td>maximum measurable occupancy</td><td>0.7223 fraction</td><td>[0.515, 0.861]</td><td>Brahmer et al. 2010, n=15</td></tr><tr class="binding"><td>occupancy required for effect</td><td>0.4999 fraction</td><td>[0.105, 0.899]</td><td>never measured by any study</td></tr></tbody></table></div>
+        <p class="note">These quantities were stated rather than measured.
+          Every interval above depends on them, and a reader who disagrees
+          with a value can substitute their own and re-run. The last row is
+          why the assessment refuses: the quantity the decision turns on has
+          never been measured by anyone, and the document says so on its own
+          face rather than absorbing it into a number.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="limits">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">05</span><h2>What it does not establish</h2></div>
+      <div>
+        <ul class="limits">
+          <li>It states what the supplied evidence supports under the stated
+            assumptions. It is not a prediction of clinical outcome, and does
+            not substitute for the sponsor's regulatory, safety and clinical
+            judgement.</li>
+          <li>Probabilities are conditional on the mechanism as specified. If
+            a link is governed by a process not represented here, the path
+            probability is an overstatement.</li>
+          <li>The median occupancy difference between 5&nbsp;mg q3w and
+            240&nbsp;mg q2w is <b>not estimable</b> from this design.</li>
+          <li>Every quantity in this chain is stated rather than measured. The
+            analysis is a structured reading of the published literature, not
+            an inference from data &mdash; and the engine's own diagnostic
+            flagged it as such rather than letting it pass.</li>
+        </ul>
+        <p class="note">An assessment is not valid until a named person signs
+          it, accepting accountability for the conclusion and for the
+          judgement that the specified mechanism suits the question.
+          <a href="/bio/">Back to MechInfer Bio &rarr;</a></p>
+      </div>
+    </div>
+  </section>
+
+<footer>
+  <div class="wrap">
+    <span>MechInfer &middot; mechanism-informed inference</span>
+    <span><a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration</a> &middot; &copy; 2026</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Real posterior medians and 95% credible intervals, strain ratio
+  // (IC50 omicron / IC50 native) from the published screen reanalysis.
+  var data = [
+    { name: "Iohexol",       m: 15.01, lo: 4.61, hi: 113.36, sig: true  },
+    { name: "Ertugliflozin", m: 2.20,  lo: 0.43, hi: 24.27,  sig: false },
+    { name: "Cromoglicate",  m: 1.36,  lo: 0.26, hi: 9.12,   sig: false },
+    { name: "Pazopanib",     m: 0.45,  lo: 0.10, hi: 1.34,   sig: false },
+    { name: "Lapatinib",     m: 0.09,  lo: 0.01, hi: 0.37,   sig: true  },
+    { name: "Dasatinib",     m: 0.07,  lo: 0.01, hi: 0.27,   sig: true  }
+  ];
+
+  var LO = 0.006, HI = 220;                       // axis bounds, log scale
+  var lg = Math.log10;
+  function pos(v) { return (lg(v) - lg(LO)) / (lg(HI) - lg(LO)) * 100; }
+
+  var host = document.getElementById("chart");
+  if (!host) return;
+  var html = "";
+
+  data.forEach(function (d) {
+    var q = d.sig ? "" : " quiet";
+    var a = pos(d.lo), b = pos(d.hi);
+    html += '<div class="row">'
+         +    '<div class="row-name">' + d.name + "</div>"
+         +    '<div class="track">'
+         +      '<div class="base"></div>'
+         +      '<div class="ref" style="left:' + pos(1) + '%"></div>'
+         +      '<div class="bar' + q + '" style="left:' + a + "%;width:" + (b - a) + '%"></div>'
+         +      '<div class="cap' + q + '" style="left:' + a + '%"></div>'
+         +      '<div class="cap' + q + '" style="left:' + b + '%"></div>'
+         +      '<div class="dot' + q + '" style="left:' + pos(d.m) + '%"></div>'
+         +    "</div></div>";
+  });
+
+  var ticks = [0.01, 0.1, 1, 10, 100];
+  var axis = "";
+  ticks.forEach(function (t) {
+    axis += '<span class="tick" style="left:' + pos(t) + '%">' + String(t) + "&times;</span>";
+  });
+
+  html += '<div class="axis"><div></div><div class="axis-track">' + axis + "</div></div>";
+  host.innerHTML = html;
+})();
+
+(function () {
+  var form = document.getElementById("inquiry");
+  if (!form) return;
+  var status = document.getElementById("inquiry-status");
+  var button = form.querySelector("button");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    if (form.getAttribute("action").indexOf("YOUR_FORM_ID") !== -1) {
+      status.setAttribute("data-state", "error");
+      status.textContent = "Not connected to a form endpoint yet.";
+      return;
+    }
+
+    button.disabled = true;
+    status.removeAttribute("data-state");
+    status.textContent = "Sending\u2026";
+
+    fetch(form.getAttribute("action"), {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset();
+      status.textContent = "Sent. You will have a reply shortly.";
+    }).catch(function () {
+      status.setAttribute("data-state", "error");
+      status.textContent = "That did not send. Please try again, or write directly.";
+    }).then(function () {
+      button.disabled = false;
+    });
+  })
+})();
+</script>
+
+</body>
+</html>

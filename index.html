@@ -326,6 +326,15 @@ em { font-style: italic; }
   width: 2.8rem; height: 2.8rem; background: var(--teal-soft); margin-bottom: 1.2rem;
 }
 .steps p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
+.steps .gets { color: var(--navy); font-weight: 600; margin-bottom: 0.6rem; }
+.excerpt { border-left: 3px solid var(--teal); background: var(--card);
+  padding: 1.6rem 1.8rem; margin: 1.2rem 0 1.4rem; }
+.excerpt p { font-size: 0.97rem; color: var(--ink-soft); margin: 0 0 0.9rem; }
+.excerpt p:last-child { margin-bottom: 0; }
+.excerpt .x-lead { color: var(--ink); }
+.excerpt b { color: var(--navy); }
+.excerpt .x-foot { font-size: 0.88rem; padding-top: 0.9rem;
+  border-top: 1px solid var(--rule); }
 .steps.pair { grid-template-columns: repeat(2, 1fr); }
 .steps.pair li { padding: 2rem 2.1rem; }
 .steps .go { margin-top: 1rem; font-size: 0.92rem; }
@@ -503,42 +512,69 @@ footer .wrap {
 
   <section class="block" id="what">
     <div class="wrap">
-      <div class="block-label"><span class="idx">01</span><h2>What a mechanism does</h2></div>
+      <div class="block-label"><span class="idx">01</span><h2>Assess &middot; Design &middot; Monitor</h2></div>
       <ul class="steps">
         <li>
           <h3>Assess</h3>
-          <p>Declaring the mechanism is a sharpening, not a caution. On a
-            simulated cooling loop the declared reading returns an interval
-            18 times narrower than the conventional one &mdash; and contains
-            the true value more often, not less. On a public
-            pharmacokinetic dataset the fitted clearance sits within 0.3% of
-            the published analysis.</p>
+          <p class="gets">You receive a signed assessment.</p>
+          <p>The decision, the probability the evidence supports it, the link
+            costing you the most, and the one measurement worth buying next
+            &mdash; priced against the decision, not against the
+            uncertainty. Every assumption listed with its basis, and a hash
+            that lets a reviewer re-run it.</p>
         </li>
         <li>
           <h3>Design</h3>
-          <p>What a measurement would buy is answerable from the mechanism
-            alone, before anything is collected. Each uncertain input is
-            also ranked by how much pinning it down would change what you
-            do &mdash; and a quantity can be wildly uncertain and still be
-            worth nothing to measure.</p>
+          <p class="gets">You receive an answer before you spend.</p>
+          <p>Whether a proposed study or instrument can determine the
+            quantity at all follows from the mechanism, before anything is
+            collected. Cheaper to learn then than from the data
+            afterwards.</p>
         </li>
         <li>
           <h3>Monitor</h3>
-          <p>The same mechanism runs standing, at the cadence the quantity
-            asks for, and is scored on how current its calibration is. A
-            stale model does not announce itself: its intervals stay narrow
-            while the plant moves away underneath it.</p>
+          <p class="gets">You receive a standing answer.</p>
+          <p>The same mechanism running at the cadence the quantity asks
+            for, scored on how current its calibration is. A stale model
+            does not announce itself: its intervals stay narrow while the
+            plant moves away underneath it.</p>
         </li>
       </ul>
-      <p class="note">Each returns a verdict &mdash; an estimate, a bound, or
-        not estimable &mdash; and what that verdict supports doing.
-        <a href="/demo/">See it run &rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="block alt" id="arrives">
+    <div class="wrap">
+      <div class="block-label"><span class="idx">02</span><h2>What arrives</h2></div>
+      <div>
+        <p class="note" style="margin-top:0">From a worked assessment of a
+          published dose question: is 20&nbsp;mg of nivolumab every three
+          weeks sufficient?</p>
+        <div class="excerpt">
+          <p class="x-lead">On the evidence supplied, the probability that
+            every requirement along the path holds is <b>0.76</b>.</p>
+          <p>The link costing the path most is <b>sufficiency</b>. It is also
+            the least well evidenced, carrying a quality score of
+            <b>10 out of 100</b>. The chain is scored on its weakest
+            component, not its average.</p>
+          <p class="x-lead">Recommended next measurement:
+            <b>occupancy required for effect</b>.</p>
+          <p>Knowing it would raise the expected probability of success from
+            0.00 to <b>0.64</b>, and would reverse the decision in
+            <b>65%</b> of cases.</p>
+          <p class="x-foot">One of its four stated assumptions is recorded
+            as <i>never measured by any study</i>. The assessment is not
+            valid until a named person signs it.</p>
+        </div>
+        <p class="note"><a href="/bio/sample/">Read the whole assessment
+          &rarr;</a></p>
+      </div>
     </div>
   </section>
 
   <section class="block alt" id="divisions">
     <div class="wrap">
-      <div class="block-label"><span class="idx">02</span><h2>Two divisions</h2></div>
+      <div class="block-label"><span class="idx">03</span><h2>Two divisions</h2></div>
       <ul class="steps pair">
         <li>
           <h3>MechInfer Bio</h3>
@@ -560,7 +596,7 @@ footer .wrap {
 
   <section class="block" id="approach-brief">
     <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>How it works</h2></div>
+      <div class="block-label"><span class="idx">04</span><h2>How it works</h2></div>
       <ul class="steps">
         <li>
           <h3>Declared in advance</h3>
