@@ -124,7 +124,7 @@ a { color: inherit; }
 @media (max-width: 34rem) {
   .nav { gap: 0.7rem; }
   .nav a.page { font-size: 0.76rem; }
-  .nav a.cta { display: none; }
+  .nav a.cta { padding: 0.42rem 0.7rem; font-size: 0.74rem; }
 }
 @media (max-width: 34rem) {
   .mark svg { width: 60px; height: 43px; }
@@ -451,6 +451,30 @@ footer .wrap {
   .nav { gap: 0.55rem; }
   .nav a.page { font-size: 0.72rem; }
 }
+.to-top { position: fixed; right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 40;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--card); color: var(--ink-soft);
+  border: 1px solid var(--rule); border-radius: 2px;
+  cursor: pointer; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, color .18s ease; }
+.to-top.on { opacity: 1; pointer-events: auto; }
+.to-top:hover { color: var(--teal); }
+.to-top:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.to-top svg { width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+footer .f-nav a { color: var(--ink-soft); }
+.nav a.cta { white-space: nowrap; }
+@media (max-width: 48rem) {
+  .top .wrap, .topbar .wrap { gap: 0.8rem; min-height: 4.4rem; }
+  .mark { gap: 0.55rem; }
+  .mark svg { width: 50px; height: 36px; }
+  .mark-type b, .mark-type { font-size: 1.5rem; }
+  .nav { gap: 0.7rem; }
+  .nav a.page { font-size: 0.74rem; }
+}
+
+@media (max-width: 34rem) { .nav a.page { display: none; } }
 </style>
 
 </head>
@@ -486,8 +510,7 @@ footer .wrap {
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#framework">The framework</a>
-      <a href="#measurement">The measurement problem</a>
-      <a href="#work">How the work would go</a>
+      <a href="#measurement">The problem</a>
       <a class="page" href="/approach/">Approach</a>
       <a class="cta" href="#inquiries">Request a demo</a>
     </nav>
@@ -504,7 +527,7 @@ footer .wrap {
         <p class="lede">Circular CSR treats corporate responsibility as a question of circularity rather than as a separate reporting exercise alongside the business. CREWESG is the instrument inside that frame: conventional ESG steered toward circularity, by adding four dimensions drawn from circular economy practice to the three ESG components. Together they say what to look at. Turning that into something measurable &mdash; indicators, data, and a verdict you can check &mdash; is where the work starts, one question at a time.</p>
         <p class="lede ai">We would rather name that gap and close it properly than let a score stand in for it.</p>
         <div class="hero-actions">
-          <a class="btn solid" href="#measurement">The measurement problem</a>
+          <a class="btn solid" href="#measurement">The problem</a>
           <a class="btn line" href="/approach/">The approach</a>
         </div>
       </div>
@@ -578,7 +601,7 @@ footer .wrap {
 
   <section class="block alt" id="measurement">
     <div class="wrap">
-      <div class="block-label"><span class="idx">02</span><h2>The measurement problem</h2></div>
+      <div class="block-label"><span class="idx">02</span><h2>The problem</h2></div>
       <ul class="steps">
         <li>
           <h3>A taxonomy is not a method</h3>
@@ -598,7 +621,7 @@ footer .wrap {
 
   <section class="block" id="work">
     <div class="wrap">
-      <div class="block-label"><span class="idx">03</span><h2>How the work would go</h2></div>
+      <div class="block-label"><span class="idx">03</span><h2>How it would go</h2></div>
       <ul class="steps pair">
         <li>
           <h3>One dimension at a time</h3>
@@ -678,7 +701,8 @@ footer .wrap {
 <footer>
   <div class="wrap">
     <span>MechInfer &middot; mechanism-informed inference</span>
-    <span><a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration</a> &middot; &copy; 2026</span>
+    <span class="f-nav"><a href="/bio/">Bio</a> &middot; <a href="/tech/">Tech</a> &middot; <a href="/approach/">Approach</a></span>
+        <span><a href="https://infra.mechinfer.com/techflyer/">Research &amp; collaboration</a> &middot; &copy; 2026</span>
   </div>
 </footer>
 
@@ -765,5 +789,31 @@ footer .wrap {
 })();
 </script>
 
+  <button class="to-top" type="button" aria-label="Back to top" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 13V3.5"/><path d="M3.5 8L8 3.5 12.5 8"/>
+    </svg>
+  </button>
+  <script>
+  (function () {
+    var b = document.querySelector('.to-top');
+    if (!b) return;
+    b.hidden = false;
+    var shown = false;
+    function sync() {
+      var want = window.scrollY > 700;
+      if (want !== shown) { shown = want; b.classList.toggle('on', want); }
+    }
+    addEventListener('scroll', sync, { passive: true });
+    sync();
+    b.addEventListener('click', function () {
+      var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      var h = document.querySelector('a.mark');
+      if (h) h.focus({ preventScroll: true });
+    });
+  })();
+  </script>
 </body>
 </html>
