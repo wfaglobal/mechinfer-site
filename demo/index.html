@@ -193,6 +193,11 @@ main{padding:2.2rem 0 4rem}
 .tagbtns{display:flex;gap:.45rem;align-items:center}
 .tagbtns .count{margin-left:auto;font-family:var(--data);font-size:.74rem;
   color:var(--ink-faint)}
+/* .basket sets display, and it is declared after .hidden, so on equal
+   specificity it wins: an empty basket rendered as a bar of navy with
+   nothing in it. The utility has to be able to beat the component. */
+.basket.hidden,
+.d-cap.hidden{display:none}
 .basket{position:sticky;bottom:0;background:var(--navy);color:var(--paper);
   border-radius:12px;padding:.9rem 1.2rem;margin-top:1.2rem;display:flex;
   align-items:center;gap:1rem;flex-wrap:wrap}
@@ -200,8 +205,13 @@ main{padding:2.2rem 0 4rem}
 .basket button+button{margin-left:.6rem}
 .basket button{margin-left:auto;background:var(--paper);color:var(--navy);
   border-color:var(--paper)}
-.pick{margin-top:.6rem;font-size:.8rem;color:var(--teal);background:none;
-  border:none;padding:0;cursor:pointer;font-family:var(--body)}
+.pick{margin-top:.8rem;font-size:.8rem;color:var(--teal);
+  background:var(--card);border:1px solid var(--teal);border-radius:999px;
+  padding:.32rem .8rem;cursor:pointer;font-family:var(--body);
+  display:inline-flex;align-items:center;gap:.3rem;line-height:1.2}
+.pick:hover{background:var(--teal-soft)}
+.bcard.picked .pick{background:var(--teal);border-color:var(--teal);
+  color:var(--paper)}
 .bcard.picked{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 .inst{background:var(--card);border:1px solid var(--rule);border-radius:10px;
   padding:1.1rem 1.25rem;margin-bottom:.8rem}
@@ -1839,7 +1849,7 @@ function renderBoard(){
       <span class="st ${esc(st)}">${esc(word)}</span>
       ${missing.length?`<p class="miss">missing: ${missing.map(esc).join(", ")}</p>`:""}
       ${ready?`<button class="pick" data-pick="${esc(m.key)}">${
-        picked?"&minus; remove from installation":"+ add to installation"}</button>`:""}
+        picked?"&minus; Remove":"+ Add to dashboard"}</button>`:""}
     </article>`;
   }).join("");
   document.querySelectorAll("[data-open]").forEach(b=>
@@ -1872,8 +1882,8 @@ function renderBoard(){
     basket.innerHTML = `<b>${state.picked.size} mechanism${
       state.picked.size>1?"s":""} chosen</b>
       <span style="opacity:.75">${[...state.picked].join(", ")}</span>
-      <button id="go-dash">Run them all &rarr;</button>
-      <button id="go-install">Configure the installation &rarr;</button>`;
+      <button id="go-dash">Open the dashboard &rarr;</button>
+      <button id="go-install">See the installation spec</button>`;
     $("#go-install").addEventListener("click", renderInstall);
     $("#go-dash").addEventListener("click", openDash);
   }
