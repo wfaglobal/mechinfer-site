@@ -2102,19 +2102,35 @@ function tick(){
   return Promise.all(keys.map(k =>
       src.reading(k).then(r => ({key:k, reading:r}))))
     .then(rows=>{
-      const got = [];
+      const got = [], sampled = [];
       for (const {key, reading} of rows){
         const win = document.querySelector(`#dash-grid .d-win[data-key="${key}"]`);
         if (!win) continue;
         if (!reading){
-          win.querySelector(".d-card").innerHTML =
-            `<div class="d-head"><span class="d-key">${esc(key)}</span></div>
-             <h3 class="d-title">${esc(titleOf(key))}</h3>
-             <p class="d-sub">Not live here. This mechanism is sampled: the
-               posterior is explored by MCMC at about 13 seconds a record,
-               against about 16 milliseconds for a closed-form relation, so
-               it runs on a schedule rather than per reading. A licensed
-               build answers it from your own record.</p>`;
+          /* A sampled mechanism gets the same card as any other: a pill
+             saying what it is and one line, with the reason behind the
+             same fold as everywhere else. It is not a refusal -- the
+             quantity is perfectly estimable, just not in a tab -- so it
+             does not get the refusal's always-open treatment. */
+          const open = state.dash.open.has(key);
+          win.querySelector(".d-card").outerHTML =
+            `<article class="d-card${open ? "" : " d-terse"}" data-tone="watch">
+               <div class="d-head"><span class="d-key">${esc(key)}</span>
+                 <span class="d-pill" data-tone="watch">Sampled</span></div>
+               <h3 class="d-title">${esc(titleOf(key))}</h3>
+               <div class="d-body"><div class="d-figure">
+                 <span class="d-sub">Runs on a schedule, not per reading.</span>
+               </div></div>
+               <button class="d-toggle" data-why="${esc(key)}"
+                 aria-expanded="${open}">${open ? "Less" : "Why"}</button>
+               <div class="d-more"><p class="d-desc">${esc(describeOf(key))}</p>
+                 <p class="d-why-t">The posterior is explored by MCMC at about
+                 13 seconds a record, against about 16 milliseconds for a
+                 closed-form relation, so a browser cannot tick it. A licensed
+                 build answers it from your own record on its own cadence.</p>
+               </div>
+             </article>`;
+          sampled.push(key);
           continue;
         }
         reading.cardTitle = titleOf(key);
@@ -2144,12 +2160,12 @@ function tick(){
       if (clock && src.scenario)
         clock.textContent = `${src.scenario.tick} readings \u00b7 `
           + `${src.scenario.hours} h of plant time`;
-      paintStrip(got, src);
+      paintStrip(got, src, sampled);
       return got;
     });
 }
 
-function paintStrip(got, src){
+function paintStrip(got, src, sampled){
   const strip = $("#dash-strip");
   if (!strip) return;
   const by = {};
@@ -2159,9 +2175,20 @@ function paintStrip(got, src){
   const weak = got.find(r=>r.miq && r.miq.composite===worst);
   const parts = Object.keys(Dashboard.VERDICTS).filter(k=>by[k])
     .map(k=>`${by[k]} ${Dashboard.VERDICTS[k].label.toLowerCase()}`);
+  const ns = (sampled||[]).length;
+  if (ns) parts.push(`${ns} sampled, on a schedule`);
+  /* A dashboard of nothing but sampled mechanisms is not a dashboard
+     that failed. Reporting "0 windows reporting" and stopping would say
+     it was: the count has to carry the reason with it. */
+  const total = got.length + ns;
+  const head = got.length
+    ? `<span class="d-strip-n">${got.length}</span>
+       <span class="d-strip-k">of ${total} window${total===1?"":"s"} live</span>`
+    : `<span class="d-strip-k">Nothing to compute here &mdash; ${
+         ns === 1 ? "this mechanism is" : "these mechanisms are"} sampled.
+         Add a closed-form one to watch a plant move.</span>`;
   strip.innerHTML =
-    `<div><span class="d-strip-n">${got.length}</span>
-       <span class="d-strip-k">window${got.length===1?"":"s"} reporting</span></div>
+    `<div>${head}</div>
      <div class="d-strip-mid">${esc(parts.join(" \u00b7 "))}</div>
      <div class="d-strip-right">${worst==null?"":
        `lowest MIQ <b>${esc(String(Math.round(worst*10)/10))}</b>`
