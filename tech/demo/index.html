@@ -95,6 +95,57 @@ main{padding:2.2rem 0 4rem}
   border-color:var(--navy)}
 .err{color:var(--none);font-size:.88rem;margin-top:.9rem;min-height:1.2rem}
 
+
+/* dashboard */
+.dash-bar{display:flex;align-items:center;gap:1rem;margin:0 0 1.4rem}
+.dash-note{font-size:.84rem;color:var(--ink-soft)}
+.d-strip{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.6rem;
+  padding:.9rem 1.1rem;border:1px solid var(--rule);border-radius:2px;
+  background:var(--panel);margin:0 0 1.2rem;font-size:.86rem;color:var(--ink-soft)}
+.d-strip-n{font-family:var(--display);font-size:1.5rem;color:var(--ink);
+  margin-right:.35rem}
+.d-strip-src{margin-left:auto;color:var(--ink-faint);font-size:.8rem}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));
+  gap:1rem}
+.d-card{border:1px solid var(--rule);border-radius:2px;background:var(--card);
+  padding:1.1rem 1.2rem}
+.d-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.d-key{font-family:var(--data);font-size:.72rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.d-pill{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;
+  padding:.18rem .5rem;border:1px solid var(--rule);border-radius:2px;
+  color:var(--ink-soft)}
+.d-pill[data-tone=good]{color:var(--teal);border-color:var(--teal)}
+.d-pill[data-tone=watch]{color:var(--ink);border-color:var(--ink-faint)}
+.d-title{font-family:var(--display);font-weight:400;font-size:1.05rem;
+  margin:.5rem 0 .9rem;color:var(--ink);line-height:1.25}
+.d-body{display:flex;align-items:center;gap:.9rem}
+.d-gauge{width:56px;height:56px;flex:none}
+.d-gauge-track{fill:none;stroke:var(--rule);stroke-width:4}
+.d-gauge-fill{fill:none;stroke:var(--teal);stroke-width:4;stroke-linecap:butt}
+.d-card[data-tone=none] .d-gauge-fill{stroke:var(--ink-faint)}
+.d-value{font-family:var(--display);font-size:1.9rem;color:var(--ink)}
+.d-unit{font-size:.8rem;color:var(--ink-soft);margin-left:.25rem}
+.d-sub{font-family:var(--data);font-size:.74rem;color:var(--ink-soft);
+  margin-top:.15rem}
+.d-meta{margin:.9rem 0 0;font-size:.78rem}
+.d-meta div{display:flex;gap:.5rem;padding:.4rem 0;
+  border-top:1px solid var(--rule)}
+.d-meta dt{color:var(--ink-faint);min-width:7.5rem}
+.d-meta dd{margin:0;color:var(--ink-soft)}
+.d-var{margin-top:.8rem}
+.d-bar{display:flex;height:5px;border-radius:2px;overflow:hidden;
+  background:var(--rule)}
+.d-seg{display:block;height:100%}
+.d-seg[data-i="0"]{background:var(--teal)}
+.d-seg[data-i="1"]{background:var(--ink-faint)}
+.d-seg[data-i="2"]{background:var(--rule)}
+.d-seg[data-i="3"]{background:var(--ink-soft)}
+.d-varkey{font-size:.74rem;color:var(--ink-faint);margin-top:.35rem}
+.d-act{font-size:.82rem;color:var(--ink-soft);margin:.8rem 0 0;
+  padding-top:.7rem;border-top:1px solid var(--rule)}
+.d-wait{color:var(--ink-soft)}
+@media (max-width:40rem){.d-grid{grid-template-columns:1fr}}
 /* library */
 .tags-panel{background:var(--panel);border-radius:12px;padding:1.2rem 1.3rem;
   margin:1.8rem 0 1.6rem}
@@ -110,6 +161,7 @@ main{padding:2.2rem 0 4rem}
   border-radius:12px;padding:.9rem 1.2rem;margin-top:1.2rem;display:flex;
   align-items:center;gap:1rem;flex-wrap:wrap}
 .basket b{font-weight:500}
+.basket button+button{margin-left:.6rem}
 .basket button{margin-left:auto;background:var(--paper);color:var(--navy);
   border-color:var(--paper)}
 .pick{margin-top:.6rem;font-size:.8rem;color:var(--teal);background:none;
@@ -301,6 +353,22 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     </div>
     <div id="board" class="board"></div>
     <div id="basket" class="basket hidden"></div>
+  </section>
+
+
+  <!-- 1d. every mechanism in the installation, in one pass -->
+  <section id="v-dash" class="hidden">
+    <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button></div>
+    <span class="eyebrow" id="dash-eyebrow">Dashboard</span>
+    <h1>Everything at once.</h1>
+    <p class="lede">One pass over the installation. Each mechanism reports what
+      it determined, how precisely, what binds the score and what to do about
+      it &mdash; the refusals beside the answers rather than behind a click.</p>
+    <div class="dash-bar">
+      <button class="chip" id="dash-run">&#9654;&#9654; Run every mechanism</button>
+      <span class="dash-note" id="dash-progress"></span>
+    </div>
+    <div id="dash-body"></div>
   </section>
 
   <!-- 1c. the installation you just specified -->
@@ -790,6 +858,248 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
 
 </script>
 <script>
+/* dashboard.js — a configured dashboard over whatever source supplies readings.
+ *
+ * The point of the seam: the renderer never knows whether a reading was
+ * computed a moment ago or replayed from a recording. Two sources satisfy
+ * the same two methods, so a dashboard designed against the recorded build
+ * runs unchanged against a licensed copy that is answering live.
+ *
+ *   source.keys()            -> the mechanism keys it can answer for
+ *   source.reading(key)      -> Promise of one normalised reading, or null
+ *
+ * A reading is the shape the engine already returns per quantity, flattened
+ * to the one quantity a card is pointed at:
+ *
+ *   {key, quantity, verdict, because, value, interval, units,
+ *    miq:{composite, binding, ...}, action:{do, because}, dominant}
+ */
+
+(function () {
+  "use strict";
+
+  const VERDICTS = {
+    "estimate":      {label: "Estimate",      tone: "good"},
+    "bound":         {label: "Bound",         tone: "watch"},
+    "not estimable": {label: "Not estimable", tone: "none"}
+  };
+
+  /* ---------- sources ------------------------------------------------ */
+
+  /* Replays what the engine produced when the build was made. */
+  function RecordedSource(capture) {
+    const runs = (capture && capture.runs) || {};
+    return {
+      kind: "recorded",
+      asOf: (capture && capture.captured) || null,
+      keys() { return Object.keys(runs); },
+      reading(key, quantity) {
+        const run = runs[key];
+        if (!run || run.refused) return Promise.resolve(null);
+        const qs = run.quantities || {};
+        const name = quantity && qs[quantity] ? quantity : Object.keys(qs)[0];
+        if (!name) return Promise.resolve(null);
+        return Promise.resolve(flatten(key, name, qs[name], run));
+      }
+    };
+  }
+
+  /* Asks a running engine. Same two methods, so the renderer cannot tell. */
+  function LiveSource(opts) {
+    const base = (opts && opts.base) || "";
+    const record = opts && opts.record;
+    return {
+      kind: "live",
+      asOf: null,
+      keys() { return (opts && opts.keys) || []; },
+      reading(key, quantity) {
+        return fetch(`${base}/demo/run/${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({record: record})
+        }).then(r => r.ok ? r.json() : null).then(run => {
+          if (!run || run.refused) return null;
+          const qs = run.quantities || {};
+          const name = quantity && qs[quantity] ? quantity : Object.keys(qs)[0];
+          return name ? flatten(key, name, qs[name], run) : null;
+        }).catch(() => null);
+      }
+    };
+  }
+
+  function flatten(key, name, q, run) {
+    return {
+      key: key,
+      quantity: name,
+      verdict: q.verdict,
+      because: q.because,
+      value: q.value,
+      interval: q.interval,
+      units: q.units,
+      description: q.description,
+      miq: q.miq || {},
+      action: q.action || null,
+      dominant: q.dominant,
+      dominantKind: q.dominant_kind,
+      variance: q.variance_budget || null,
+      record: run.record,
+      rows: run.n_rows
+    };
+  }
+
+  /* ---------- rendering ---------------------------------------------- */
+
+  const esc = s => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  function sig(v, n) {
+    if (v == null || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    if (a === 0) return "0";
+    if (a >= 1000) return v.toLocaleString(undefined, {maximumFractionDigits: 0});
+    return Number(v.toPrecision(n || 4)).toString();
+  }
+
+  /* An arc that fills with the MIQ. It reads as a gauge because that is
+     what it is: how much of the answer the evidence actually carries. */
+  function gauge(score) {
+    const pct = Math.max(0, Math.min(100, score == null ? 0 : score));
+    const r = 22, c = 2 * Math.PI * r, on = c * (pct / 100);
+    return `<svg class="d-gauge" viewBox="0 0 56 56" aria-hidden="true">
+      <circle cx="28" cy="28" r="${r}" class="d-gauge-track"/>
+      <circle cx="28" cy="28" r="${r}" class="d-gauge-fill"
+        stroke-dasharray="${on.toFixed(1)} ${(c - on).toFixed(1)}"
+        transform="rotate(-90 28 28)"/>
+    </svg>`;
+  }
+
+
+  /* Where the uncertainty comes from, by input. Modexal's cards end in a
+     sparkline of repeated runs; this is the same visual weight carrying
+     something a reading of one record can honestly say. */
+  function varianceBar(budget) {
+    if (!budget) return "";
+    const rows = Object.keys(budget)
+      .map(k => [k, Number(budget[k]) || 0])
+      .filter(r => r[1] > 0)
+      .sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return "";
+    const total = rows.reduce((t, r) => t + r[1], 0) || 1;
+    const seg = rows.map((r, i) => `<span class="d-seg" data-i="${i % 4}"
+        style="flex:${(r[1] / total).toFixed(4)}"
+        title="${esc(r[0])}: ${(100 * r[1] / total).toFixed(0)}% of the variance"></span>`).join("");
+    return `<div class="d-var"><div class="d-bar">${seg}</div>
+      <div class="d-varkey">${esc(rows[0][0])} carries ${
+        (100 * rows[0][1] / total).toFixed(0)}% of the uncertainty</div></div>`;
+  }
+
+  function card(reading, titleOf) {
+    const v = VERDICTS[reading.verdict] || {label: reading.verdict, tone: "none"};
+    const withheld = reading.verdict === "not estimable";
+    const miq = reading.miq || {};
+    const iv = reading.interval;
+    return `<article class="d-card" data-tone="${v.tone}">
+      <div class="d-head">
+        <span class="d-key">${esc(reading.key)}</span>
+        <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>
+      </div>
+      <h3 class="d-title">${esc(titleOf ? titleOf(reading) : reading.quantity)}</h3>
+      <div class="d-body">
+        ${gauge(miq.composite)}
+        <div class="d-figure">
+          <span class="d-value">${withheld ? "—" : esc(sig(reading.value))}</span>
+          <span class="d-unit">${withheld ? "" : esc(reading.units || "")}</span>
+          <div class="d-sub">${
+            withheld
+              ? "withheld: the record cannot carry it"
+              : (iv ? `95% ${esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
+          }</div>
+        </div>
+      </div>
+      <dl class="d-meta">
+        <div><dt>MIQ</dt><dd>${miq.composite == null ? "—" : esc(sig(miq.composite, 3))}${
+          miq.binding ? ` &middot; ${esc(miq.binding)} binds` : ""}</dd></div>
+        ${reading.dominant ? `<div><dt>Dominant input</dt><dd>${esc(reading.dominant)}</dd></div>` : ""}
+      </dl>
+      ${varianceBar(reading.variance)}
+      ${reading.action ? `<p class="d-act">${esc(reading.action.do)}</p>` : ""}
+    </article>`;
+  }
+
+  /* spec: {title, cards:[{key, quantity, title}]} */
+  function render(host, spec, source, titleOf) {
+    if (!host) return Promise.resolve(null);
+    const cards = (spec && spec.cards) || [];
+    host.innerHTML = `<p class="d-wait">Running ${cards.length === 1
+      ? "one mechanism" : cards.length + " mechanisms"}&hellip;</p>`;
+    return Promise.all(cards.map(c => source.reading(c.key, c.quantity)
+        .then(r => r ? Object.assign(r, {cardTitle: c.title}) : null)))
+      .then(readings => {
+        const got = readings.filter(Boolean);
+        host.innerHTML = summary(got, source) +
+          `<div class="d-grid">${got.map(r => card(r, titleOf)).join("")}</div>`;
+        return got;
+      });
+  }
+
+  function summary(readings, source) {
+    const by = {};
+    readings.forEach(r => { by[r.verdict] = (by[r.verdict] || 0) + 1; });
+    const scored = readings
+      .map(r => r.miq && r.miq.composite)
+      .filter(x => x != null);
+    const worst = scored.length ? Math.min.apply(null, scored) : null;
+    const weakest = readings.find(r => r.miq && r.miq.composite === worst);
+    const parts = Object.keys(VERDICTS)
+      .filter(k => by[k])
+      .map(k => `${by[k]} ${VERDICTS[k].label.toLowerCase()}`);
+    return `<div class="d-strip">
+      <div><span class="d-strip-n">${readings.length}</span>
+        <span class="d-strip-k">mechanisms answered</span></div>
+      <div class="d-strip-mid">${esc(parts.join(" \u00b7 "))}</div>
+      <div class="d-strip-right">${
+        worst == null ? "" :
+        `lowest MIQ <b>${esc(sig(worst, 3))}</b>${
+          weakest ? ` on ${esc(weakest.key)}, ${esc(weakest.miq.binding)} binding` : ""}`
+      }</div>
+      <div class="d-strip-src">${source.kind === "recorded"
+        ? `recorded ${esc(source.asOf || "")}` : "computed just now"}</div>
+    </div>`;
+  }
+
+
+  /* Steps the cards one at a time, reporting progress, the way a plant
+     operator expects "run everything" to behave. */
+  function runAll(host, spec, source, opts) {
+    const o = opts || {};
+    const cards = (spec && spec.cards) || [];
+    const got = [];
+    let chain = Promise.resolve();
+    cards.forEach((c, i) => {
+      chain = chain.then(() => {
+        if (o.onProgress) o.onProgress(i + 1, cards.length, c.key);
+        return source.reading(c.key, c.quantity);
+      }).then(r => {
+        if (r) got.push(Object.assign(r, {cardTitle: c.title}));
+        if (o.onCard) o.onCard(got.slice());
+        if (o.pace) return new Promise(res => setTimeout(res, o.pace));
+      });
+    });
+    return chain.then(() => {
+      if (host) host.innerHTML = summary(got, source) +
+        `<div class="d-grid">${got.map(r => card(r, o.titleOf)).join("")}</div>`;
+      return got;
+    });
+  }
+
+  const Dashboard = {RecordedSource, LiveSource, render, runAll, VERDICTS};
+  if (typeof window !== "undefined") window.Dashboard = Dashboard;
+  if (typeof module !== "undefined") module.exports = Dashboard;
+})();
+
+</script>
+<script>
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,
@@ -925,7 +1235,7 @@ const DLABEL = {life_sciences:"Bio", physical_sciences:"Tech & Infra"};
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 
 function show(v){
-  for (const id of ["signin","board","install","library","detail"])
+  for (const id of ["signin","board","install","library","detail","dash"])
     $("#v-"+id).classList.toggle("hidden", id!==v);
   window.scrollTo(0,0);
 }
@@ -1040,8 +1350,10 @@ function renderBoard(){
     basket.innerHTML = `<b>${state.picked.size} mechanism${
       state.picked.size>1?"s":""} chosen</b>
       <span style="opacity:.75">${[...state.picked].join(", ")}</span>
+      <button id="go-dash">Run them all &rarr;</button>
       <button id="go-install">Configure the installation &rarr;</button>`;
     $("#go-install").addEventListener("click", renderInstall);
+    $("#go-dash").addEventListener("click", openDash);
   }
   $("#tag-count").textContent =
     `${state.tags.size} of ${tags.length} recorded · ${answerable} answerable`;
@@ -1120,6 +1432,51 @@ $("#tag-all").addEventListener("click", ()=>{
   state.tags = new Set(allTags()); renderBoard(); });
 $("#tag-none").addEventListener("click", ()=>{
   state.tags = new Set(); renderBoard(); });
+
+
+/* ---------- dashboard ---------- */
+/* The source is chosen once. Everything below is written against the two
+   methods both sources share, so the same dashboard runs on a recording
+   or on a licensed copy answering live. */
+function dashSource(){
+  if (typeof CAPTURE !== "undefined" && CAPTURE && CAPTURE.runs)
+    return Dashboard.RecordedSource(CAPTURE);
+  return Dashboard.LiveSource({keys: state.lib.map(m=>m.key)});
+}
+
+function dashSpec(){
+  const src = dashSource();
+  const can = new Set(src.keys());
+  const picked = [...state.picked].filter(k=>can.has(k));
+  const keys = picked.length ? picked : src.keys();
+  return {cards: keys.map(k=>{
+    const m = (state.lib||[]).find(x=>x.key===k);
+    return {key:k, title: m ? m.infers : k};
+  })};
+}
+
+function openDash(){
+  show("dash");
+  const spec = dashSpec();
+  $("#dash-eyebrow").textContent =
+    `${state.session.division_label} · ${spec.cards.length} in this pass`;
+  Dashboard.render($("#dash-body"), spec, dashSource(),
+                   r => r.cardTitle || r.quantity);
+}
+
+$("#dash-run").addEventListener("click", ()=>{
+  const spec = dashSpec(), btn = $("#dash-run"), note = $("#dash-progress");
+  btn.disabled = true;
+  Dashboard.runAll($("#dash-body"), spec, dashSource(), {
+    pace: 140,
+    titleOf: r => r.cardTitle || r.quantity,
+    onProgress: (i,n,key)=>{ note.textContent = `${key} (${i} of ${n})`; },
+    onCard: got => { $("#dash-body").innerHTML =
+      `<p class="d-wait">${got.length} answered&hellip;</p>`; }
+  }).then(()=>{ btn.disabled = false; note.textContent = ""; });
+});
+
+$("#dash-back").addEventListener("click", ()=> show("board"));
 
 /* ---------- library ---------- */
 async function loadLibrary(){
