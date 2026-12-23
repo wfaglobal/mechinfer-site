@@ -323,6 +323,11 @@ em { font-style: italic; }
   color: var(--navy); font-weight: 500; margin-bottom: 0.8rem;
 }
 .finding p { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 0; }
+.tbl-src {
+  display: block; font-size: 0.76rem; line-height: 1.6; color: var(--ink-faint);
+  margin-top: 1rem; font-family: var(--data);
+}
+.tbl-src i { font-style: italic; }
 .finding .src {
   display: block; font-size: 0.76rem; color: var(--ink-faint);
   margin-top: auto; padding-top: 1.2rem; font-family: var(--data);
@@ -529,20 +534,21 @@ footer .f-nav a { color: var(--ink-soft); }
     <div class="wrap">
       <div class="block-label"><span class="idx">01</span><h2>Benchmark</h2></div>
       <div>
-        <p>The framework is checked against published reference values rather than against itself. On the standard population pharmacokinetic benchmark &mdash; the theophylline dataset, 12 subjects, 132 samples &mdash; it recovers the published estimates:</p>
+        <p>The framework is checked against outside reference values rather than against itself. On the standard population pharmacokinetic benchmark &mdash; the theophylline dataset, 12 subjects, 132 samples, from a study by Robert Upton distributed with the <a href="https://search.r-project.org/R/refmans/datasets/html/Theoph.html" rel="noopener">NONMEM Users Guide</a> and analysed since by Davidian and Giltinan and by Pinheiro and Bates &mdash; it recovers the reference fit:</p>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead>
-              <tr><th>Parameter</th><th>Posterior median</th><th>95% interval</th><th>Published</th><th>Ratio</th></tr>
+              <tr><th>Parameter</th><th>Posterior median</th><th>95% interval</th><th>Reference fit</th><th>Ratio</th></tr>
             </thead>
             <tbody>
               <tr><td>Clearance</td><td>0.0400 L/h/kg</td><td>0.0333 &ndash; 0.0483</td><td>0.0403</td><td>0.99</td></tr>
-              <tr><td>Volume</td><td>0.459 L/kg</td><td>0.414 &ndash; 0.508</td><td>0.458</td><td>1.00</td></tr>
+              <tr><td>Volume</td><td>0.459 L/kg</td><td>0.414 &ndash; 0.508</td><td>0.458&#8225;</td><td>1.00</td></tr>
               <tr><td>Absorption rate</td><td>1.51 1/h</td><td>1.01 &ndash; 2.31</td><td>1.57</td><td>0.96</td></tr>
             </tbody>
           </table>
         </div>
         <p class="scrollhint">Scroll the table sideways for every column.</p>
+        <p class="src tbl-src">The reference column is the first-order oral fit these sources report for this dataset, quoted to the precision they state. &#8225;&nbsp;The volume is derived from clearance and the elimination rate rather than quoted directly, so it is a derived comparator and not a figure read from a table. The sources are: A.&nbsp;J. Boeckmann, L.&nbsp;B. Sheiner and S.&nbsp;L. Beal, <i>NONMEM Users Guide: Part V</i>, NONMEM Project Group, University of California, San Francisco, 1994; M.&nbsp;Davidian and D.&nbsp;M. Giltinan, <i>Nonlinear Models for Repeated Measurement Data</i>, Chapman &amp; Hall, 1995; J.&nbsp;C. Pinheiro and D.&nbsp;M. Bates, <i>Mixed-Effects Models in S and S-PLUS</i>, Springer, 2000.</p>
         <p>The claim that matters is not the agreement in the last column but the calibration. The 95% posterior intervals contain 94.7% of the observations, against a nominal 95%. An interval that is honest about its own width is the only kind worth propagating into a decision.</p>
         <p>That figure is observational coverage on the data the model was fitted to. It is not independent predictive validation, which would require holding out subjects or a separate study and is a different and stronger claim. Both are worth having; only the first is shown here.</p>
       </div>
