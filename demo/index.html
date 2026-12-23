@@ -28,6 +28,12 @@
   --teal-soft:#E7F0F0;--chip:#F1EFEA;
   /* the console's verdict language, unchanged */
   --est:#1b6e4f;--bound:#8a6410;--none:#8c2f20;
+  /* Verdict colour is NOT the accent. A palette may repaint the chrome;
+     it must not repaint these, because an estimate rendered in a
+     palette's orange reads as a warning, and "bound" is a statement
+     about the evidence rather than bad news about the plant. Conflating
+     the two is the error this engine exists to attack. */
+  --v-good:#2E7D82;--v-watch:#15202E;--v-faint:#8694A7;
   --display:"Spectral",Georgia,serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
   --data:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -36,7 +42,8 @@
   --ink:#E6EAEF;--ink-soft:#A5B2C2;--ink-faint:#6D7C8E;--paper:#0E1620;
   --panel:#121C27;--card:#16202C;--rule:#26323F;--navy:#C9D6EA;--teal:#67B3B6;
   --teal-soft:#15282B;--chip:#23262A;
-  --est:#5fbd8d;--bound:#d6a52a;--none:#e0705c;color-scheme:dark;}}
+  --est:#5fbd8d;--bound:#d6a52a;--none:#e0705c;
+  --v-good:#67B3B6;--v-watch:#E6EAEF;--v-faint:#6D7C8E;color-scheme:dark;}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
   font-size:16px;line-height:1.6}
@@ -87,6 +94,19 @@ main{padding:2.2rem 0 4rem}
    component won and the utility silently did nothing: an empty basket
    drew as a bar of navy, and a scenario selector stayed on a dashboard
    that has no plant to drive. Two classes beat one, wherever it sits. */
+/* Palettes repaint the chrome and nothing else. Each sets the accent,
+   the navy used for headings and the panel it sits on; the verdict
+   variables above are deliberately absent from every one of them. */
+html[data-palette=forest]{--teal:#2F7A4F;--teal-soft:#E6F0E9;
+  --navy:#17331F;--panel:#F1F4F1;}
+html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
+  --navy:#3A2410;--panel:#F5F2EE;}
+@media (prefers-color-scheme:dark){
+  html[data-palette=forest]{--teal:#6FBF8A;--teal-soft:#16271B;
+    --navy:#CFE6D6;--panel:#121E16;}
+  html[data-palette=amber]{--teal:#D9A066;--teal-soft:#241A12;
+    --navy:#EBD9C4;--panel:#1E1811;}
+}
 .hidden.hidden{display:none}
 
 /* sign in */
@@ -126,15 +146,15 @@ main{padding:2.2rem 0 4rem}
 .d-pill{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;
   padding:.18rem .5rem;border:1px solid var(--rule);border-radius:2px;
   color:var(--ink-soft)}
-.d-pill[data-tone=good]{color:var(--teal);border-color:var(--teal)}
-.d-pill[data-tone=watch]{color:var(--ink);border-color:var(--ink-faint)}
+.d-pill[data-tone=good]{color:var(--v-good);border-color:var(--v-good)}
+.d-pill[data-tone=watch]{color:var(--v-watch);border-color:var(--v-faint)}
 .d-title{font-family:var(--display);font-weight:400;font-size:1.05rem;
   margin:.5rem 0 .9rem;color:var(--ink);line-height:1.25}
 .d-body{display:flex;align-items:center;gap:.9rem}
 .d-gauge{width:56px;height:56px;flex:none}
 .d-gauge-track{fill:none;stroke:var(--rule);stroke-width:4}
-.d-gauge-fill{fill:none;stroke:var(--teal);stroke-width:4;stroke-linecap:butt}
-.d-card[data-tone=none] .d-gauge-fill{stroke:var(--ink-faint)}
+.d-gauge-fill{fill:none;stroke:var(--v-good);stroke-width:4;stroke-linecap:butt}
+.d-card[data-tone=none] .d-gauge-fill{stroke:var(--v-faint)}
 .d-value{font-family:var(--display);font-size:1.9rem;color:var(--ink)}
 .d-unit{font-size:.8rem;color:var(--ink-soft);margin-left:.25rem}
 .d-sub{font-family:var(--data);font-size:.74rem;color:var(--ink-soft);
@@ -158,8 +178,8 @@ main{padding:2.2rem 0 4rem}
 .d-spark{width:100%;height:24px;display:block;margin:.5rem 0 0;overflow:visible}
 .d-spark-line{fill:none;stroke:var(--ink-faint);stroke-width:1.2;
   stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.d-card[data-tone=good] .d-spark-line{stroke:var(--teal)}
-.d-card[data-tone=watch] .d-spark-line{stroke:var(--ink)}
+.d-card[data-tone=good] .d-spark-line{stroke:var(--v-good)}
+.d-card[data-tone=watch] .d-spark-line{stroke:var(--v-watch)}
 .d-spark-dot{fill:var(--ink)}
 /* a window is the card plus its handle: the card itself is untouched, so
    the same markup still renders in a static pass that cannot be dragged */
@@ -212,6 +232,10 @@ main{padding:2.2rem 0 4rem}
 .rep-seal code{font-family:var(--data);font-size:.76rem;word-break:break-all}
 .d-sched{font-family:var(--data);font-size:.7rem;color:var(--ink-faint);
   margin-top:.3rem}
+.pal{display:inline-flex;gap:.25rem;padding:.15rem;border:1px solid var(--rule);
+  border-radius:999px}
+.pal .chip{border:0;padding:.22rem .6rem;font-size:.74rem;background:none}
+.pal .chip[aria-pressed=true]{background:var(--teal-soft);color:var(--teal)}
 .d-work{color:var(--teal)}
 @keyframes d-pulse{0%,100%{opacity:.45}50%{opacity:1}}
 .d-work{animation:d-pulse 1.4s ease-in-out infinite}
@@ -298,6 +322,19 @@ main{padding:2.2rem 0 4rem}
    component won and the utility silently did nothing: an empty basket
    drew as a bar of navy, and a scenario selector stayed on a dashboard
    that has no plant to drive. Two classes beat one, wherever it sits. */
+/* Palettes repaint the chrome and nothing else. Each sets the accent,
+   the navy used for headings and the panel it sits on; the verdict
+   variables above are deliberately absent from every one of them. */
+html[data-palette=forest]{--teal:#2F7A4F;--teal-soft:#E6F0E9;
+  --navy:#17331F;--panel:#F1F4F1;}
+html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
+  --navy:#3A2410;--panel:#F5F2EE;}
+@media (prefers-color-scheme:dark){
+  html[data-palette=forest]{--teal:#6FBF8A;--teal-soft:#16271B;
+    --navy:#CFE6D6;--panel:#121E16;}
+  html[data-palette=amber]{--teal:#D9A066;--teal-soft:#241A12;
+    --navy:#EBD9C4;--panel:#1E1811;}
+}
 .hidden.hidden{display:none}
 /* Both buttons carried margin-left:auto, so each pushed itself to the
    right of whatever was left of the row and the pair landed on separate
@@ -571,6 +608,11 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <button class="chip" id="dash-step">Step once</button>
       <button class="chip" id="dash-refresh">&#8635; Refresh</button>
       <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
+      <span class="pal" id="pal">
+        <button class="chip" data-pal="" aria-pressed="true">Slate</button>
+        <button class="chip" data-pal="forest" aria-pressed="false">Forest</button>
+        <button class="chip" data-pal="amber" aria-pressed="false">Amber</button>
+      </span>
       <button class="chip" id="dash-report">Produce the assessment &rarr;</button>
       <button class="chip" id="dash-share">&#128279; Copy this dashboard</button>
       <span class="dash-note" id="dash-progress"></span>
@@ -3530,6 +3572,24 @@ $("#dash-why").addEventListener("click", ()=>{
   $("#dash-why").textContent = all ? "Show the reasoning" : "Hide the reasoning";
   tick();
 });
+
+/* The palette is chrome. It is remembered per reader because changing
+   it on every visit is worse than not offering it, and the storage is
+   wrapped because a browser may refuse it outright. */
+function setPalette(p){
+  const el = document.documentElement;
+  if (p) el.setAttribute("data-palette", p); else el.removeAttribute("data-palette");
+  document.querySelectorAll("[data-pal]").forEach(b=>
+    b.setAttribute("aria-pressed", String((b.dataset.pal || "") === (p || ""))));
+  try { localStorage.setItem("mi-palette", p || ""); } catch (e) {}
+}
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("[data-pal]");
+  if (b) setPalette(b.dataset.pal || "");
+});
+
+try { setPalette(localStorage.getItem("mi-palette") || ""); } catch (e) {}
 
 $("#dash-report").addEventListener("click", openReport);
 
