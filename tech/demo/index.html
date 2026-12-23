@@ -8,7 +8,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0D1B3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MechInfer — demonstration</title>
+<title>MechInfer Tech</title>
 <!--
   One interface over routes that already exist: /demo/{route}/signin,
   /mechanisms, /demo/run/{key}. It adds no engine behaviour and holds no
@@ -78,10 +78,6 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
 .divtabs+.who{margin-left:.9rem}
 .who{margin-left:auto;display:flex;align-items:center;gap:.7rem;
   font-size:.82rem;color:var(--ink-soft)}
-/* A label, and plainly not a control: the teal pill beside a button read
-   as a second button that did nothing when tapped. */
-.sess{font-family:var(--data);font-size:.72rem;letter-spacing:.04em;
-  color:var(--ink-faint);cursor:default;user-select:none;white-space:nowrap}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--rule);
   background:var(--card);color:var(--ink);padding:.5rem .95rem;font-size:.9rem}
 button:hover:not(:disabled){border-color:var(--ink-faint)}
@@ -546,7 +542,6 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <!-- 1. sign in -->
   <section id="v-signin">
     <div class="signin">
-      <span class="eyebrow">Demonstration</span>
       <h1>What the engine can determine.</h1>
       
       <label for="code">Passphrase</label>
@@ -2764,17 +2759,14 @@ function header(){
   /* Two labels sitting in a nav position, beside a control, read as
      controls that do not work. They are one label now, and it says what
      the session is rather than naming two things with no verb. */
-  /* Where the division tabs are shown they already say which division
-     this is, so repeating it in the label puts two Bios in the header
-     and makes the one that is only a label look broken. The label keeps
-     the part the tabs do not carry: that this is a demonstration. */
-  $("#who").innerHTML = s ? `
-    <span class="sess" title="A demonstration session${
-      state.both ? "" : ", scoped to " + esc(s.division_label)}. Figures come
-      from recorded engine runs and from relations evaluated in your browser;
-      nothing here is connected to a plant.">${
-      state.both ? "" : esc(s.division_label) + " "}demonstration</span>
-    <button class="ghost" id="out">Sign out</button>` : "";
+  /* No badge. What is replayed and what is computed is said on the card
+     that replays or computes it -- "a recorded engine run replayed", "the
+     plant is simulated; the inference is not" -- which is where a reader
+     meets the claim. A word in the corner does that job worse, and it
+     labels the whole screen as provisional when most of what is on it is
+     the engine's own output. */
+  $("#who").innerHTML = s
+    ? `<button class="ghost" id="out">Sign out</button>` : "";
   const out = $("#out");
   if(out) out.addEventListener("click", ()=>{
     state.session = null; state.lib = []; state.runs = {};
