@@ -708,6 +708,40 @@ const Z90 = 1.6448536269514722;        // core/deterministic.py
 const ENGINE_FLOOR = 20;               // app/packs.py ENGINE_FLOOR
 
 /* ---- the relations, transcribed from modules/ ----------------------- */
+/* Scope conditions, resolved by name the way RELATIONS are. A
+   specification names its scope with a string so that the LIVE table
+   stays data: a function declared beside it is invisible to anything
+   that reads the table on its own, which is how this was first written
+   and how the scenario check caught it. MIN_RISE_K is 1.0 in
+   modules/rackinfer and 1.0 here. */
+const RACK_MIN_RISE_K = 1.0;
+const SCOPES = {
+  /* The scope condition both rack specifications carry. Returns the reason
+     it cannot answer, or "" when it can. Ported from
+     modules/rackinfer.rise_is_resolvable; MIN_RISE_K is 1.0 there and here. */
+  rack(x){
+    const Ts = x.T_supply_air, Ti = x.T_inlet, Tl = x.T_limit, rise = Ti - Ts;
+    if (Tl <= Ts)
+      return `the supply air at ${Ts.toFixed(1)} °C is already at or above the `
+           + `declared limit of ${Tl.toFixed(1)} °C. This rack has no allowance `
+           + `left for a reason that is not about this rack, so no rack-level `
+           + `utilisation describes it — the finding belongs to the plant`;
+    if (rise < -RACK_MIN_RISE_K)
+      return `the inlet at ${Ti.toFixed(1)} °C is ${(-rise).toFixed(1)} K below `
+           + `the supply at ${Ts.toFixed(1)} °C. Recirculation cannot cool a `
+           + `rack, so either the two channels are swapped, the supply channel `
+           + `reads downstream of a mixing point, or something other than the `
+           + `plant is cooling this inlet`;
+    if (Math.abs(rise) < RACK_MIN_RISE_K)
+      return `the inlet rise is ${rise.toFixed(1)} K, inside the `
+           + `${RACK_MIN_RISE_K.toFixed(1)} K band these instruments resolve. `
+           + `Both rack quantities divide by this rise, so the answer would be `
+           + `noise over noise — and for the added load, a very large and very `
+           + `confident number. The resolver is a load step, not a longer record`;
+    return "";
+  }
+};
+
 const RELATIONS = {
   // modules/structinfer: Lame at the bore, as a fraction of allowable.
   // Barlow is the thin-wall limit of this and is 5% high at D/t = 19;
@@ -716,6 +750,21 @@ const RELATIONS = {
     const Do = x.D_outer, Di = Do - 2.0 * x.t_wall;
     const sigma = x.P_internal * (Do*Do + Di*Di) / (Do*Do - Di*Di);
     return sigma / x.S_allow;
+  },
+  /* modules/rackinfer: one mechanism, two quantities. A rack's inlet is
+     warmer than the supply because some of its exhaust returns; call that
+     fraction alpha. Headroom is the rise achieved over the rise allowed
+     and alpha cancels. Capacity substitutes alpha out of the rack energy
+     balance, which cancels the exhaust temperature and the airflow too
+     and leaves Q(1/u - 1). Both divide by the inlet rise, which is why
+     both carry the same scope condition. Named rack_* because structinfer
+     already holds a quantity called utilisation and they are not the
+     same thing: one is stress on a pipe wall. */
+  rack_utilisation(x){
+    return (x.T_inlet - x.T_supply_air) / (x.T_limit - x.T_supply_air);
+  },
+  rack_added_load(x){
+    return x.Q_IT_kW * (x.T_limit - x.T_inlet) / (x.T_inlet - x.T_supply_air);
   },
   // modules/potinfer: zeta from a streaming measurement.
   // Helmholtz-Smoluchowski, V = zeta eps eps0 dP / (eta kappa_total).
@@ -742,7 +791,7 @@ const RELATIONS = {
   },
   // modules/powerinfer: COP = mdot cp dT / W
   COP(x){
-    return (x.mdot * x.cp * (x.T_return - x.T_supply)) / (x.W_cooling_kW * 1000);
+    return (x.mdot * x.cp * (x.T_return - x.T_supply_air)) / (x.W_cooling_kW * 1000);
   },
   // modules/sensorinfer: the closure gap as a temperature-equivalent offset
   closure_offset(x){
@@ -888,8 +937,10 @@ function run(spec, inputs, nRows){
     with the reason on its face -- a verdict, not an error -- and the card
     stays on screen. A refusal the operator cannot see is not a refusal.
   */
-  if (typeof spec.scope === "function"){
-    const why = spec.scope(inputs);
+  const scopeFn = (typeof spec.scope === "string")
+    ? SCOPES[spec.scope] : spec.scope;
+  if (typeof scopeFn === "function"){
+    const why = scopeFn(inputs);
     if (why) {
       const act = resolveAction(spec.actions, "not estimable", null);
       return {
@@ -935,7 +986,7 @@ const sig = v => (Math.abs(v) >= 1e4 || (v !== 0 && Math.abs(v) < 1e-3))
    requires this file in node. A bare top-level `const` in a classic
    script is in scope for later scripts but is not a property of window,
    which is the kind of thing that works until it is minified. */
-const MechInfer = {run, evaluate, score, resolveAction, RELATIONS,
+const MechInfer = {run, evaluate, score, resolveAction, RELATIONS, SCOPES,
                    Z90, ENGINE_FLOOR};
 if (typeof window !== "undefined") window.MechInfer = MechInfer;
 if (typeof module !== "undefined") module.exports = MechInfer;
@@ -1298,6 +1349,32 @@ const GLOSSARY = {
     "what": "injection or recovery; a recovery phase is what separates borehole resistance from ground heat capacity"
    }
   },
+  "hydroinfer": {
+   "L": {
+    "units": "m",
+    "what": "length of pipe between the tappings. An equivalent length where fittings lie between them: a friction factor cannot tell a rough pipe from a bend, and charges both to the pipe"
+   },
+   "Q": {
+    "units": "m3/s",
+    "what": "volumetric flow through that same run, measured not inferred from pump speed or valve position"
+   },
+   "T_c": {
+    "units": "degC",
+    "what": "fluid temperature at the measurement. The viscosity curve is evaluated here, so a temperature read elsewhere in the loop moves the answer"
+   },
+   "dp": {
+    "units": "Pa",
+    "what": "pressure drop across the run, measured by a differential transmitter across KNOWN tappings. Not a difference of two absolute gauges, whose errors do not cancel"
+   },
+   "nominal_bore": {
+    "units": "m",
+    "what": "the bore from the drawing. Optional, and only used to express the result as a blockage: without it the bore is reported as a bore"
+   },
+   "timestamp": {
+    "units": "iso8601",
+    "what": "time of the steady-state reading"
+   }
+  },
   "powerinfer": {
    "T_ambient": {
     "units": "degC",
@@ -1326,6 +1403,54 @@ const GLOSSARY = {
    "timestamp": {
     "units": "iso8601",
     "what": "time of the reading"
+   }
+  },
+  "rackinfer-capacity": {
+   "Q_IT_kW": {
+    "units": "kW",
+    "what": "IT load of THIS rack while those temperatures were read. A PDU group's load divided by its rack count produces a number, and it is the capacity of the average rack in that group"
+   },
+   "T_inlet": {
+    "units": "C",
+    "what": "rack inlet air temperature, at the inlet"
+   },
+   "T_limit": {
+    "units": "C",
+    "what": "allowable inlet temperature for THIS equipment class, from the operator's own policy. There is no default: the classes differ from each other by several kelvin, and the wrong limit moves the answer without moving a sensor"
+   },
+   "T_supply_air": {
+    "units": "C",
+    "what": "supply air temperature AT THIS RACK, not the aisle or hall average. The rise is taken between this and the inlet, so an average here reports the utilisation of the average rack"
+   },
+   "measured_at": {
+    "units": "iso8601",
+    "what": "when the readings were taken"
+   },
+   "rack_id": {
+    "units": "text",
+    "what": "which rack. A hall average is not a rack: the four that matter are the ones the average hides"
+   }
+  },
+  "rackinfer-headroom": {
+   "T_inlet": {
+    "units": "C",
+    "what": "rack inlet air temperature, at the inlet"
+   },
+   "T_limit": {
+    "units": "C",
+    "what": "allowable inlet temperature for THIS equipment class, from the operator's own policy. There is no default: the classes differ from each other by several kelvin, and the wrong limit moves the answer without moving a sensor"
+   },
+   "T_supply_air": {
+    "units": "C",
+    "what": "supply air temperature AT THIS RACK, not the aisle or hall average. The rise is taken between this and the inlet, so an average here reports the utilisation of the average rack"
+   },
+   "measured_at": {
+    "units": "iso8601",
+    "what": "when the readings were taken"
+   },
+   "rack_id": {
+    "units": "text",
+    "what": "which rack. A hall average is not a rack: the four that matter are the ones the average hides"
    }
   },
   "scaleinfer": {
@@ -1386,6 +1511,32 @@ const GLOSSARY = {
    "timestamp": {
     "units": "iso8601",
     "what": "time of the reading"
+   }
+  },
+  "structinfer": {
+   "D_outer": {
+    "units": "m",
+    "what": "outside diameter at the same point"
+   },
+   "P_internal": {
+    "units": "Pa",
+    "what": "internal pressure the line operates at, gauge. The design pressure where the line is assessed against design"
+   },
+   "S_allow": {
+    "units": "Pa",
+    "what": "allowable stress for this material AT THE OPERATING TEMPERATURE, from the code the plant is assessed under. A table value read at ambient shows a hot line as compliant when it is not, and no inference here can detect that"
+   },
+   "measured_at": {
+    "units": "iso8601",
+    "what": "when the thickness was taken"
+   },
+   "point_id": {
+    "units": "text",
+    "what": "which point on the line this is. The next survey must measure the same metal: a rate computed from two different points is a rate of nothing"
+   },
+   "t_wall": {
+    "units": "m",
+    "what": "MEASURED wall thickness at that point, not the nominal wall from the drawing. A nominal wall produces a number, and it is the utilisation of a pipe that has not corroded"
    }
   },
   "therminfer": {
@@ -1450,9 +1601,33 @@ const GLOSSARY = {
   }
  },
  "common": {
+  "D_outer": {
+   "units": "m",
+   "what": "outside diameter at the same point"
+  },
   "Dose": {
    "units": "mg/kg",
    "what": "dose administered, per kilogram"
+  },
+  "L": {
+   "units": "m",
+   "what": "length of pipe between the tappings. An equivalent length where fittings lie between them: a friction factor cannot tell a rough pipe from a bend, and charges both to the pipe"
+  },
+  "P_internal": {
+   "units": "Pa",
+   "what": "internal pressure the line operates at, gauge. The design pressure where the line is assessed against design"
+  },
+  "Q": {
+   "units": "m3/s",
+   "what": "volumetric flow through that same run, measured not inferred from pump speed or valve position"
+  },
+  "Q_IT_kW": {
+   "units": "kW",
+   "what": "IT load of THIS rack while those temperatures were read. A PDU group's load divided by its rack count produces a number, and it is the capacity of the average rack in that group"
+  },
+  "S_allow": {
+   "units": "Pa",
+   "what": "allowable stress for this material AT THE OPERATING TEMPERATURE, from the code the plant is assessed under. A table value read at ambient shows a hot line as compliant when it is not, and no inference here can detect that"
   },
   "Subject": {
    "units": "id",
@@ -1464,7 +1639,7 @@ const GLOSSARY = {
   },
   "T_c": {
    "units": "degC",
-   "what": "the temperature AT WHICH THE pH WAS READ. A pH read cold and a loop running hot are different waters; the index wants the second and the bottle holds the first"
+   "what": "fluid temperature at the measurement. The viscosity curve is evaluated here, so a temperature read elsewhere in the loop moves the answer"
   },
   "T_c_in": {
    "units": "degC",
@@ -1490,6 +1665,14 @@ const GLOSSARY = {
    "units": "degC",
    "what": "hot-side outlet at the exchanger"
   },
+  "T_inlet": {
+   "units": "C",
+   "what": "rack inlet air temperature, at the inlet"
+  },
+  "T_limit": {
+   "units": "C",
+   "what": "allowable inlet temperature for THIS equipment class, from the operator's own policy. There is no default: the classes differ from each other by several kelvin, and the wrong limit moves the answer without moving a sensor"
+  },
   "T_return": {
    "units": "degC",
    "what": "chilled water returning from the hall"
@@ -1497,6 +1680,10 @@ const GLOSSARY = {
   "T_supply": {
    "units": "degC",
    "what": "chilled water leaving the plant"
+  },
+  "T_supply_air": {
+   "units": "C",
+   "what": "supply air temperature AT THIS RACK, not the aisle or hall average. The rise is taken between this and the inlet, so an average here reports the utilisation of the average rack"
   },
   "Time": {
    "units": "h",
@@ -1566,6 +1753,10 @@ const GLOSSARY = {
    "units": "mg/mL",
    "what": "donor concentration"
   },
+  "dp": {
+   "units": "Pa",
+   "what": "pressure drop across the run, measured by a differential transmitter across KNOWN tappings. Not a difference of two absolute gauges, whose errors do not cancel"
+  },
   "drug": {
    "units": "id",
    "what": "compound identifier"
@@ -1606,6 +1797,14 @@ const GLOSSARY = {
    "units": "kg/s",
    "what": "hot-side mass flow, measured not inferred from pump speed"
   },
+  "measured_at": {
+   "units": "iso8601",
+   "what": "when the readings were taken"
+  },
+  "nominal_bore": {
+   "units": "m",
+   "what": "the bore from the drawing. Optional, and only used to express the result as a blockage: without it the bore is reported as a bore"
+  },
   "pH": {
    "units": "pH",
    "what": "pH of the sample, measured not assumed"
@@ -1617,6 +1816,14 @@ const GLOSSARY = {
   "phase": {
    "units": "category",
    "what": "injection or recovery; a recovery phase is what separates borehole resistance from ground heat capacity"
+  },
+  "point_id": {
+   "units": "text",
+   "what": "which point on the line this is. The next survey must measure the same metal: a rate computed from two different points is a rate of nothing"
+  },
+  "rack_id": {
+   "units": "text",
+   "what": "which rack. A hall average is not a rack: the four that matter are the ones the average hides"
   },
   "rbd_ug_per_ml": {
    "units": "ug/mL",
@@ -1637,6 +1844,10 @@ const GLOSSARY = {
   "sulphate": {
    "units": "mg/L",
    "what": "sulphate as SO4 2-"
+  },
+  "t_wall": {
+   "units": "m",
+   "what": "MEASURED wall thickness at that point, not the nominal wall from the drawing. A nominal wall produces a number, and it is the utilisation of a pipe that has not corroded"
   },
   "tds": {
    "units": "mg/L",
@@ -1783,6 +1994,12 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     // sensorinfer: a heat exchanger whose two sides should agree
     mdot_h: 7.0, mdot_c: 7.0,
     T_h_in: 45.0, T_h_out: 39.0, T_c_in: 20.0, T_c_out: 26.0,
+    /* rackinfer: a rack at a little over half its allowance. T_supply_air
+       is the supply AIR at the rack and is deliberately not T_supply,
+       which powerinfer uses for chilled water at 7.2 degC -- the two are
+       different fluids and a DCIM historian carries both. T_limit is
+       declared and never drifts: it is a policy, not a measurement. */
+    T_supply_air: 18.2, T_inlet: 24.6, T_limit: 30.0, Q_IT_kW: 8.8,
     // potinfer
     V_stream: 0.0708, dP: 2.0e5, kappa_bulk: 0.055, radius: 0.0125,
     // structinfer: a 4in Sch40 carbon steel line at 16 bar, A106-B
@@ -1823,6 +2040,11 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
       chloride: 340, sulphate: 420,
       W_cooling_kW: 300,          // more work drawn for the same duty
       kappa_bulk: 0.12, V_stream: 0.050,
+      /* containment degrading and load growing together: the supply air
+         drifts up as the plant loses ground, and the inlet climbs faster
+         because recirculation worsens on top of it. The limit does not
+         move -- it is declared. */
+      T_supply_air: 20.5, T_inlet: 29.4, Q_IT_kW: 12.5,
       // Aggressive water takes metal off the wall. The same cause that
       // drives the corrosivity ratio up thins the pipe, which is why
       // reading them on one dashboard is worth more than either alone.
@@ -1835,6 +2057,8 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
       chloride: 38, sulphate: 50,
       W_cooling_kW: 170,
       kappa_bulk: 0.035, V_stream: 0.085,
+      // blanking panels fitted and the aisle closed: the rise narrows
+      T_supply_air: 17.6, T_inlet: 21.3, Q_IT_kW: 8.2,
       // treatment stops the loss; it does not put metal back, so the
       // wall settles just below where it started
       t_wall: 0.00598
@@ -1857,6 +2081,7 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     W_cooling_kW: 1.4, T_ambient: 0.35,
     mdot_h: 0.02, mdot_c: 0.02,
     T_h_in: 0.08, T_h_out: 0.08, T_c_in: 0.08, T_c_out: 0.08,
+    T_supply_air: 0.09, T_inlet: 0.11, T_limit: 0.0, Q_IT_kW: 0.07,
     V_stream: 3.0e-4, dP: 900, kappa_bulk: 0.0006,
     // an ultrasonic gauge on clean steel, and the spread across a patch
     t_wall: 1.2e-4, P_internal: 1.5e4
@@ -2409,9 +2634,53 @@ const STRONG = ["published dataset","field record"];
   worth showing is a quantity leaving its envelope and the verdict going
   with it, and a slider that stops at the edge never shows it.
 */
-const ACTIONS = {"sensorinfer": [{"when": "estimate", "do": "Treat the loop's instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.", "because": "an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently", "above": 0.3, "below": null}, {"when": "estimate", "do": "Same as above, with the sign reversed: the cold side appears to take more heat than the hot side gave up. Check flows before temperatures -- a flow meter reading high is the commonest cause.", "because": "the sign narrows the list of consistent faults, though it does not reduce it to one", "above": null, "below": -0.3}, {"when": "estimate", "do": "Instruments are consistent. Quantities inferred from this loop can be read without an instrument caveat.", "because": "the closure interval includes zero and is narrow enough that an offset worth acting on would have shown", "above": null, "below": null}, {"when": "bound", "do": "Neither clear the instruments nor condemn them. Widen the record before drawing a conclusion; a longer period narrows this without any change to the plant.", "because": "the closure interval is too wide to separate a real offset from scatter, and this is the one quantity here that more of the same record genuinely improves", "above": null, "below": null}, {"when": "not estimable", "do": "Meter the side that is not metered. Until both duties can be computed there is no redundancy to read and no instrument check available from this record.", "because": "the first law constrains nothing when one side of it is unmeasured", "above": null, "below": null}], "coolantinfer": [{"when": "estimate", "do": "Treat as aggressive to mild steel. Review inhibitor reserve and consider reducing chloride and sulphate by blowdown. Fit a corrosion coupon or an electrical-resistance probe before committing to a wall-loss allowance.", "because": "above 1.2 the aggressive ions outpace film repair, and the rate that an allowance needs is not in a water analysis", "above": 1.2, "below": null}, {"when": "estimate", "do": "No corrosion-driven action indicated. The carbonate film is expected to form and hold at this chemistry.", "because": "below 0.8 the filming ions dominate", "above": null, "below": 0.8}, {"when": "estimate", "do": "Hold and keep sampling. The ratio sits in the correlation's own grey zone, which a tighter measurement would not resolve.", "because": "between 0.8 and 1.2 the empirical correlation does not separate protective from aggressive, and that is a property of the correlation rather than of this sample", "above": null, "below": null}, {"when": "bound", "do": "Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.", "because": "the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose", "above": null, "below": null}, {"when": "not estimable", "do": "No corrosion action from this record. For a non-ferrous loop use a metallurgy-appropriate index; for a glycol system measure inhibitor reserve, which is what governs corrosion there.", "because": "the Larson-Skold ratio is an iron-and-steel correlation and says nothing about either", "above": null, "below": null}], "powerinfer": [{"when": "estimate", "do": "No efficiency action indicated on this evidence. Record the conditions it was achieved at: a high COP at a small lift is thermodynamics, not plant performance.", "because": "the ratio against the Carnot ceiling is what separates the two, and it is reported alongside", "above": 6.0, "below": null}, {"when": "estimate", "do": "Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.", "because": "a COP compared across facilities mostly compares their climates and setpoints", "above": 4.0, "below": null}, {"when": "estimate", "do": "Investigate. At this lift the plant is well below what the cycle allows, which points at fouling, charge, or control rather than at the design.", "because": "the Carnot ratio says how much of the available performance is unused; it does not say which of those three is spending it, and this record cannot", "above": null, "below": null}, {"when": "bound", "do": "Do not benchmark on this figure. Use it as a baseline to compare against later records on the same loop, where the same imprecision affects both and largely cancels.", "because": "the interval is too wide to place the plant against a target, but a repeated measurement against itself is a sharper comparison than its width suggests", "above": null, "below": null}, {"when": "not estimable", "do": "Submeter the cooling plant, or supply the IT load separately. Until then no COP figure from this site describes the plant.", "because": "a COP against total facility power falls as the hall fills even when the plant is unchanged, and no length of record separates the two", "above": null, "below": null}], "scaleinfer": [{"when": "estimate", "do": "Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.", "because": "the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt", "above": 0.5, "below": null}, {"when": "estimate", "do": "Treat as corrosive rather than scaling. The protective carbonate film is not expected to form; review inhibitor and pH control before adding more antiscalant.", "because": "a negative index means the water dissolves carbonate, and antiscalant addresses the opposite problem", "above": null, "below": -0.5}, {"when": "estimate", "do": "Hold. The index sits inside the band where water is called neither scaling nor corrosive, and it is measured well enough to say so.", "because": "this is a determined answer that happens to be near zero, which is different from an undetermined one", "above": null, "below": null}, {"when": "bound", "do": "Do not change dosing on this reading. Take the next scheduled sample and read the two together; if a decision cannot wait, the no-regret move is to hold the current treatment rather than change it in a direction the data does not point.", "because": "the interval spans the neither-nor band, so the reading is consistent with both scaling and corrosive water and cannot direct a change either way", "above": null, "below": null}, {"when": "not estimable", "do": "No dosing decision is supported from this sample. Resample within the chemistry ranges the correlation covers, and record the temperature the pH was read at.", "because": "outside those ranges the Langelier constants are being extrapolated, and the number they produce is not about this water", "above": null, "below": null}], "structinfer": [{"when": "estimate", "do": "Treat the line as over its allowable stress and take it out of service or down-rate the pressure. Confirm the allowable is the one for this material AT THE OPERATING TEMPERATURE before acting: a table value read at ambient will show a hot line as compliant when it is not.", "because": "the measured wall is carrying more than the code allows at the stated pressure, and the arithmetic that says so is exact rather than correlated", "above": 1.0, "below": null}, {"when": "estimate", "do": "Schedule a repeat thickness survey at the same points and put the line on the inspection plan. Do not infer a remaining life from this reading.", "because": "the wall is inside its allowable but with little margin, and the quantity that decides how long that margin lasts is a rate, which one survey cannot give", "above": 0.9, "below": null}, {"when": "estimate", "do": "No pressure-integrity action indicated. Record the survey points so the next survey measures the same metal: a rate computed from two different points is a rate of nothing.", "because": "the utilisation is determined and well inside the allowable, so the open question is the trend and the trend needs a second reading at the same place", "above": null, "below": null}, {"when": "bound", "do": "Read the band, not the figure. If the whole interval sits below the allowable the line is compliant whatever the exact number; if it straddles one, tighten the thickness measurement before the pressure -- the wall carries most of the uncertainty here and is the cheapest of the three to measure again.", "because": "utilisation goes as roughly one over the wall, so a thickness read to a tenth of a millimetre is worth more than a pressure read to a tenth of a bar", "above": null, "below": null}, {"when": "not estimable", "do": "Supply the measured wall, the outside diameter, the internal pressure and the allowable stress for the material at its operating temperature. A nominal wall from the drawing will produce a number, and it will be the utilisation of a pipe that has not corroded.", "because": "the relation is exact and refuses nothing it can compute, so a refusal here is about what the record carries rather than about the mechanism", "above": null, "below": null}], "potinfer": [{"when": "estimate", "do": "Read the figure at the conductivity it was measured at, and nowhere else. A zeta quoted at another conductivity is an extrapolation through the very surface term this measurement exists to keep separate.", "because": "the surface term's share of the return current moves with conductivity, so the condition is part of the answer rather than context for it", "above": 20.0, "below": null}, {"when": "estimate", "do": "Treat the dispersion as marginal and watch for aggregation. Confirm with a particle-size measurement before dosing: zeta says the repulsion is weak, not that the particles have already come together.", "because": "below about 20 mV electrostatic repulsion stops holding colloids apart, but the rate at which they aggregate is not in a potential measurement", "above": null, "below": null}, {"when": "bound", "do": "Use the band, not the number. If the whole interval sits above the aggregation threshold the dispersion is stable whatever the exact figure; if it straddles the threshold, improve the pressure measurement first, which is usually what is wide.", "because": "the decision needs to know which side of a threshold it falls on, and the interval often settles that even when the value itself is loose", "above": null, "below": null}, {"when": "not estimable", "do": "Measure the surface conductance on this pipe, or make the measurement at a conductivity outside the band: a higher-conductivity loop or a wider bore both move the surface term's share out of it. Either resolves it; nothing in the present record does.", "because": "the quantity is confounded here by a term that is asserted rather than fitted, and no length of the same record separates them", "above": null, "below": null}]};
+const ACTIONS = {"coolantinfer": [{"above": 1.2, "because": "above 1.2 the aggressive ions outpace film repair, and the rate that an allowance needs is not in a water analysis", "below": null, "do": "Treat as aggressive to mild steel. Review inhibitor reserve and consider reducing chloride and sulphate by blowdown. Fit a corrosion coupon or an electrical-resistance probe before committing to a wall-loss allowance.", "when": "estimate"}, {"above": null, "because": "below 0.8 the filming ions dominate", "below": 0.8, "do": "No corrosion-driven action indicated. The carbonate film is expected to form and hold at this chemistry.", "when": "estimate"}, {"above": null, "because": "between 0.8 and 1.2 the empirical correlation does not separate protective from aggressive, and that is a property of the correlation rather than of this sample", "below": null, "do": "Hold and keep sampling. The ratio sits in the correlation's own grey zone, which a tighter measurement would not resolve.", "when": "estimate"}, {"above": null, "because": "the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose", "below": null, "do": "Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.", "when": "bound"}, {"above": null, "because": "the Larson-Skold ratio is an iron-and-steel correlation and says nothing about either", "below": null, "do": "No corrosion action from this record. For a non-ferrous loop use a metallurgy-appropriate index; for a glycol system measure inhibitor reserve, which is what governs corrosion there.", "when": "not estimable"}], "potinfer": [{"above": 20.0, "because": "the surface term's share of the return current moves with conductivity, so the condition is part of the answer rather than context for it", "below": null, "do": "Read the figure at the conductivity it was measured at, and nowhere else. A zeta quoted at another conductivity is an extrapolation through the very surface term this measurement exists to keep separate.", "when": "estimate"}, {"above": null, "because": "below about 20 mV electrostatic repulsion stops holding colloids apart, but the rate at which they aggregate is not in a potential measurement", "below": null, "do": "Treat the dispersion as marginal and watch for aggregation. Confirm with a particle-size measurement before dosing: zeta says the repulsion is weak, not that the particles have already come together.", "when": "estimate"}, {"above": null, "because": "the decision needs to know which side of a threshold it falls on, and the interval often settles that even when the value itself is loose", "below": null, "do": "Use the band, not the number. If the whole interval sits above the aggregation threshold the dispersion is stable whatever the exact figure; if it straddles the threshold, improve the pressure measurement first, which is usually what is wide.", "when": "bound"}, {"above": null, "because": "the quantity is confounded here by a term that is asserted rather than fitted, and no length of the same record separates them", "below": null, "do": "Measure the surface conductance on this pipe, or make the measurement at a conductivity outside the band: a higher-conductivity loop or a wider bore both move the surface term's share out of it. Either resolves it; nothing in the present record does.", "when": "not estimable"}], "powerinfer": [{"above": 6.0, "because": "the ratio against the Carnot ceiling is what separates the two, and it is reported alongside", "below": null, "do": "No efficiency action indicated on this evidence. Record the conditions it was achieved at: a high COP at a small lift is thermodynamics, not plant performance.", "when": "estimate"}, {"above": 4.0, "because": "a COP compared across facilities mostly compares their climates and setpoints", "below": null, "do": "Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.", "when": "estimate"}, {"above": null, "because": "the Carnot ratio says how much of the available performance is unused; it does not say which of those three is spending it, and this record cannot", "below": null, "do": "Investigate. At this lift the plant is well below what the cycle allows, which points at fouling, charge, or control rather than at the design.", "when": "estimate"}, {"above": null, "because": "the interval is too wide to place the plant against a target, but a repeated measurement against itself is a sharper comparison than its width suggests", "below": null, "do": "Do not benchmark on this figure. Use it as a baseline to compare against later records on the same loop, where the same imprecision affects both and largely cancels.", "when": "bound"}, {"above": null, "because": "a COP against total facility power falls as the hall fills even when the plant is unchanged, and no length of record separates the two", "below": null, "do": "Submeter the cooling plant, or supply the IT load separately. Until then no COP figure from this site describes the plant.", "when": "not estimable"}], "rackinfer-capacity": [{"above": 0.0, "because": "the derivation holds the recirculation fraction fixed while load is added, and recirculation generally worsens with load, so the error runs in the optimistic direction every time", "below": null, "do": "Treat this as a ceiling, not a plan. Add load in steps, and after the first step re-read the inlet and recompute: if the inlet rose by more than the step predicted, recirculation worsened under load and the remaining ceiling is lower than this figure. Size the first step at a fraction of the figure, not at the figure.", "when": "estimate"}, {"above": null, "because": "a negative available load means the inlet is already past the declared limit", "below": null, "do": "Take load off this rack rather than adding it. The figure is the load that would have to be removed to bring the inlet back to its limit, under the same fixed-recirculation assumption, so it is the smallest reduction that could work.", "when": "estimate"}, {"above": null, "because": "the figure divides by the inlet rise, so a rack near containment has a wide and skewed interval even when every input is well measured", "below": null, "do": "Do not plan a deployment against this interval. Use it only to rule out: if even the top of the band is small, this rack is not a candidate. To tighten it, measure the rack's own supply temperature rather than the aisle's, and its own IT load rather than its PDU group's.", "when": "bound"}, {"above": null, "because": "a well-contained rack divides by a rise its instruments cannot resolve, and the step turns the quantity into a difference of two measurements instead of a ratio of two that are nearly equal", "below": null, "do": "Supply this rack's IT load with the three temperatures. If the refusal is the rise band rather than a missing input, the resolver is a load step: raise this rack by a known amount, re-read the inlet, and recover the recirculation fraction from the change rather than from the ratio.", "when": "not estimable"}], "rackinfer-headroom": [{"above": 1.0, "because": "the inlet has gone beyond the rise the limit allows, and the arithmetic that says so is a definition rather than a correlation", "below": null, "do": "Treat this rack as past its allowed inlet temperature and put it on the inspection list now. Check the declared limit is this equipment's own class and not the hall default before acting -- the classes differ by several kelvin, and the wrong one moves this answer without moving a sensor.", "when": "estimate"}, {"above": 0.85, "because": "little of the allowance is left, and what remains will be consumed by any load added to this rack or its neighbours", "below": null, "do": "Put this rack on the inspection list and look for the recirculation path: blanking panels, floor-tile placement, and gaps at the top of the rack. Do not add load here.", "when": "estimate"}, {"above": null, "because": "the utilisation is determined and inside the allowance, so the open question is how much may be added, which is a different quantity with a different scope condition", "below": null, "do": "No rack-level thermal action indicated. If this rack is a candidate for added load, run the capacity specification against the same record rather than reading headroom as capacity.", "when": "estimate"}, {"above": null, "because": "utilisation is a ratio of two temperature differences taken from the same pair of channels, so the relative calibration of that pair carries most of the width", "below": null, "do": "Read the band rather than the figure. If the whole interval sits below one the rack is inside its allowance whatever the exact number; if it straddles one, calibrate the supply and inlet channels against each other before anything else -- both appear in the rise, so a shared offset cancels and a relative one does not.", "when": "bound"}, {"above": null, "because": "the relation is a definition and refuses nothing it can compute, so a refusal here is about what the record carries rather than about the mechanism", "below": null, "do": "Supply the rack inlet temperature, the supply air temperature and the allowable inlet temperature for this equipment class. A hall-average supply temperature will produce a number, and it will be the utilisation of the average rack rather than of this one.", "when": "not estimable"}], "scaleinfer": [{"above": 0.5, "because": "the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt", "below": null, "do": "Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.", "when": "estimate"}, {"above": null, "because": "a negative index means the water dissolves carbonate, and antiscalant addresses the opposite problem", "below": -0.5, "do": "Treat as corrosive rather than scaling. The protective carbonate film is not expected to form; review inhibitor and pH control before adding more antiscalant.", "when": "estimate"}, {"above": null, "because": "this is a determined answer that happens to be near zero, which is different from an undetermined one", "below": null, "do": "Hold. The index sits inside the band where water is called neither scaling nor corrosive, and it is measured well enough to say so.", "when": "estimate"}, {"above": null, "because": "the interval spans the neither-nor band, so the reading is consistent with both scaling and corrosive water and cannot direct a change either way", "below": null, "do": "Do not change dosing on this reading. Take the next scheduled sample and read the two together; if a decision cannot wait, the no-regret move is to hold the current treatment rather than change it in a direction the data does not point.", "when": "bound"}, {"above": null, "because": "outside those ranges the Langelier constants are being extrapolated, and the number they produce is not about this water", "below": null, "do": "No dosing decision is supported from this sample. Resample within the chemistry ranges the correlation covers, and record the temperature the pH was read at.", "when": "not estimable"}], "sensorinfer": [{"above": 0.3, "because": "an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently", "below": null, "do": "Treat the loop's instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.", "when": "estimate"}, {"above": null, "because": "the sign narrows the list of consistent faults, though it does not reduce it to one", "below": -0.3, "do": "Same as above, with the sign reversed: the cold side appears to take more heat than the hot side gave up. Check flows before temperatures -- a flow meter reading high is the commonest cause.", "when": "estimate"}, {"above": null, "because": "the closure interval includes zero and is narrow enough that an offset worth acting on would have shown", "below": null, "do": "Instruments are consistent. Quantities inferred from this loop can be read without an instrument caveat.", "when": "estimate"}, {"above": null, "because": "the closure interval is too wide to separate a real offset from scatter, and this is the one quantity here that more of the same record genuinely improves", "below": null, "do": "Neither clear the instruments nor condemn them. Widen the record before drawing a conclusion; a longer period narrows this without any change to the plant.", "when": "bound"}, {"above": null, "because": "the first law constrains nothing when one side of it is unmeasured", "below": null, "do": "Meter the side that is not metered. Until both duties can be computed there is no redundancy to read and no instrument check available from this record.", "when": "not estimable"}], "structinfer": [{"above": 1.0, "because": "the measured wall is carrying more than the code allows at the stated pressure, and the arithmetic that says so is exact rather than correlated", "below": null, "do": "Treat the line as over its allowable stress and take it out of service or down-rate the pressure. Confirm the allowable is the one for this material AT THE OPERATING TEMPERATURE before acting: a table value read at ambient will show a hot line as compliant when it is not.", "when": "estimate"}, {"above": 0.9, "because": "the wall is inside its allowable but with little margin, and the quantity that decides how long that margin lasts is a rate, which one survey cannot give", "below": null, "do": "Schedule a repeat thickness survey at the same points and put the line on the inspection plan. Do not infer a remaining life from this reading.", "when": "estimate"}, {"above": null, "because": "the utilisation is determined and well inside the allowable, so the open question is the trend and the trend needs a second reading at the same place", "below": null, "do": "No pressure-integrity action indicated. Record the survey points so the next survey measures the same metal: a rate computed from two different points is a rate of nothing.", "when": "estimate"}, {"above": null, "because": "utilisation goes as roughly one over the wall, so a thickness read to a tenth of a millimetre is worth more than a pressure read to a tenth of a bar", "below": null, "do": "Read the band, not the figure. If the whole interval sits below the allowable the line is compliant whatever the exact number; if it straddles one, tighten the thickness measurement before the pressure -- the wall carries most of the uncertainty here and is the cheapest of the three to measure again.", "when": "bound"}, {"above": null, "because": "the relation is exact and refuses nothing it can compute, so a refusal here is about what the record carries rather than about the mechanism", "below": null, "do": "Supply the measured wall, the outside diameter, the internal pressure and the allowable stress for the material at its operating temperature. A nominal wall from the drawing will produce a number, and it will be the utilisation of a pipe that has not corroded.", "when": "not estimable"}]};
 
 const LIVE = {
+  /* Both rack specifications share a scope condition, because both
+     divide by the inlet rise. Without it a well-contained rack with a
+     0.3 K rise is told it has 312 kW of available load on an 8 kW rack:
+     large, confident and wrong. The three branches are reported
+     separately because they are three different findings -- a plant
+     problem, a channel problem, and a rack the record cannot speak
+     about. */
+  "rackinfer-headroom": {
+    presets:[["Comfortable",{T_supply_air:18,T_inlet:23,T_limit:30}],
+             ["Near the limit",{T_supply_air:18,T_inlet:28.5,T_limit:30}],
+             ["Well contained",{T_supply_air:18,T_inlet:18.4,T_limit:30}]],
+    quantity:"utilisation", units:"of allowed rise", relation:"rack_utilisation",
+    nRows:12,
+    requires:["T_supply_air","T_inlet","T_limit"],
+    applies:{T_supply_air:[5,40],T_inlet:[5,60],T_limit:[18,50]},
+    target_abs_width:0.10, target_rel_width:0.4,
+    uncertainties:{T_supply_air:{instrument:.3,representative:.8},
+      T_inlet:{instrument:.3,representative:.8},
+      T_limit:{instrument:0,representative:0}},
+    sliders:[["T_supply_air","°C supply air at the rack",10,30,.1,18],
+      ["T_inlet","°C rack inlet",10,40,.1,23],
+      ["T_limit","°C allowed inlet",20,40,.5,30]],
+    scope:"rack",
+    reads:v => v>1?"past its allowed inlet":v>0.85?"little allowance left"
+                 :"inside its allowance"},
+  "rackinfer-capacity": {
+    presets:[["Room to grow",{T_supply_air:18,T_inlet:23,T_limit:30,Q_IT_kW:8}],
+             ["Already over",{T_supply_air:18,T_inlet:31,T_limit:30,Q_IT_kW:8}],
+             ["Well contained",{T_supply_air:18,T_inlet:18.4,T_limit:30,Q_IT_kW:8}]],
+    quantity:"added_load", units:"kW", relation:"rack_added_load", nRows:12,
+    requires:["T_supply_air","T_inlet","T_limit","Q_IT_kW"],
+    applies:{T_supply_air:[5,40],T_inlet:[5,60],T_limit:[18,50],Q_IT_kW:[0.1,200]},
+    target_rel_width:0.4,
+    uncertainties:{T_supply_air:{instrument:.3,representative:.8},
+      T_inlet:{instrument:.3,representative:.8},
+      T_limit:{instrument:0,representative:0},
+      Q_IT_kW:{instrument:.2,representative:.5}},
+    sliders:[["T_supply_air","°C supply air at the rack",10,30,.1,18],
+      ["T_inlet","°C rack inlet",10,40,.1,23],
+      ["T_limit","°C allowed inlet",20,40,.5,30],
+      ["Q_IT_kW","kW this rack draws",1,40,.1,8]],
+    scope:"rack",
+    reads:v => v<0?"load must come off":v<1?"no useful headroom"
+                 :"a ceiling, not a plan"},
   scaleinfer: {
     presets:[["Balanced",{pH:7.4,T_c:22,calcium:120,alkalinity:100,tds:450}],
              ["Scaling",{pH:8.6,T_c:32,calcium:280,alkalinity:200,tds:900}],
@@ -2694,10 +2963,16 @@ const PACKS = {
     {name: "Data hall, end to end",
      why: "every registered specification a DCIM export can feed: "
         + "efficiency, the exchanger, the water on both of its failure "
-        + "modes, and the instruments. Rack headroom and safe added load "
-        + "are not here because no specification infers them yet",
+        + "modes, the instruments, and the rack itself on both of its "
+        + "questions \u2014 seven of the eight a board can hold",
      keys: ["sensorinfer", "powerinfer", "therminfer", "scaleinfer",
-            "coolantinfer"]},
+            "coolantinfer", "rackinfer-headroom", "rackinfer-capacity"]},
+    {name: "Rack headroom",
+     why: "one rack read twice from the same three temperatures: how much "
+        + "of its allowed inlet rise is gone, and how much load that "
+        + "leaves. The second is a ceiling whose error runs optimistic, "
+        + "which is why it is never read without the first",
+     keys: ["rackinfer-headroom", "rackinfer-capacity"]},
     {name: "Condenser water",
      why: "a monthly tower chemistry panel, read for both failure modes at "
         + "once: scaling and corrosivity move together and from one cause",
