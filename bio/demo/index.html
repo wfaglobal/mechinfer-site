@@ -2398,7 +2398,7 @@ const LIVE = {
              T_c:[0,90],radius:[1e-4,0.5]},
     target_abs_width:4.0, target_rel_width:0.3,
     /*
-      Declared for this demonstration, not measured on a rig: a streaming
+      Declared for this build, not measured on a rig: a streaming
       potential read to about 50 microvolts between electrodes, a pressure
       transducer good to about half a percent, and a conductivity cell to
       about two percent. Stated here so that the figure they produce can
@@ -2736,7 +2736,7 @@ async function signin(){
   try{
     await sleep(200);
     if($("#code").value.trim() !== PASSPHRASE){
-      err.textContent = "that passphrase does not open a demonstration"; return; }
+      err.textContent = "that passphrase does not open a library"; return; }
     const field = FIELD[state.route];
     state.session = {division:field, division_label:DLABEL[field]};
     state.records = CAPTURE.records[field] || {};
@@ -2793,7 +2793,7 @@ function allTags(){
 function renderBoard(){
   const tags = allTags();
   $("#b-eyebrow").textContent =
-    `${state.session.division_label} · ${state.lib.length} mechanisms`;
+    `${state.session.division_label} · ${specCount()}`;
   renderPacks();
   $("#tagset").innerHTML = tags.map(t=>
     `<button class="tag ${state.tags.has(t)?"on":""}" data-tag="${esc(t)}"
@@ -2940,7 +2940,7 @@ function renderInstall(){
     engine: "mechinfer, licensed build",
     dashboard: {windows: dashKeys(),
                 driven_by: "a plant's own tags once provisioned; a "
-                         + "scenario in this demonstration"},
+                         + "scenario in this build"},
     mechanisms: picked.map(m => ({key:m.key, method:m.method,
                                   cadence:m.natural_cadence})),
     tags_required: [...tags].sort(),
@@ -3109,6 +3109,16 @@ function defineTag(name, mechanism){
          || (GLOSSARY.common && GLOSSARY.common[name]);
   if (!g) return "";
   return (g.units ? name + " (" + g.units + ") — " : name + " — ") + g.what;
+}
+
+function specCount(){
+  /* The library's rows are specifications, not mechanisms: a mechanism can
+     carry more than one (BindInfer declares two). Counting rows and calling
+     them mechanisms undercounts the library and names the wrong thing. The
+     count is read off the library every time, never written in, so adding a
+     specification changes this with no edit here. */
+  const n = state.lib.length;
+  return n + " specification" + (n === 1 ? "" : "s");
 }
 
 function titleOf(k){
@@ -3456,7 +3466,7 @@ function reportFrom(readings, sampled){
   return `
     <div class="rep-sec"><h2>The record</h2>
       <div class="rows">
-        <div class="k">Installation</div><div class="v">${esc(state.session.division_label)} &mdash; demonstration</div>
+        <div class="k">Installation</div><div class="v">${esc(state.session.division_label)} &mdash; walkthrough</div>
         <div class="k">Mechanisms</div><div class="v">${readings.length + sampled.length} asked${
           sampled.length ? `, ${sampled.length} with no run in this record` : ""}</div>
         <div class="k">Variables read</div><div class="v" style="font-family:var(--data);font-size:.8rem">${
@@ -3627,7 +3637,7 @@ async function beginSession(route){
 async function loadLibrary(){
   state.lib = CAPTURE.library[state.session.division] || [];
   $("#lib-eyebrow").textContent =
-    `${state.session.division_label} · ${state.lib.length} mechanisms`;
+    `${state.session.division_label} · ${specCount()}`;
   $("#lib").innerHTML = state.lib.map(libCard).join("");
   /* No bound loop here. A document-wide query would claim the library's
      own buttons and report that they came from the board; they are
