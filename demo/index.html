@@ -66,6 +66,10 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
   font-size:.82rem;color:var(--ink-soft)}
 .pill{font-family:var(--data);font-size:.7rem;padding:.2rem .55rem;
   border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+/* A label, and plainly not a control: the teal pill beside a button read
+   as a second button that did nothing when tapped. */
+.sess{font-family:var(--data);font-size:.72rem;letter-spacing:.04em;
+  color:var(--ink-faint);cursor:default;user-select:none;white-space:nowrap}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--rule);
   background:var(--card);color:var(--ink);padding:.5rem .95rem;font-size:.9rem}
 button:hover:not(:disabled){border-color:var(--ink-faint)}
@@ -2490,9 +2494,14 @@ async function signin(){
 
 function header(){
   const s = state.session;
+  /* Two labels sitting in a nav position, beside a control, read as
+     controls that do not work. They are one label now, and it says what
+     the session is rather than naming two things with no verb. */
   $("#who").innerHTML = s ? `
-    <span class="pill">${esc(s.division_label)}</span>
-    <span>demonstration</span>
+    <span class="sess" title="A demonstration session, scoped to ${
+      esc(s.division_label)}. Figures come from recorded engine runs and
+      from relations evaluated in your browser; nothing here is connected
+      to a plant.">${esc(s.division_label)} demonstration</span>
     <button class="ghost" id="out">Sign out</button>` : "";
   const out = $("#out");
   if(out) out.addEventListener("click", ()=>{
