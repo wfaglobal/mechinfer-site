@@ -236,6 +236,17 @@ main{padding:2.2rem 0 4rem}
   color:var(--ink-faint);cursor:pointer;text-align:left;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+/* The record is the input; the mechanisms are the point. Seventeen
+   chips at full width on a phone put a long scroll between the reader
+   and the first card, so the list folds and the count -- which is what
+   anyone actually reads from it -- stays on the head. */
+.tags-head{display:flex;align-items:baseline;gap:.5rem .8rem;width:100%;
+  background:none;border:0;padding:0;margin:0;cursor:pointer;
+  font:inherit;color:inherit;text-align:left;flex-wrap:wrap}
+.tags-head .count{margin-left:auto}
+.tags-caret{font-family:var(--body);font-size:.78rem;color:var(--teal)}
+.tags-head:hover .tags-caret{text-decoration:underline}
+#tag-body{margin-top:.7rem}
 .tagbtns{display:flex;gap:.45rem .6rem;align-items:center;flex-wrap:wrap}
 .tagbtns .count{margin-left:auto;font-family:var(--data);font-size:.74rem;
   color:var(--ink-faint)}
@@ -485,12 +496,18 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <p class="lede">Tick what the facility measures. Each mechanism lights when its inputs are present, and names what is missing when they are not. Before anything is fitted, and without seeing a reading.</p>
     <p class="lede">Add up to eight to build a dashboard &mdash; that selection is the specification a licensed build is provisioned from. <button class="ghost" id="to-lib">Browse every mechanism &rarr;</button></p>
     <div class="tags-panel">
-      <span class="k">What you record</span>
-      <div class="tagset" id="tagset"></div>
-      <div class="tagbtns">
-        <button class="chip" id="tag-all">Everything</button>
-        <button class="chip" id="tag-none">Nothing</button>
+      <button class="tags-head" id="tag-fold" aria-expanded="false"
+              aria-controls="tag-body">
+        <span class="k">What you record</span>
         <span class="count" id="tag-count"></span>
+        <span class="tags-caret" id="tag-caret">Edit</span>
+      </button>
+      <div id="tag-body" class="hidden">
+        <div class="tagset" id="tagset"></div>
+        <div class="tagbtns">
+          <button class="chip" id="tag-all">Everything</button>
+          <button class="chip" id="tag-none">Nothing</button>
+        </div>
       </div>
     </div>
     <div id="board" class="board"></div>
@@ -2683,6 +2700,13 @@ function CAPTURED_VERDICT(key){
   return vs.includes("estimate") ? "estimate"
        : vs.includes("bound") ? "bound" : "not estimable";
 }
+
+$("#tag-fold").addEventListener("click", ()=>{
+  const body = $("#tag-body"), open = body.classList.contains("hidden");
+  body.classList.toggle("hidden", !open);
+  $("#tag-fold").setAttribute("aria-expanded", String(open));
+  $("#tag-caret").textContent = open ? "Done" : "Edit";
+});
 
 $("#tag-all").addEventListener("click", ()=>{
   state.tags = new Set(allTags()); renderBoard(); });
