@@ -262,6 +262,17 @@ main{padding:2.2rem 0 4rem}
    chips at full width on a phone put a long scroll between the reader
    and the first card, so the list folds and the count -- which is what
    anyone actually reads from it -- stays on the head. */
+.packs{margin:0 0 1rem}
+.packrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));
+  gap:.6rem;margin-top:.5rem}
+.pack{display:flex;flex-direction:column;gap:.3rem;text-align:left;
+  padding:.8rem .9rem;background:var(--card);border:1px solid var(--rule);
+  border-radius:2px;cursor:pointer}
+.pack:hover{border-color:var(--teal)}
+.pack b{font-family:var(--display);font-size:1rem;font-weight:500;color:var(--navy)}
+.pack span{font-size:.84rem;color:var(--ink-soft);line-height:1.45}
+.pack .packn{font-family:var(--data);font-size:.68rem;color:var(--ink-faint);
+  letter-spacing:.04em}
 .tags-head{display:flex;align-items:baseline;gap:.5rem .8rem;width:100%;
   background:none;border:0;padding:0;margin:0;cursor:pointer;
   font:inherit;color:inherit;text-align:left;flex-wrap:wrap}
@@ -518,6 +529,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <p class="lede">The mechanisms and design questions here compute in your browser, checked figure by figure against the engine. The bundled-record runs are recorded output from 2026-12-22, replayed rather than computed.</p>
     <p class="lede">Tick what the facility measures. Each mechanism lights when its inputs are present, and names what is missing when they are not. Before anything is fitted, and without seeing a reading.</p>
     <p class="lede">Add up to eight to build a dashboard &mdash; that selection is the specification a licensed build is provisioned from. <button class="ghost" id="to-lib">Browse every mechanism &rarr;</button></p>
+    <div class="packs hidden" id="packs"></div>
     <div class="tags-panel">
       <button class="tags-head" id="tag-fold" aria-expanded="false"
               aria-controls="tag-body">
@@ -2466,6 +2478,68 @@ function applyConfigFromHash(){
 }
 
 /*
+  Named selections, one per way of working.
+
+  A dashboard is a selection of specifications, so a selection with a
+  name is an industry pack: a data hall reads a different handful than a
+  water-treatment contractor, and both read a different handful than a
+  pharmacology group. These are starting points a reader can change, not
+  prescriptions -- every one of them is just the Add buttons pressed for
+  you, and the reader can add or drop any of it.
+
+  Each pack lists only specifications this build actually holds, so a
+  pack cannot promise something the library does not have.
+*/
+const PACKS = {
+  tech: [
+    {name: "Data hall cooling",
+     why: "what a DCIM historian already exports: the plant's efficiency, "
+        + "the exchanger behind it, and whether the instruments producing "
+        + "both can be trusted",
+     keys: ["sensorinfer", "powerinfer", "therminfer"]},
+    {name: "Condenser water",
+     why: "a monthly tower chemistry panel, read for both failure modes at "
+        + "once: scaling and corrosivity move together and from one cause",
+     keys: ["scaleinfer", "coolantinfer"]},
+    {name: "Commissioning a loop",
+     why: "one record, two answers \u2014 the conductance, and whether the "
+        + "sensors that produced it close the energy balance",
+     keys: ["therminfer", "sensorinfer"]},
+  ],
+  bio: [
+    {name: "Compound screening",
+     why: "the two binding specifications side by side, reading different "
+        + "assays and returning different verdicts on the same chemistry",
+     keys: ["bindinfer-inhibition", "bindinfer-saturation"]},
+    {name: "Dose selection",
+     why: "exposure from the population fit, with the barrier transport "
+        + "that governs what reaches the target",
+     keys: ["doseinfer", "transinfer"]},
+  ],
+};
+
+function packsFor(){
+  const held = new Set((state.lib || []).map(m => m.key));
+  return (PACKS[state.route] || [])
+    .map(p => Object.assign({}, p, {keys: p.keys.filter(k => held.has(k))}))
+    .filter(p => p.keys.length > 1);
+}
+
+function renderPacks(){
+  const el = $("#packs");
+  if (!el) return;
+  const packs = packsFor();
+  el.classList.toggle("hidden", !packs.length);
+  el.innerHTML = packs.length ? `<span class="k">Start from</span>
+    <div class="packrow">${packs.map((p,i)=>
+      `<button class="pack" data-pack="${i}">
+         <b>${esc(p.name)}</b>
+         <span>${esc(p.why)}</span>
+         <span class="packn">${p.keys.length} specifications</span>
+       </button>`).join("")}</div>` : "";
+}
+
+/*
   Two divisions in one session, kept apart.
 
   The combined route signs in once and offers both; each division has
@@ -2629,6 +2703,7 @@ function renderBoard(){
   const tags = allTags();
   $("#b-eyebrow").textContent =
     `${state.session.division_label} · ${state.lib.length} mechanisms`;
+  renderPacks();
   $("#tagset").innerHTML = tags.map(t=>
     `<button class="tag ${state.tags.has(t)?"on":""}" data-tag="${esc(t)}"
        title="${esc(defineTag(t))}">${esc(t)}</button>`
@@ -2812,6 +2887,17 @@ function CAPTURED_VERDICT(key){
 }
 
 document.addEventListener("click", e=>{
+  const pk = e.target.closest && e.target.closest("[data-pack]");
+  if (pk){
+    const p = packsFor()[Number(pk.dataset.pack)];
+    if (p){
+      state.picked = new Set(p.keys.slice(0, MAX_WINDOWS));
+      state.dash.order = [...state.picked];
+      renderBoard();
+      openDash();
+    }
+    return;
+  }
   const t = e.target.closest && e.target.closest("[data-div]");
   if (t) enterDivision(t.dataset.div);
 });
