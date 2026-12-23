@@ -78,7 +78,12 @@ button:disabled{opacity:.55;cursor:default}
 
 /* ---- views ---- */
 main{padding:2.2rem 0 4rem}
-.hidden{display:none}
+/* Doubled on purpose. A component that sets display -- .basket, .scen,
+   .d-win -- is declared after this rule, so on equal specificity the
+   component won and the utility silently did nothing: an empty basket
+   drew as a bar of navy, and a scenario selector stayed on a dashboard
+   that has no plant to drive. Two classes beat one, wherever it sits. */
+.hidden.hidden{display:none}
 
 /* sign in */
 .signin{max-width:26rem;margin:4rem auto;text-align:left}
@@ -186,6 +191,10 @@ main{padding:2.2rem 0 4rem}
 .scen-note{font-size:.82rem;color:var(--ink-soft);flex-basis:100%;margin:.1rem 0 0}
 .scen-clock{margin-left:auto;font-family:var(--data);font-size:.8rem;
   color:var(--ink-soft)}
+@media (max-width:34rem){
+  .scen-clock{margin-left:0;flex-basis:100%;order:3}
+  .scen-note{order:4}
+}
 .d-cap{font-size:.82rem;color:var(--ink-soft);margin:.5rem 0 0}
 .d-sched{font-family:var(--data);font-size:.7rem;color:var(--ink-faint);
   margin-top:.3rem}
@@ -242,7 +251,12 @@ main{padding:2.2rem 0 4rem}
    specificity it wins: an empty basket rendered as a bar of navy with
    nothing in it. The utility has to be able to beat the component. */
 .basket.hidden,
-.d-cap.hidden{display:none}
+.d-cap/* Doubled on purpose. A component that sets display -- .basket, .scen,
+   .d-win -- is declared after this rule, so on equal specificity the
+   component won and the utility silently did nothing: an empty basket
+   drew as a bar of navy, and a scenario selector stayed on a dashboard
+   that has no plant to drive. Two classes beat one, wherever it sits. */
+.hidden.hidden{display:none}
 /* Both buttons carried margin-left:auto, so each pushed itself to the
    right of whatever was left of the row and the pair landed on separate
    lines at opposite ends. Laid out as rows instead: what is chosen, then
@@ -491,12 +505,9 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-dash" class="hidden">
     <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button></div>
     <span class="eyebrow" id="dash-eyebrow">Dashboard</span>
-    <h1>The plant, while it runs.</h1>
-    <p class="lede">A window for each mechanism you chose, all reading the
-      same plant at the same instant. Move the windows into the order you
-      actually read them in. The plant below is simulated so that you can
-      watch it drift; the inference is not, and neither are the refusals
-      &mdash; every window runs the relation the engine runs.</p>
+    <h1 id="dash-h1">The plant, while it runs.</h1>
+    <p class="lede" id="dash-lede"></p>
+
     <div class="scen">
       <span class="scen-lab">Plant</span>
       <button class="chip" data-scen="steady" aria-pressed="true">Normal course</button>
@@ -3075,18 +3086,54 @@ function startDash(){
   const keys = dashKeys();
   state.dash.order = keys;
   state.dash.src = scenarioSource();
+  dashWording();
   buildWindows(keys);
-  $("#dash-cap").textContent =
-    `Up to ${MAX_WINDOWS} windows. Drag one to move it. The plant is `
-  + `simulated; the inference is not \u2014 each window runs the same `
-  + `relation the engine runs, on inputs the scenario moved.`;
+  $("#dash-cap").textContent = hasLiveWindow()
+    ? `Up to ${MAX_WINDOWS} windows. Drag one, or use the arrows. The plant `
+      + `is simulated; the inference is not \u2014 each window runs the same `
+      + `relation the engine runs, on inputs the scenario moved.`
+    : `Up to ${MAX_WINDOWS} windows. Drag one, or use the arrows. Every `
+      + `figure here is a recorded engine run, replayed on the cadence the `
+      + `mechanism declares \u2014 nothing on this screen was computed in `
+      + `your browser.`;
   return tick();
+}
+
+/* A scenario moves a plant's inputs, so it means something only where
+   something computes from them. On a dashboard of sampled mechanisms --
+   every Bio one is -- there is no plant to drive, nothing drifts, and a
+   Degrading button would be a control that does nothing. The dashboard
+   says what it is instead. */
+function hasLiveWindow(){
+  return dashKeys().some(k=>LIVE[k]);
+}
+
+function dashWording(){
+  const live = hasLiveWindow();
+  const panel = $(".scen"), step = $("#dash-step");
+  if (panel) panel.classList.toggle("hidden", !live);
+  if (step) step.classList.toggle("hidden", !live);
+  $("#dash-h1").textContent = live
+    ? "The plant, while it runs."
+    : "What the record supports.";
+  $("#dash-lede").innerHTML = live
+    ? `A window for each mechanism you chose, all reading the same plant at
+       the same instant. Move the windows into the order you actually read
+       them in. The plant below is simulated so that you can watch it drift;
+       the inference is not, and neither are the refusals &mdash; every
+       window runs the relation the engine runs.`
+    : `A window for each mechanism you chose. None of these compute in a
+       browser: each explores a posterior, which takes about thirteen
+       seconds a record, so every window reports its last engine run and
+       when the next one is due. Run it live to watch them work. Move the
+       windows into the order you actually read them in.`;
 }
 
 function openDash(){
   show("dash");
   if (!state.dash.name) state.dash.name = "steady";
   const spec = dashKeys();
+  dashWording();
   $("#dash-eyebrow").textContent =
     `${state.session.division_label} \u00b7 ${spec.length} window${
       spec.length===1?"":"s"}`;
