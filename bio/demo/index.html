@@ -61,6 +61,8 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
 .mark-type{font-family:var(--display);font-weight:400;font-size:2.1rem;
   letter-spacing:-.01em;color:var(--navy);line-height:1}
 .mark-type i{font-style:normal;color:var(--teal)}
+.mark-type b .mark-name{display:inline;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;vertical-align:baseline}
+@media (max-width:22.5rem){.mark-type b .mark-name{display:none}}
 .mark-sub{display:block;font-family:var(--body);font-size:.6rem;
   letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
   margin-top:.22rem}
@@ -237,7 +239,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 <body>
 
 <header class="top"><div class="wrap">
-  <a class="mark" href="#" id="home" aria-label="MechInfer">
+  <a class="mark" href="#" id="home" aria-label="MechInfer Bio">
       <svg width="80" height="58" viewBox="0 0 68 64" aria-hidden="true">
         <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
           <path d="M10 32 H58" stroke-width="1.6" opacity="0.5"/>
@@ -260,7 +262,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
         </g>
       </svg>
       <span class="mark-type">
-        <b>Mech<i>Infer</i></b>
+        <b>Mech<i>Infer</i><span class="mark-name"> Bio</span></b>
         </span>
     </a>
   <div class="who" id="who"></div>
@@ -274,11 +276,6 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <span class="eyebrow">Demonstration</span>
       <h1>What the engine can determine.</h1>
       
-      <label class="k">Which library</label>
-      <div class="routes">
-        <button data-route="bio">Bio</button>
-        <button data-route="tech">Tech &amp; Infra</button>
-      </div>
       <label for="code">Passphrase</label>
       <input id="code" type="password" autocomplete="off" spellcheck="false">
       <p class="err" id="signin-err"></p>
