@@ -64,9 +64,6 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
 .mark-type i{font-style:normal;color:var(--teal)}
 .mark-type b .mark-name{display:inline;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;vertical-align:baseline}
 @media (max-width:22.5rem){.mark-type b .mark-name{display:none}}
-.mark-sub{display:block;font-family:var(--body);font-size:.6rem;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
-  margin-top:.22rem}
 .who{margin-left:auto;display:flex;align-items:center;gap:.7rem;
   font-size:.82rem;color:var(--ink-soft)}
 .pill{font-family:var(--data);font-size:.7rem;padding:.2rem .55rem;
@@ -94,10 +91,6 @@ main{padding:2.2rem 0 4rem}
 .signin input{width:100%;font:inherit;padding:.65rem .8rem;border-radius:8px;
   border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .signin input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-.routes{display:flex;gap:.5rem;margin-top:.5rem}
-.routes button{flex:1}
-.routes button.on{background:var(--navy);color:var(--paper);
-  border-color:var(--navy)}
 .err{color:var(--none);font-size:.88rem;margin-top:.9rem;min-height:1.2rem}
 
 
@@ -157,7 +150,6 @@ main{padding:2.2rem 0 4rem}
 .d-varkey{font-size:.74rem;color:var(--ink-faint);margin-top:.35rem}
 .d-act{font-size:.82rem;color:var(--ink-soft);margin:.8rem 0 0;
   padding-top:.7rem;border-top:1px solid var(--rule)}
-.d-wait{color:var(--ink-soft)}
 .d-spark{width:100%;height:24px;display:block;margin:.5rem 0 0;overflow:visible}
 .d-spark-line{fill:none;stroke:var(--ink-faint);stroke-width:1.2;
   stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -517,7 +509,6 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <button class="chip" id="dash-live">&#9654; Run live</button>
       <button class="chip" id="dash-step">Step once</button>
       <button class="chip" id="dash-refresh">&#8635; Refresh</button>
-      <button class="chip" id="dash-run">&#9654;&#9654; One pass, recorded</button>
       <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
       <button class="chip" id="dash-share">&#128279; Copy this dashboard</button>
       <span class="dash-note" id="dash-progress"></span>
@@ -2163,74 +2154,14 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
     </article>`;
   }
 
-  /* spec: {title, cards:[{key, quantity, title}]} */
-  function render(host, spec, source, titleOf) {
-    if (!host) return Promise.resolve(null);
-    const cards = (spec && spec.cards) || [];
-    host.innerHTML = `<p class="d-wait">Running ${cards.length === 1
-      ? "one mechanism" : cards.length + " mechanisms"}&hellip;</p>`;
-    return Promise.all(cards.map(c => source.reading(c.key, c.quantity)
-        .then(r => r ? Object.assign(r, {cardTitle: c.title}) : null)))
-      .then(readings => {
-        const got = readings.filter(Boolean);
-        host.innerHTML = summary(got, source) +
-          `<div class="d-grid">${got.map(r => card(r, titleOf)).join("")}</div>`;
-        return got;
-      });
-  }
-
-  function summary(readings, source) {
-    const by = {};
-    readings.forEach(r => { by[r.verdict] = (by[r.verdict] || 0) + 1; });
-    const scored = readings
-      .map(r => r.miq && r.miq.composite)
-      .filter(x => x != null);
-    const worst = scored.length ? Math.min.apply(null, scored) : null;
-    const weakest = readings.find(r => r.miq && r.miq.composite === worst);
-    const parts = Object.keys(VERDICTS)
-      .filter(k => by[k])
-      .map(k => `${by[k]} ${VERDICTS[k].label.toLowerCase()}`);
-    return `<div class="d-strip">
-      <div><span class="d-strip-n">${readings.length}</span>
-        <span class="d-strip-k">mechanisms answered</span></div>
-      <div class="d-strip-mid">${esc(parts.join(" \u00b7 "))}</div>
-      <div class="d-strip-right">${
-        worst == null ? "" :
-        `lowest MIQ <b>${esc(sig(worst, 3))}</b>${
-          weakest ? ` on ${esc(weakest.key)}, ${esc(weakest.miq.binding)} binding` : ""}`
-      }</div>
-      <div class="d-strip-src">${source.kind === "recorded"
-        ? `recorded ${esc(source.asOf || "")}` : "computed just now"}</div>
-    </div>`;
-  }
-
-
-  /* Steps the cards one at a time, reporting progress, the way a plant
-     operator expects "run everything" to behave. */
-  function runAll(host, spec, source, opts) {
-    const o = opts || {};
-    const cards = (spec && spec.cards) || [];
-    const got = [];
-    let chain = Promise.resolve();
-    cards.forEach((c, i) => {
-      chain = chain.then(() => {
-        if (o.onProgress) o.onProgress(i + 1, cards.length, c.key);
-        return source.reading(c.key, c.quantity);
-      }).then(r => {
-        if (r) got.push(Object.assign(r, {cardTitle: c.title}));
-        if (o.onCard) o.onCard(got.slice());
-        if (o.pace) return new Promise(res => setTimeout(res, o.pace));
-      });
-    });
-    return chain.then(() => {
-      if (host) host.innerHTML = summary(got, source) +
-        `<div class="d-grid">${got.map(r => card(r, o.titleOf)).join("")}</div>`;
-      return got;
-    });
-  }
+  /*
+    The dashboard builds and writes its own windows, so that the fold
+    state and the drag order survive a tick. render() and runAll() were
+    the earlier one-shot path and had no consumer left.
+  */
 
   const Dashboard = {RecordedSource, LiveSource, ScenarioSource,
-                     render, runAll, card, sparkline, VERDICTS};
+                     card, sparkline, VERDICTS};
   if (typeof window !== "undefined") window.Dashboard = Dashboard;
   if (typeof module !== "undefined") module.exports = Dashboard;
 })();
