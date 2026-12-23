@@ -195,6 +195,21 @@ main{padding:2.2rem 0 4rem}
   .scen-note{order:4}
 }
 .d-cap{font-size:.82rem;color:var(--ink-soft);margin:.5rem 0 0}
+.rep-sec{border-top:1px solid var(--rule);padding:1.1rem 0 .2rem;margin-top:1.2rem}
+.rep-sec h2{font-family:var(--display);font-size:1.15rem;font-weight:500;
+  margin:0 0 .7rem;color:var(--navy)}
+.rep-f{border:1px solid var(--rule);border-radius:2px;background:var(--card);
+  padding:.9rem 1rem;margin:0 0 .6rem}
+.rep-q{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.rep-q b{font-weight:500}
+.rep-val{font-family:var(--display);font-size:1.3rem;color:var(--ink)}
+.rep-iv{font-family:var(--data);font-size:.78rem;color:var(--ink-soft)}
+.rep-why{font-size:.86rem;color:var(--ink-soft);margin:.45rem 0 0}
+.rep-act{font-size:.88rem;margin:.5rem 0 0;padding-top:.5rem;
+  border-top:1px solid var(--rule)}
+.rep-seal{border:1px solid var(--rule);border-radius:2px;background:var(--panel);
+  padding:1rem 1.1rem;font-size:.86rem;color:var(--ink-soft)}
+.rep-seal code{font-family:var(--data);font-size:.76rem;word-break:break-all}
 .d-sched{font-family:var(--data);font-size:.7rem;color:var(--ink-faint);
   margin-top:.3rem}
 .d-work{color:var(--teal)}
@@ -544,11 +559,21 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <button class="chip" id="dash-step">Step once</button>
       <button class="chip" id="dash-refresh">&#8635; Refresh</button>
       <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
+      <button class="chip" id="dash-report">Produce the assessment &rarr;</button>
       <button class="chip" id="dash-share">&#128279; Copy this dashboard</button>
       <span class="dash-note" id="dash-progress"></span>
     </div>
     <div id="dash-body"></div>
     <p class="d-cap" id="dash-cap"></p>
+  </section>
+
+  <!-- 1e. the assessment the dashboard produces -->
+  <section id="v-report" class="hidden">
+    <div class="back"><button class="ghost" id="rep-back">&larr; Back to the dashboard</button></div>
+    <span class="eyebrow" id="rep-eyebrow">Assessment</span>
+    <h1 id="rep-h1"></h1>
+    <p class="lede" id="rep-lede"></p>
+    <div id="rep-body"></div>
   </section>
 
   <!-- 1c. the installation you just specified -->
@@ -2520,9 +2545,12 @@ const FIELD = {bio:"life_sciences", tech:"physical_sciences"};
 const DLABEL = {life_sciences:"Bio", physical_sciences:"Tech & Infra"};
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 
+/* Every section whose id begins v-, found rather than listed. A fixed
+   list meant that adding a view silently did nothing: the assessment
+   rendered correctly into a section that was never revealed. */
 function show(v){
-  for (const id of ["signin","board","install","library","detail","dash"])
-    $("#v-"+id).classList.toggle("hidden", id!==v);
+  document.querySelectorAll('section[id^="v-"]').forEach(el=>
+    el.classList.toggle("hidden", el.id !== "v-" + v));
   window.scrollTo(0,0);
 }
 
@@ -3192,6 +3220,130 @@ function openDash(){
   startDash();
 }
 
+/*
+  The assessment the dashboard produces.
+
+  Assembled from the readings on screen rather than from a stored
+  sample, so it reports the mechanisms this reader chose against the
+  record they declared. The refusals come first: an assessment that can
+  only say yes is not worth commissioning, and the part worth reading
+  is what the record could not carry.
+
+  Nothing here is signed. A licensed build signs the artefact with the
+  installation's key and records a hash of the DECLARED SHAPE of the
+  record -- its columns, units and row count -- never its contents, so
+  the assessment can be checked without the data leaving the plant. The
+  seal below says so rather than showing a signature we cannot produce.
+*/
+/* Four significant figures, as the cards show them. A reported interval
+   printed to sixteen digits claims a precision the measurement does not
+   have, in a document whose whole subject is how precise things are. */
+function fig(v){
+  if (v == null || !isFinite(v)) return "\u2014";
+  const a = Math.abs(v);
+  if (a === 0) return "0";
+  if (a >= 1000) return v.toLocaleString(undefined, {maximumFractionDigits:0});
+  return String(Number(v.toPrecision(4)));
+}
+
+function reportFrom(readings, sampled){
+  const withheld = readings.filter(r=>r.verdict === "not estimable");
+  const answered = readings.filter(r=>r.verdict !== "not estimable");
+  const line = r => {
+    const v = Dashboard.VERDICTS[r.verdict] || {label:r.verdict};
+    const iv = r.interval;
+    return `<div class="rep-f">
+      <div class="rep-q"><b>${esc(r.cardTitle || r.quantity)}</b>
+        <span class="d-key">${esc(r.key)}</span></div>
+      <div class="rep-q" style="margin-top:.4rem">
+        <span class="rep-val">${r.value == null ? "&mdash;" : esc(fig(r.value))}</span>
+        <span class="d-unit">${esc(r.units || "")}</span>
+        <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>
+        ${r.scheduled ? `<span class="d-pill" data-tone="watch">Sampled</span>` : ""}
+      </div>
+      ${iv ? `<div class="rep-iv">95% ${esc(fig(iv[0]))} to ${esc(fig(iv[1]))}</div>` : ""}
+      <div class="rep-iv">MIQ ${r.miq && r.miq.composite != null
+        ? esc(String(r.miq.composite)) : "&mdash;"}${
+        r.miq && r.miq.binding ? ` &middot; ${esc(r.miq.binding)} binds` : ""}</div>
+      ${r.because ? `<p class="rep-why">${esc(r.because)}</p>` : ""}
+      ${r.action ? `<p class="rep-act">${esc(r.action.do)}</p>` : ""}
+    </div>`;
+  };
+
+  const tags = new Set();
+  readings.forEach(r=>{
+    const m = (state.lib||[]).find(x=>x.key===r.key);
+    (m && m.needs || []).forEach(n=>tags.add(n));
+  });
+
+  return `
+    <div class="rep-sec"><h2>The record</h2>
+      <div class="rows">
+        <div class="k">Installation</div><div class="v">${esc(state.session.division_label)} &mdash; demonstration</div>
+        <div class="k">Mechanisms</div><div class="v">${readings.length + sampled.length} asked${
+          sampled.length ? `, ${sampled.length} with no run in this record` : ""}</div>
+        <div class="k">Variables read</div><div class="v" style="font-family:var(--data);font-size:.8rem">${
+          [...tags].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())).map(esc).join(", ") || "&mdash;"}</div>
+      </div>
+    </div>
+
+    ${withheld.length ? `<div class="rep-sec"><h2>What this record cannot carry</h2>
+      <p class="rep-why" style="margin:0 0 .7rem">Read these first. Each names what
+      would resolve it; none is resolved by more of the same record.</p>
+      ${withheld.map(line).join("")}</div>` : ""}
+
+    <div class="rep-sec"><h2>What was determined</h2>
+      ${answered.length ? answered.map(line).join("")
+        : `<p class="rep-why">Nothing in this selection returned a figure.</p>`}
+    </div>
+
+    <div class="rep-sec"><h2>The seal</h2>
+      <div class="rep-seal">
+        <p style="margin:0 0 .6rem">A licensed build signs this assessment with the
+        installation's own key and records a hash of the <b>declared shape</b> of the
+        record &mdash; its columns, their units and the number of rows &mdash; never
+        its contents. The assessment can then be checked by anyone without the
+        measurements leaving the plant.</p>
+        <p style="margin:0 0 .6rem">Declared shape of this selection:</p>
+        <p style="margin:0 0 .6rem"><code>${esc([...tags].sort().join("|"))}</code></p>
+        <p style="margin:0"><b>Nothing here is signed.</b> This page was assembled in
+        your browser from the figures on screen, which is why it carries no key and
+        no signature.</p>
+      </div>
+    </div>`;
+}
+
+function openReport(){
+  stopLive();
+  const src = state.dash.src;
+  if (!src) return;
+  const keys = [...document.querySelectorAll("#dash-grid .d-win")].map(e=>e.dataset.key);
+  Promise.all(keys.map(k=>src.reading(k).then(r=>({key:k, reading:r}))))
+    .then(rows=>{
+      const got = [], none = [];
+      for (const {key, reading} of rows){
+        if (!reading){ none.push(key); continue; }
+        reading.cardTitle = titleOf(key);
+        got.push(reading);
+      }
+      const withheld = got.filter(r=>r.verdict === "not estimable").length;
+      $("#rep-eyebrow").textContent =
+        `${state.session.division_label} \u00b7 assessment`;
+      $("#rep-h1").textContent = withheld
+        ? `${withheld} question${withheld>1?"s":""} refused. ${
+            got.length - withheld} answered.`
+        : `${got.length} question${got.length===1?"":"s"} answered.`;
+      $("#rep-lede").textContent =
+        "What a signed assessment carries, assembled from the dashboard you "
+      + "built. The refusals come first: an assessment that can only say yes "
+      + "is not worth commissioning.";
+      $("#rep-body").innerHTML = reportFrom(got, none);
+      show("report");
+    });
+}
+
+$("#rep-back").addEventListener("click", ()=> show("dash"));
+
 function stopLive(){
   if (state.dash.timer){ clearInterval(state.dash.timer); state.dash.timer = null; }
   const b = $("#dash-live"); if (b) b.innerHTML = "&#9654; Run live";
@@ -3239,6 +3391,8 @@ $("#dash-why").addEventListener("click", ()=>{
   $("#dash-why").textContent = all ? "Show the reasoning" : "Hide the reasoning";
   tick();
 });
+
+$("#dash-report").addEventListener("click", openReport);
 
 $("#dash-share").addEventListener("click", ()=>{
   const link = configLink();
