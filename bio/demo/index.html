@@ -1016,34 +1016,45 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
      blowing down are both first-order processes, and -- the reason it
      matters here -- an exponent cannot carry a concentration through
      zero the way a linear trend does. Only inputs a real drift moves. */
-  const TREND = {
+  /*
+    Endpoints, not rates. Each scenario names where an input settles, and
+    the input approaches it as target + (base - target) * exp(-RATE * h).
+
+    This is the physics and it is also the fix for a real defect: a plain
+    first-order rate has no floor, so a long "improving" run drove the
+    loop to pH 4.5 and 6 mg/L calcium -- closer to battery acid than to
+    treated water -- and the saturation index refused on an envelope the
+    plant should never have reached. Blowdown and treatment asymptote;
+    scale formation and concentration asymptote. Nothing in a cooling
+    loop decays to zero because a demonstration was left running.
+
+    Every endpoint below sits inside the range each relation is declared
+    to hold over, so reaching a refusal now takes a deliberate choice
+    rather than patience.
+  */
+  const RATE = 0.030;          /* per hour: about 88% of the way in 72 h */
+
+  const TARGET = {
     degrading: {
-      // The loop is concentrating and scale is forming. Calcium and TDS
-      // climb; alkalinity climbs more slowly, because the carbonate that
-      // drives the saturation index up is leaving solution as scale --
-      // so the same process that worsens scaling also removes the
-      // alkalinity that was holding the corrosivity ratio down.
-      calcium: +0.011, alkalinity: +0.003, tds: +0.008, pH: +0.0017,
-      chloride: +0.013, sulphate: +0.010,
-      // The heat to be removed is set by the building, not by the
-      // chiller's condition, so the return temperature only carries
-      // noise and the degradation shows up as work drawn for the
-      // same duty -- which is exactly what the COP is measuring.
-      W_cooling_kW: +0.003,
-      // fouling raises conductance and damps the streaming potential
-      kappa_bulk: +0.006, V_stream: -0.007
+      // concentrating and fouling. Alkalinity settles lower than the
+      // chlorides because the carbonate driving the index up is leaving
+      // solution as scale.
+      calcium: 520, alkalinity: 230, tds: 2100, pH: 8.6,
+      chloride: 340, sulphate: 420,
+      W_cooling_kW: 300,          // more work drawn for the same duty
+      kappa_bulk: 0.12, V_stream: 0.050
     },
     improving: {
-      // Treatment taking hold. Blowdown carries the chlorides out faster
-      // than the alkalinity, which the treatment is holding up on
-      // purpose, so the corrosivity ratio falls along with the index.
-      calcium: -0.010, alkalinity: -0.0025, tds: -0.006, pH: -0.0015,
-      chloride: -0.013, sulphate: -0.011,
-      W_cooling_kW: -0.0025,
-      kappa_bulk: -0.0045, V_stream: +0.0055
+      // treatment holding, blowdown carrying the chlorides out faster
+      // than the alkalinity it is deliberately holding up
+      calcium: 110, alkalinity: 150, tds: 520, pH: 7.6,
+      chloride: 38, sulphate: 50,
+      W_cooling_kW: 170,
+      kappa_bulk: 0.035, V_stream: 0.085
     },
     steady: {}
   };
+
 
 
   /* Noise is instrument noise, not drift: it is what a reading does when
@@ -1086,7 +1097,7 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
 
   function Scenario(name, opts) {
     const o = opts || {};
-    const trend = TREND[name] || TREND.steady;
+    const target = TARGET[name] || TARGET.steady;
     const rand = rng(o.seed == null ? 7 : o.seed);
     const hoursPerTick = o.hoursPerTick == null ? 6 : o.hoursPerTick;
     let tick = 0;
@@ -1098,9 +1109,10 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
         const hours = tick * hoursPerTick;
         const out = {};
         for (const k in BASE) {
-          const drift = trend[k] ? Math.exp(trend[k] * hours) : 1;
+          const end = (k in target) ? target[k] : BASE[k];
+          const settled = end + (BASE[k] - end) * Math.exp(-RATE * hours);
           const sd = NOISE[k] || 0;
-          out[k] = BASE[k] * drift + (sd ? sd * gauss(rand) : 0);
+          out[k] = settled + (sd ? sd * gauss(rand) : 0);
         }
         out._hours = hours;
         return out;
@@ -1121,7 +1133,7 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
      note: "treatment taking hold, the loop recovering"}
   ];
 
-  const Scenarios = {Scenario, SCENARIOS, BASE, TREND, NOISE};
+  const Scenarios = {Scenario, SCENARIOS, BASE, TARGET, RATE, NOISE};
   if (typeof window !== "undefined") window.Scenarios = Scenarios;
   if (typeof module !== "undefined") module.exports = Scenarios;
 })();
