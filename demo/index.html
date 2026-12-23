@@ -211,6 +211,12 @@ main{padding:2.2rem 0 4rem}
 .bar i{height:5px;border-radius:999px;background:var(--teal);opacity:.55;
   min-width:1px}
 .bar b{font-weight:500;color:var(--ink-faint)}
+@media (max-width:48rem){
+  .top .wrap{gap:.8rem;min-height:4.4rem}
+  .mark{gap:.55rem}
+  .mark svg{width:50px;height:36px}
+  .mark-type{font-size:1.5rem}
+}
 @media (max-width:34rem){
   .top .wrap{gap:.8rem;min-height:4.4rem;padding-left:16px;padding-right:16px}
   .mark{gap:.55rem}
@@ -334,8 +340,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 </div></main>
 
 <footer><div class="wrap" id="foot">
-  Verdicts and intervals only. No measurement is stored: a record is parsed
-  in memory and discarded.
+  MechInfer &middot; &copy; 2026
 </div></footer>
 
 <script>
