@@ -185,10 +185,15 @@ main{padding:2.2rem 0 4rem}
 /* library */
 .tags-panel{background:var(--panel);border-radius:12px;padding:1.2rem 1.3rem;
   margin:1.8rem 0 1.6rem}
-.tagset{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 .9rem}
-.tag{font-family:var(--data);font-size:.74rem;padding:.25rem .6rem;
+/* Columns, not a cloud. A wrapping row of 24 chips has no reading order,
+   so finding one means scanning every line; in columns the eye goes down
+   one and stops. */
+.tagset{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));
+  gap:.3rem .5rem;margin:.6rem 0 .9rem}
+.tag{font-family:var(--data);font-size:.74rem;padding:.25rem .55rem;
   border-radius:6px;border:1px solid var(--rule);background:var(--card);
-  color:var(--ink-faint);cursor:pointer}
+  color:var(--ink-faint);cursor:pointer;text-align:left;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
 .tagbtns{display:flex;gap:.45rem;align-items:center}
 .tagbtns .count{margin-left:auto;font-family:var(--data);font-size:.74rem;
@@ -1831,7 +1836,11 @@ $("#home").addEventListener("click", e=>{
 function allTags(){
   const t = new Set();
   for (const m of state.lib) (m.needs||[]).forEach(n=>t.add(n));
-  return [...t].sort();
+  /* Case-insensitive, so the list reads alphabetically to a person. A
+     plain sort is ASCII order, which puts every T_ and W_ tag ahead of
+     alkalinity and makes finding one a hunt. */
+  return [...t].sort((a,b)=>
+    a.toLowerCase().localeCompare(b.toLowerCase(), undefined, {numeric:true}));
 }
 
 function renderBoard(){
