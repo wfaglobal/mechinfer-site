@@ -107,8 +107,15 @@ main{padding:2.2rem 0 4rem}
 .d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));
   gap:1rem}
 .d-card{border:1px solid var(--rule);border-radius:2px;background:var(--card);
+  display:flex;flex-direction:column;
   padding:1.1rem 1.2rem}
-.d-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+/* Two pills beside a key overran the row: "not estimable" wrapped onto
+   two lines and shouldered the key out of the way. The pills now travel
+   as one group that drops to its own line rather than breaking apart. */
+.d-head{display:flex;align-items:center;justify-content:space-between;
+  gap:.35rem .6rem;flex-wrap:wrap}
+.d-pills{display:flex;gap:.3rem;flex-wrap:wrap;margin-left:auto}
+.d-pill{white-space:nowrap}
 .d-key{font-family:var(--data);font-size:.72rem;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink-faint)}
 .d-pill{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;
@@ -152,7 +159,10 @@ main{padding:2.2rem 0 4rem}
 .d-spark-dot{fill:var(--ink)}
 /* a window is the card plus its handle: the card itself is untouched, so
    the same markup still renders in a static pass that cannot be dragged */
-.d-win{position:relative}
+/* A window stretches to its row; the card inside has to fill it, or a
+   short card leaves a hole beside a tall neighbour. */
+.d-win{position:relative;display:flex}
+.d-win>.d-card{flex:1 1 auto}
 .d-win[draggable=true]{cursor:grab}
 .d-win.dragging{opacity:.4;cursor:grabbing}
 .d-win.over{outline:2px dashed var(--teal);outline-offset:3px}
@@ -184,6 +194,8 @@ main{padding:2.2rem 0 4rem}
 .d-work{animation:d-pulse 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.d-work{animation:none}}
 .d-terse .d-more{display:none}
+/* the toggle sits at the foot whatever the card holds above it */
+.d-toggle{align-self:flex-start;margin-top:auto}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
   background:none;border:1px solid var(--rule);border-radius:999px;
   color:var(--ink-faint);cursor:pointer}
@@ -2090,8 +2102,10 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
     return `<article class="d-card${open ? "" : " d-terse"}" data-tone="${v.tone}">
       <div class="d-head">
         <span class="d-key">${esc(reading.key)}</span>
-        <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>${
+        <span class="d-pills">
+          <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>${
           sched ? `<span class="d-pill" data-tone="watch">Sampled</span>` : ""}
+        </span>
       </div>
       <h3 class="d-title">${esc(titleOf ? titleOf(reading) : reading.quantity)}</h3>
       <div class="d-body">
