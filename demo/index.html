@@ -412,6 +412,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <button class="chip" id="dash-step">Step once</button>
       <button class="chip" id="dash-refresh">&#8635; Refresh</button>
       <button class="chip" id="dash-run">&#9654;&#9654; One pass, recorded</button>
+      <button class="chip" id="dash-share">&#128279; Copy this dashboard</button>
       <span class="dash-note" id="dash-progress"></span>
     </div>
     <div id="dash-body"></div>
@@ -1615,6 +1616,67 @@ const DESIGN = {
     reads:r=>r.note},
 };
 
+
+/*
+  A dashboard's configuration is an object, not loose state in a tab.
+  What was chosen, the order it was arranged in, and what is driving it
+  are the same three facts the installation manifest carries -- because
+  a dashboard someone arranged IS a specification of what to run. The
+  monitoring product is this object provisioned against a plant's own
+  tags instead of a scenario, which is why it is worth having a name
+  and a link rather than living in a browser's memory.
+
+  It travels in the URL fragment: a fragment is never sent to a server,
+  so a shared dashboard carries the arrangement and nothing about
+  anyone's plant. There is no measurement in it to leak.
+*/
+const CONFIG_V = 1;
+
+function dashConfig(){
+  return {v: CONFIG_V, route: state.route,
+          keys: dashKeys(), plant: state.dash.name || "steady"};
+}
+
+function encodeConfig(c){
+  try {
+    return btoa(JSON.stringify(c)).replace(/\+/g,"-").replace(/\//g,"_")
+                                  .replace(/=+$/,"");
+  } catch (e) { return ""; }
+}
+
+function decodeConfig(t){
+  try {
+    const j = JSON.parse(atob(t.replace(/-/g,"+").replace(/_/g,"/")));
+    if (!j || j.v !== CONFIG_V || !Array.isArray(j.keys)) return null;
+    /* trust nothing in a link: keep only keys this build actually holds,
+       and a plant it actually defines */
+    const can = new Set(Object.keys(LIVE));
+    const keys = j.keys.filter(k => typeof k === "string" && can.has(k))
+                       .slice(0, MAX_WINDOWS);
+    if (!keys.length) return null;
+    const plants = new Set(Scenarios.SCENARIOS.map(x=>x.key));
+    return {keys: keys, plant: plants.has(j.plant) ? j.plant : "steady",
+            route: j.route === "bio" ? "bio" : "tech"};
+  } catch (e) { return null; }
+}
+
+function configLink(){
+  const base = location.href.split("#")[0];
+  return base + "#d=" + encodeConfig(dashConfig());
+}
+
+function applyConfigFromHash(){
+  const m = (location.hash || "").match(/[#&]d=([A-Za-z0-9\-_]+)/);
+  if (!m) return false;
+  const c = decodeConfig(m[1]);
+  if (!c) return false;
+  state.picked = new Set(c.keys);
+  state.dash.order = c.keys.slice();
+  state.dash.name = c.plant;
+  state.dash.scenario = null; state.dash.src = null;
+  return true;
+}
+
 /* A dashboard holds at most this many windows. */
 const MAX_WINDOWS = 8;
 
@@ -1659,7 +1721,10 @@ async function signin(){
     state.records = CAPTURE.records[field] || {};
     await loadLibrary();
     state.tags = new Set(allTags());
-    renderBoard(); header(); show("board");
+    renderBoard(); header();
+    /* a shared dashboard opens as the dashboard it is, not as the board
+       someone would have to rebuild it from */
+    if (applyConfigFromHash()) openDash(); else show("board");
   }catch(e){
     err.textContent = "Something went wrong rendering this page.";
   }finally{
@@ -1798,9 +1863,19 @@ function renderInstall(){
         &mdash; ${esc(m.evidence_note)}</div>
     </div></div>`).join("");
 
+  /*
+    The manifest and the dashboard are one object at two stages. What an
+    operator arranged on screen is what a licensed build would be
+    provisioned from: the same mechanisms, in the same order, against
+    the same tags. Writing the arrangement in here is not decoration --
+    it is the thing that gets deployed.
+  */
   const manifest = {
     installation: state.session.division_label,
     engine: "mechinfer, licensed build",
+    dashboard: {windows: dashKeys(),
+                driven_by: "a plant's own tags once provisioned; a "
+                         + "scenario in this demonstration"},
     mechanisms: picked.map(m => ({key:m.key, method:m.method,
                                   cadence:m.natural_cadence})),
     tags_required: [...tags].sort(),
@@ -2072,6 +2147,21 @@ $("#dash-live").addEventListener("click", ()=>{
 
 $("#dash-step").addEventListener("click", ()=>{
   stopLive(); state.dash.src.advance(); tick();
+});
+
+$("#dash-share").addEventListener("click", ()=>{
+  const link = configLink();
+  const note = $("#dash-progress");
+  const say = what => { note.textContent = what;
+    clearTimeout(window.__shareT);
+    window.__shareT = setTimeout(()=>{ note.textContent = ""; }, 5000); };
+  location.hash = link.split("#")[1] || "";
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(link)
+      .then(()=> say(`copied \u2014 ${dashKeys().length} windows, `
+                   + `${SCEN_LABEL[state.dash.name]||""}`),
+            ()=> say("the link is in the address bar"));
+  else say("the link is in the address bar");
 });
 
 $("#dash-refresh").addEventListener("click", ()=>{
