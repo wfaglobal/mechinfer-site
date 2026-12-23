@@ -117,12 +117,52 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
 /* sign in */
 .pick-note{font-size:.84rem;color:var(--ink-soft);
   margin:.35rem 0 .1rem;line-height:1.5}
-.signin{max-width:26rem;margin:4rem auto;text-align:left}
-.signin label{display:block;margin:1.4rem 0 .4rem;font-size:.9rem;
+/* The sign-in is one short card on an otherwise empty page, so it sits
+   optically centred rather than pinned under the header with the rest of
+   the screen empty below it.
+
+   :not(.hidden) rather than #v-signin alone, deliberately. An id setting
+   display beats .hidden.hidden on specificity, and the section would
+   then refuse to hide -- which is the same fault that once drew an empty
+   basket as a navy bar. */
+#v-signin:not(.hidden){display:flex;align-items:center;justify-content:center;
+  min-height:calc(100vh - 17rem)}
+.signin{max-width:27rem;margin:0 auto;text-align:left}
+.signin h1{margin:0 0 1.9rem}
+.signin .lede{margin:0 0 2.2rem}
+.signin .k{display:block;margin:0 0 .55rem}
+.signin label[for]{display:block;margin:2.4rem 0 .55rem;font-size:.9rem;
   color:var(--ink-soft)}
-.signin input{width:100%;font:inherit;padding:.65rem .8rem;border-radius:8px;
-  border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.routes{display:flex;gap:.6rem;flex-wrap:wrap}
+.signin input{width:100%;font:inherit;padding:.8rem 2.9rem .8rem .9rem;
+  border-radius:8px;border:1px solid var(--rule);background:var(--card);
+  color:var(--ink)}
 .signin input:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+/* The error line already reserves 1.2rem under the field whether or not
+   it says anything, so the button needs less of its own than it looks. */
+#go{margin-top:.6rem}
+
+/* The passphrase, and the eye that shows it. Typing a passphrase you
+   cannot see is where a sign-in goes wrong for a reader who was given it
+   over the phone -- and the failure is indistinguishable from a wrong
+   passphrase. */
+.pw{position:relative;display:block}
+.pw-eye{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;
+  width:2rem;height:2rem;padding:0;border:0;border-radius:6px;
+  background:none;color:var(--ink-faint);cursor:pointer}
+.pw-eye:hover{color:var(--ink-soft)}
+.pw-eye:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.pw-eye svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round}
+.pw-eye .slash{opacity:0}
+.pw-eye[aria-pressed="true"] .slash{opacity:1}
+/* A thumb needs more than an eye does. Keyed on the pointer rather than
+   the width, because a narrow window on a laptop is still a mouse. */
+@media (pointer: coarse){
+  .pw-eye{width:2.5rem;height:2.5rem}
+  .signin input{padding-right:3.3rem}
+}
 .err{color:var(--none);font-size:.88rem;margin-top:.9rem;min-height:1.2rem}
 
 
@@ -554,7 +594,18 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <h1>What the engine can determine.</h1>
       
       <label for="code">Passphrase</label>
-      <input id="code" type="password" autocomplete="off" spellcheck="false">
+      <span class="pw">
+        <input id="code" type="password" autocomplete="off" spellcheck="false">
+        <button type="button" class="pw-eye" id="pw-eye"
+                aria-pressed="false" aria-label="Show passphrase"
+                title="Show passphrase">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M1.8 12S5.4 5.5 12 5.5 22.2 12 22.2 12 18.6 18.5 12 18.5 1.8 12 1.8 12Z"/>
+            <circle cx="12" cy="12" r="3.1"/>
+            <line class="slash" x1="3.5" y1="20.5" x2="20.5" y2="3.5"/>
+          </svg>
+        </button>
+      </span>
       <p class="err" id="signin-err"></p>
       <button class="primary" id="go" style="width:100%">Sign in</button>
     </div>
@@ -4068,6 +4119,18 @@ function libCard(m){
 document.addEventListener("click", e=>{
   if (!e.target) return;
   if (e.target.id === "lib-to-board"){ renderBoard(); show("board"); return; }
+  const eye = e.target.closest && e.target.closest("#pw-eye");
+  if (eye){
+    const field = $("#code");
+    const showing = eye.getAttribute("aria-pressed") === "true";
+    field.type = showing ? "password" : "text";
+    eye.setAttribute("aria-pressed", showing ? "false" : "true");
+    const say = showing ? "Show passphrase" : "Hide passphrase";
+    eye.setAttribute("aria-label", say);
+    eye.setAttribute("title", say);
+    field.focus();
+    return;
+  }
   if (e.target.id === "to-voc"){
     state.cameFrom = "board"; renderVocab(); show("vocabulary"); return; }
   if (e.target.id === "voc-back"){
