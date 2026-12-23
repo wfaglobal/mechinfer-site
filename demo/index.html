@@ -251,6 +251,10 @@ main{padding:2.2rem 0 4rem}
    facility records; this says what each question costs in measurements,
    which is the thing an engineer is actually deciding about. Clicking one
    toggles it, so the consequence can be tried from either end. */
+/* Two specifications of one mechanism are two cards. Dropping everything
+   after the em dash labelled both of them BindInfer. */
+.qual{display:block;font-family:var(--body);font-size:.8rem;font-weight:400;
+  color:var(--ink-faint);margin-top:.15rem}
 .reads{display:flex;flex-wrap:wrap;gap:.22rem;margin:.5rem 0 0}
 .rd{font-family:var(--data);font-size:.66rem;padding:.1rem .34rem;
   border-radius:4px;border:1px solid var(--rule);cursor:pointer}
@@ -1862,6 +1866,18 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+  /* A cadence in hours stops being readable somewhere around two days.
+     "next in 2160 h" is a 90-day study expressed the way a machine holds
+     it, not the way anyone plans one. */
+  function dur(hours) {
+    const h = Math.max(0, Math.round(hours));
+    if (h < 48) return h + " h";
+    const d = Math.round(h / 24);
+    if (d < 14) return d + " d";
+    if (d < 60) return Math.round(d / 7) + " wk";
+    return Math.round(d / 30) + " mo";
+  }
+
   function sig(v, n) {
     if (v == null || !isFinite(v)) return "—";
     const a = Math.abs(v);
@@ -1980,7 +1996,7 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
     const prose = [
       reading.longText ? `<p class="d-desc">${esc(reading.longText)}</p>` : "",
       sched ? `<p class="d-why-t">Sampled, so it runs every ${
-        esc(String(reading.everyHours))} h of plant time rather than per
+        esc(dur(reading.everyHours))} of plant time rather than per
         reading. The figure is a recorded engine run replayed here${
         reading.asOf ? ` from ${esc(reading.asOf)}` : ""}: a browser cannot
         explore a posterior, and a number invented for each cycle would not
@@ -2006,8 +2022,10 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
               ? "withheld: this record cannot carry it"
               : (iv ? `95% ${esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
           }</div>${
-            sched ? `<div class="d-sched">ran at ${esc(String(reading.ranAtHours))} h
-              &middot; next in ${esc(String(Math.round(reading.dueInHours)))} h</div>` : ""
+            sched ? `<div class="d-sched">ran ${
+              reading.ranAtHours ? esc(dur(reading.ranAtHours)) + " in"
+                                 : "at the start of"} this record
+              &middot; next in ${esc(dur(reading.dueInHours))}</div>` : ""
           }
         </div>
       </div>
@@ -2461,7 +2479,10 @@ function renderBoard(){
     const picked = state.picked.has(m.key);
     return `<article class="bcard ${ready?"":"off"} ${picked?"picked":""}">
       <h3 ${ready?`data-open="${esc(m.key)}"`:""}
-          style="${ready?"cursor:pointer":""}">${esc(m.title.split("—")[0].trim())}</h3>
+          style="${ready?"cursor:pointer":""}">${esc(m.title.split("\u2014")[0].trim())}${
+        m.title.includes("\u2014")
+          ? `<span class="qual">${esc(m.title.split("\u2014").slice(1).join("\u2014").trim())}</span>`
+          : ""}</h3>
       <span class="st ${esc(st)}">${esc(word)}</span>
       <span class="cad ${LIVE[m.key]?"cad-live":"cad-sched"}">${
         LIVE[m.key] ? "live in the dashboard" : "scheduled \u2014 not live here"}</span>
@@ -2634,6 +2655,35 @@ function liveKeys(){
   return Object.keys(LIVE).filter(k => (state.lib||[]).some(m=>m.key===k));
 }
 
+/*
+  How often a scheduled mechanism runs, read from the cadence the library
+  declares for it rather than assigned here. "nightly or weekly" is a
+  night; "per study" is not a thing a dashboard refreshes, so it sits at
+  the long end and the window says when the last one was. A number
+  invented per mechanism would drift from what the library says the
+  moment either changed.
+*/
+const CADENCE_HOURS = [
+  [/every reading|continuous/i, 1],
+  [/hourly/i, 1],
+  [/nightly|daily|overnight/i, 24],
+  [/per sample|per assay/i, 24 * 7],
+  [/weekly/i, 24 * 7],
+  [/per test|per experiment|per campaign/i, 24 * 30],
+  [/per study/i, 24 * 90],
+];
+
+function cadenceFor(text){
+  for (const [re, hours] of CADENCE_HOURS) if (re.test(text || "")) return hours;
+  return 24;
+}
+
+function cadences(){
+  const out = {};
+  for (const m of (state.lib || [])) out[m.key] = cadenceFor(m.natural_cadence);
+  return out;
+}
+
 function scenarioSource(){
   if (!state.dash.scenario)
     state.dash.scenario = Scenarios.Scenario(state.dash.name, {seed:11});
@@ -2642,10 +2692,7 @@ function scenarioSource(){
   return Dashboard.ScenarioSource({
     specs: specs, scenario: state.dash.scenario, actions: ACTIONS, depth: 48,
     capture: (typeof CAPTURE !== "undefined") ? CAPTURE : null,
-    /* plant hours between runs. A conductance fit is an overnight job; a
-       thermal response test is a commissioning exercise, not a routine
-       one, so it runs on a much longer cycle. */
-    cadence: {therminfer: 24, geoinfer: 168}});
+    cadence: cadences()});
 }
 
 /* the order the windows are in, which the operator sets by dragging */
@@ -2861,18 +2908,28 @@ function paintStrip(got, src, sampled){
   const weak = got.find(r=>r.miq && r.miq.composite===worst);
   const parts = Object.keys(Dashboard.VERDICTS).filter(k=>by[k])
     .map(k=>`${by[k]} ${Dashboard.VERDICTS[k].label.toLowerCase()}`);
-  const ns = (sampled||[]).length;
-  if (ns) parts.push(`${ns} sampled, on a schedule`);
+  /* Live means computing now. A scheduled mechanism replaying its last
+     engine run is reporting, not ticking, and counting it as live made a
+     Bio dashboard -- where nothing computes in a browser -- claim two
+     live windows. */
+  const onSched = got.filter(r=>r.scheduled).length + (sampled||[]).length;
+  const nLive = got.filter(r=>!r.scheduled).length;
+  if (onSched) parts.push(`${onSched} on a schedule`);
   /* A dashboard of nothing but sampled mechanisms is not a dashboard
      that failed. Reporting "0 windows reporting" and stopping would say
      it was: the count has to carry the reason with it. */
-  const total = got.length + ns;
-  const head = got.length
-    ? `<span class="d-strip-n">${got.length}</span>
-       <span class="d-strip-k">of ${total} window${total===1?"":"s"} live</span>`
-    : `<span class="d-strip-k">Nothing to compute here &mdash; ${
-         ns === 1 ? "this mechanism is" : "these mechanisms are"} sampled.
-         Add a closed-form one to watch a plant move.</span>`;
+  const total = got.length + (sampled||[]).length;
+  const head = nLive
+    ? `<span class="d-strip-n">${nLive}</span>
+       <span class="d-strip-k">of ${total} window${total===1?"":"s"} computing live</span>`
+    : (got.length
+        ? `<span class="d-strip-n">${got.length}</span>
+           <span class="d-strip-k">of ${total} window${total===1?"":"s"} reporting,
+             every one on a schedule</span>`
+        : `<span class="d-strip-k">Nothing to report here yet &mdash; ${
+             total === 1 ? "this mechanism runs" : "these mechanisms run"}
+             on a schedule and this record holds no run of
+             ${total === 1 ? "it" : "them"}.</span>`);
   strip.innerHTML =
     `<div>${head}</div>
      <div class="d-strip-mid">${esc(parts.join(" \u00b7 "))}</div>
