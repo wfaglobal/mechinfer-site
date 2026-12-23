@@ -1774,7 +1774,61 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
       the timing is real, the recomputation is not.
     */
     const realSecs = (opts && opts.realCadenceSeconds) || 0;
-    const started = {};
+
+    /*
+      Sampler runs are not metronomic. A chain that adapts quickly
+      finishes early, one that hits a difficult geometry takes longer,
+      and the same specification on the same data varies run to run. A
+      fixed interval would make a dashboard of samplers look like a
+      clock, which is the one thing it is not.
+
+      Each cycle draws its own duration around the nominal. The draws
+      come from a generator seeded by the mechanism's key, so a given
+      dashboard behaves the same way each time it is opened -- varied,
+      but not different every refresh, which would make anything anyone
+      noticed impossible to point at twice.
+    */
+    const cycles = {};
+
+    function seeded(key) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < key.length; i++) {
+        h ^= key.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return function () {
+        h ^= h << 13; h >>>= 0;
+        h ^= h >> 17;
+        h ^= h << 5;  h >>>= 0;
+        return h / 4294967296;
+      };
+    }
+
+    function cycleOf(key) {
+      let c = cycles[key];
+      if (!c) {
+        const rand = seeded(key);
+        c = cycles[key] = {rand: rand, runs: 0, due: 0, span: 0};
+        /* start mid-cycle, at a point of its own, so several samplers
+           launched by one dashboard are not in step */
+        c.span = draw(c.rand);
+        c.due = Date.now() + c.span * rand() * 1000;
+      }
+      if (Date.now() >= c.due) {
+        c.runs += 1;
+        c.span = draw(c.rand);
+        c.due = Date.now() + c.span * 1000;
+      }
+      return c;
+    }
+
+    /* nominal give or take about a third, never implausibly quick */
+    function draw(rand) {
+      const spread = 0.35;
+      return Math.max(realSecs * 0.45,
+                      realSecs * (1 + spread * (2 * rand() - 1)));
+    }
+
     const hist = {};
 
     function push(key, reading) {
@@ -1832,26 +1886,16 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
           out.dueInHours = every - (scenario.hours % every);
           out.asOf = capture.captured || null;
           if (realSecs) {
-            if (started[key] == null) {
-              /* Stagger them. Two samplers started by the same dashboard
-                 would not finish in unison in any real installation, and
-                 windows pulsing together read as one animation rather
-                 than as several jobs running on their own clocks. The
-                 offset is derived from the key, so a given dashboard
-                 looks the same every time it is opened. */
-              let h = 0;
-              for (let i = 0; i < key.length; i++)
-                h = (h * 31 + key.charCodeAt(i)) >>> 0;
-              started[key] = Date.now() - (h % (realSecs * 1000));
-            }
-            const elapsed = (Date.now() - started[key]) / 1000;
-            const cycle = elapsed % realSecs;
+            const c = cycleOf(key);
+            const left = (c.due - Date.now()) / 1000;
             out.realEverySecs = realSecs;
-            out.realDueInSecs = Math.max(0, realSecs - cycle);
-            out.runsDone = Math.floor(elapsed / realSecs);
-            /* the first stretch of each cycle is the sampler working:
-               about 13 seconds of it, which is what the engine measures */
-            out.working = cycle < Math.min(13, realSecs * 0.85);
+            out.realSpanSecs = c.span;
+            out.realDueInSecs = Math.max(0, left);
+            out.runsDone = c.runs;
+            /* the run occupies the cycle bar its last breath, which is
+               what a job that takes thirteen seconds of a fifteen-second
+               cadence actually looks like */
+            out.working = left > c.span * 0.12;
           }
           return Promise.resolve(push(key, out));
         }
