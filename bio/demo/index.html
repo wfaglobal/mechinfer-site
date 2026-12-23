@@ -198,6 +198,17 @@ main{padding:2.2rem 0 4rem}
 .d-terse .d-more{display:none}
 /* the toggle sits at the foot whatever the card holds above it */
 .d-toggle{align-self:flex-start;margin-top:auto}
+/* A refused card is the tall one in any row, and every other card in
+   that row inherits its height. Two lines of reason instead of three,
+   and the meta row pinned under the figure rather than drifting with
+   the stretch, keeps the row close to the height of its contents. */
+/* A card inherits its row's height, so the slack has to go somewhere.
+   Pooled at the foot it reads as a hole; given to the figure block it
+   reads as a card with room in it. The figure centres in whatever is
+   left over and the meta row stays with it. */
+.d-body{flex:1 1 auto;display:flex;align-items:center}
+.d-meta{margin-top:.6rem}
+.d-card>.d-sub,.d-card>.d-desc{flex:1 1 auto}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
   background:none;border:1px solid var(--rule);border-radius:999px;
   color:var(--ink-faint);cursor:pointer}
@@ -208,7 +219,7 @@ main{padding:2.2rem 0 4rem}
    reasons are a paragraph of identifiability argument, and a card that
    long is a wall of words earned by being honest. Three lines on the
    face of the card; Why opens the rest. */
-.d-terse .d-reason{display:-webkit-box;-webkit-line-clamp:3;
+.d-terse .d-reason{display:-webkit-box;-webkit-line-clamp:2;
   -webkit-box-orient:vertical;overflow:hidden}
 /* The reason now sits outside the fold for a refusal, so the fold
    behaves the same on every card and the Why button stays. */
