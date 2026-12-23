@@ -143,6 +143,33 @@ main{padding:2.2rem 0 4rem}
 .d-act{font-size:.82rem;color:var(--ink-soft);margin:.8rem 0 0;
   padding-top:.7rem;border-top:1px solid var(--rule)}
 .d-wait{color:var(--ink-soft)}
+.d-spark{width:100%;height:24px;display:block;margin:.5rem 0 0;overflow:visible}
+.d-spark-line{fill:none;stroke:var(--ink-faint);stroke-width:1.2;
+  stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.d-card[data-tone=good] .d-spark-line{stroke:var(--teal)}
+.d-card[data-tone=watch] .d-spark-line{stroke:var(--ink)}
+.d-spark-dot{fill:var(--ink)}
+/* a window is the card plus its handle: the card itself is untouched, so
+   the same markup still renders in a static pass that cannot be dragged */
+.d-win{position:relative}
+.d-win[draggable=true]{cursor:grab}
+.d-win.dragging{opacity:.4;cursor:grabbing}
+.d-win.over{outline:2px dashed var(--teal);outline-offset:3px}
+.d-grip{position:absolute;top:.55rem;right:.6rem;z-index:2;line-height:1;
+  font-size:.9rem;color:var(--ink-faint);letter-spacing:.1em;
+  user-select:none;pointer-events:none}
+.d-win-n{position:absolute;top:.55rem;left:.6rem;z-index:2;
+  font-family:var(--data);font-size:.68rem;color:var(--ink-faint)}
+.d-card{padding-top:1.6rem}
+.scen{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;
+  padding:.8rem 1rem;border:1px solid var(--rule);border-radius:2px;
+  background:var(--panel);margin:0 0 1.2rem}
+.scen-lab{font-family:var(--data);font-size:.7rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-faint);margin-right:.2rem}
+.scen-note{font-size:.82rem;color:var(--ink-soft);flex-basis:100%;margin:.1rem 0 0}
+.scen-clock{margin-left:auto;font-family:var(--data);font-size:.8rem;
+  color:var(--ink-soft)}
+.d-cap{font-size:.82rem;color:var(--ink-soft);margin:.5rem 0 0}
 @media (max-width:40rem){.d-grid{grid-template-columns:1fr}}
 /* library */
 .tags-panel{background:var(--panel);border-radius:12px;padding:1.2rem 1.3rem;
@@ -231,7 +258,9 @@ main{padding:2.2rem 0 4rem}
 .presets{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.1rem}
 .chip{font-size:.8rem;padding:.3rem .7rem;border-radius:999px;
   background:var(--card);border:1px solid var(--rule);color:var(--ink-soft)}
-.chip.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.chip.on,
+.chip[aria-pressed=true]{background:var(--teal-soft);
+  border-color:var(--teal);color:var(--teal)}
 .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));
   gap:.9rem 1.6rem;margin-bottom:1.3rem}
 .sl label{display:flex;align-items:baseline;gap:.4rem;font-size:.84rem;
@@ -355,6 +384,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       </div>
     </div>
     <div id="board" class="board"></div>
+    <p id="pick-cap" class="d-cap hidden"></p>
     <div id="basket" class="basket hidden"></div>
   </section>
 
@@ -363,15 +393,29 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <section id="v-dash" class="hidden">
     <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button></div>
     <span class="eyebrow" id="dash-eyebrow">Dashboard</span>
-    <h1>Everything at once.</h1>
-    <p class="lede">One pass over the installation. Each mechanism reports what
-      it determined, how precisely, what binds the score and what to do about
-      it &mdash; the refusals beside the answers rather than behind a click.</p>
+    <h1>The plant, while it runs.</h1>
+    <p class="lede">A window for each mechanism you chose, all reading the
+      same plant at the same instant. Move the windows into the order you
+      actually read them in. The plant below is simulated so that you can
+      watch it drift; the inference is not, and neither are the refusals
+      &mdash; every window runs the relation the engine runs.</p>
+    <div class="scen">
+      <span class="scen-lab">Plant</span>
+      <button class="chip" data-scen="steady" aria-pressed="true">Normal course</button>
+      <button class="chip" data-scen="degrading" aria-pressed="false">Degrading</button>
+      <button class="chip" data-scen="improving" aria-pressed="false">Improving</button>
+      <span class="scen-clock" id="scen-clock"></span>
+      <p class="scen-note" id="scen-note"></p>
+    </div>
     <div class="dash-bar">
-      <button class="chip" id="dash-run">&#9654;&#9654; Run every mechanism</button>
+      <button class="chip" id="dash-live">&#9654; Run live</button>
+      <button class="chip" id="dash-step">Step once</button>
+      <button class="chip" id="dash-refresh">&#8635; Refresh</button>
+      <button class="chip" id="dash-run">&#9654;&#9654; One pass, recorded</button>
       <span class="dash-note" id="dash-progress"></span>
     </div>
     <div id="dash-body"></div>
+    <p class="d-cap" id="dash-cap"></p>
   </section>
 
   <!-- 1c. the installation you just specified -->
@@ -444,6 +488,17 @@ const ENGINE_FLOOR = 20;               // app/packs.py ENGINE_FLOOR
 
 /* ---- the relations, transcribed from modules/ ----------------------- */
 const RELATIONS = {
+  // modules/potinfer: zeta from a streaming measurement.
+  // Helmholtz-Smoluchowski, V = zeta eps eps0 dP / (eta kappa_total).
+  // Inverted here: the record measures V and we report zeta.
+  // Constants quoted from the module, not refitted.
+  zeta_mV(x){
+    const T = x.T_c;
+    const eps = 87.740 - 0.40008*T + 9.398e-4*T*T - 1.410e-6*T*T*T;
+    const eta = 2.414e-5 * Math.pow(10, 247.8 / ((T + 273.15) - 140.0));
+    const kappa = x.kappa_bulk + 2.0 * 1e-9 / x.radius;   // K_SURFACE_ASSERTED
+    return 1000 * (x.V_stream * eta * kappa) / (eps * 8.8541878128e-12 * x.dP);
+  },
   // modules/scaleinfer: LSI = pH - pH_s
   LSI(x){
     const A = (Math.log10(x.tds) - 1) / 10;
@@ -596,6 +651,32 @@ function resolveAction(actions, verdict, value){
 }
 
 function run(spec, inputs, nRows){
+  /*
+    A scope condition, where the specification declares one. This is not
+    the same as a missing input: the record is complete and the relation
+    would happily return a number, but the specification says that number
+    would not be about this system. So it comes back as `not estimable`
+    with the reason on its face -- a verdict, not an error -- and the card
+    stays on screen. A refusal the operator cannot see is not a refusal.
+  */
+  if (typeof spec.scope === "function"){
+    const why = spec.scope(inputs);
+    if (why) {
+      const act = resolveAction(spec.actions, "not estimable", null);
+      return {
+        action: act ? {do: act.do, because: act.because} : null,
+        refused: false,
+        quantity: spec.quantity, units: spec.units,
+        value: null, interval: null,
+        verdict: "not estimable", because: why,
+        /* the envelope is what failed, so it is what binds: the record sits
+           outside the conditions the specification is declared to hold over */
+        miq: {evidence: null, envelope: 0, precision: null, fit: null,
+              composite: 0, binding: "envelope"},
+        contributions: {}, dominant: "", dominant_kind: "",
+      };
+    }
+  }
   const ev = evaluate(spec.relation, inputs, spec.uncertainties, spec.requires);
   if (ev.refused) return {refused:true, reason:ev.reason};
   const s = score(ev, spec, inputs, nRows);
@@ -861,6 +942,164 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
 
 </script>
 <script>
+/* scenarios.js — what drives a dashboard that is running.
+ *
+ * A scenario moves the *inputs* of a plant through time. It never touches
+ * an output: every figure a window shows is the mechanism evaluating the
+ * inputs it was handed, by the same relation the engine uses. That is the
+ * whole reason a simulated plant is worth watching -- the drift is
+ * stipulated, so you can check whether the mechanism noticed it.
+ *
+ * Three, as Modexal has: degrading, improving, and steady with noise.
+ *
+ * Cadence is a property of the mechanism, not of the dashboard. A
+ * closed-form relation answers in about 16 ms, so it recomputes every
+ * tick. A sampled one takes about 13 seconds a record, so it updates on
+ * its own slower schedule and says so in between. Showing both at one
+ * rate would be a lie in whichever direction it was told.
+ */
+
+(function () {
+  "use strict";
+
+  /* ---------- the plants ---------------------------------------------- */
+
+  /* Each base is one plant at a sensible operating point, with the inputs
+     every Tech mechanism needs. Values are ordinary for a chilled-water
+     loop; the point of the demonstration is the trajectory, not the point. */
+  const BASE = {
+    // scaleinfer + potinfer share the bulk temperature
+    pH: 8.1, T_c: 29.0, calcium: 220.0, alkalinity: 180.0, tds: 900.0,
+    // coolantinfer
+    chloride: 95.0, sulphate: 120.0,
+    // powerinfer
+    mdot: 44.0, cp: 4180.0, T_supply: 7.2, T_return: 13.1,
+    W_cooling_kW: 212.0, T_ambient: 31.0,
+    // sensorinfer: a heat exchanger whose two sides should agree
+    mdot_h: 7.0, mdot_c: 7.0,
+    T_h_in: 45.0, T_h_out: 39.0, T_c_in: 20.0, T_c_out: 26.0,
+    // potinfer
+    V_stream: 0.0708, dP: 2.0e5, kappa_bulk: 0.055, radius: 0.0125
+  };
+
+
+  /* How each scenario moves each input: a first-order rate per hour of
+     simulated time, applied as exp(rate x hours). Concentrating and
+     blowing down are both first-order processes, and -- the reason it
+     matters here -- an exponent cannot carry a concentration through
+     zero the way a linear trend does. Only inputs a real drift moves. */
+  const TREND = {
+    degrading: {
+      // The loop is concentrating and scale is forming. Calcium and TDS
+      // climb; alkalinity climbs more slowly, because the carbonate that
+      // drives the saturation index up is leaving solution as scale --
+      // so the same process that worsens scaling also removes the
+      // alkalinity that was holding the corrosivity ratio down.
+      calcium: +0.011, alkalinity: +0.003, tds: +0.008, pH: +0.0017,
+      chloride: +0.013, sulphate: +0.010,
+      // The heat to be removed is set by the building, not by the
+      // chiller's condition, so the return temperature only carries
+      // noise and the degradation shows up as work drawn for the
+      // same duty -- which is exactly what the COP is measuring.
+      W_cooling_kW: +0.003,
+      // fouling raises conductance and damps the streaming potential
+      kappa_bulk: +0.006, V_stream: -0.007
+    },
+    improving: {
+      // Treatment taking hold. Blowdown carries the chlorides out faster
+      // than the alkalinity, which the treatment is holding up on
+      // purpose, so the corrosivity ratio falls along with the index.
+      calcium: -0.010, alkalinity: -0.0025, tds: -0.006, pH: -0.0015,
+      chloride: -0.013, sulphate: -0.011,
+      W_cooling_kW: -0.0025,
+      kappa_bulk: -0.0045, V_stream: +0.0055
+    },
+    steady: {}
+  };
+
+
+  /* Noise is instrument noise, not drift: it is what a reading does when
+     nothing is happening, and it is why a single tick means little. */
+  /* Instrument noise: what a reading does when nothing is happening, and
+     the reason a single tick means little. The exchanger's sensors are
+     the exception -- they carry noise in every scenario and nothing
+     else, because the closure check is a check on the instruments, not
+     on the plant. When everything else degrades and this one stays
+     clean, that is the dashboard saying the degradation is real. */
+  const NOISE = {
+    pH: 0.012, T_c: 0.12, calcium: 2.2, alkalinity: 1.8, tds: 7.0,
+    chloride: 1.1, sulphate: 1.3,
+    mdot: 0.22, T_supply: 0.045, T_return: 0.055,
+    W_cooling_kW: 1.4, T_ambient: 0.35,
+    mdot_h: 0.02, mdot_c: 0.02,
+    T_h_in: 0.08, T_h_out: 0.08, T_c_in: 0.08, T_c_out: 0.08,
+    V_stream: 3.0e-4, dP: 900, kappa_bulk: 0.0006
+  };
+
+
+  /* A small deterministic generator, so a run can be repeated exactly.
+     Math.random would make the same scenario a different story each time
+     and there would be no way to show anyone what you saw. */
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >> 17;
+      s ^= s << 5;  s >>>= 0;
+      return s / 4294967296;
+    };
+  }
+
+  /* Box-Muller, so the noise is Gaussian rather than square. */
+  function gauss(rand) {
+    const u = Math.max(rand(), 1e-12), v = rand();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function Scenario(name, opts) {
+    const o = opts || {};
+    const trend = TREND[name] || TREND.steady;
+    const rand = rng(o.seed == null ? 7 : o.seed);
+    const hoursPerTick = o.hoursPerTick == null ? 6 : o.hoursPerTick;
+    let tick = 0;
+
+    return {
+      name: name,
+      /* the plant's inputs now */
+      state() {
+        const hours = tick * hoursPerTick;
+        const out = {};
+        for (const k in BASE) {
+          const drift = trend[k] ? Math.exp(trend[k] * hours) : 1;
+          const sd = NOISE[k] || 0;
+          out[k] = BASE[k] * drift + (sd ? sd * gauss(rand) : 0);
+        }
+        out._hours = hours;
+        return out;
+      },
+      advance() { tick += 1; return this.state(); },
+      reset() { tick = 0; },
+      get tick() { return tick; },
+      get hours() { return tick * hoursPerTick; }
+    };
+  }
+
+  const SCENARIOS = [
+    {key: "steady",    label: "Normal course",
+     note: "nothing drifting; only instrument noise"},
+    {key: "degrading", label: "Degrading",
+     note: "hardness and alkalinity climbing, conductance falling away"},
+    {key: "improving", label: "Improving",
+     note: "treatment taking hold, the loop recovering"}
+  ];
+
+  const Scenarios = {Scenario, SCENARIOS, BASE, TREND, NOISE};
+  if (typeof window !== "undefined") window.Scenarios = Scenarios;
+  if (typeof module !== "undefined") module.exports = Scenarios;
+})();
+
+</script>
+<script>
 /* dashboard.js — a configured dashboard over whatever source supplies readings.
  *
  * The point of the seam: the renderer never knows whether a reading was
@@ -930,6 +1169,71 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
     };
   }
 
+
+  /* Evaluates a mechanism against a plant that is moving. The third
+     source, behind the same two methods as the other two, so the
+     renderer still cannot tell which it was handed.
+     This is what makes a window live rather than a replay: every tick
+     the scenario advances the plant's inputs and the mechanism is run
+     again, by the same relation the engine uses. Only closed-form
+     mechanisms can be driven this way -- a sampler takes about 13
+     seconds a record against about 16 milliseconds here, so a sampled
+     mechanism is served from a recording and says so on its face.
+     specs: {key: spec}; scenario: from scenarios.js; actions: {key: [...]}. */
+  function ScenarioSource(opts) {
+    const specs = (opts && opts.specs) || {};
+    const scenario = opts && opts.scenario;
+    const actions = (opts && opts.actions) || {};
+    const depth = (opts && opts.depth) || 40;
+    const hist = {};
+
+    function push(key, reading) {
+      const h = hist[key] || (hist[key] = []);
+      h.push({t: scenario ? scenario.hours : h.length,
+              value: reading.verdict === "not estimable" ? null : reading.value,
+              verdict: reading.verdict,
+              miq: reading.miq && reading.miq.composite});
+      if (h.length > depth) h.shift();
+      return reading;
+    }
+
+    return {
+      kind: "scenario",
+      asOf: null,
+      scenario: scenario,
+      keys() { return Object.keys(specs); },
+      history(key) { return (hist[key] || []).slice(); },
+      /* advancing is the dashboard's job, not a reading's: every window
+         must see the same plant at the same moment, or the cards on one
+         screen are describing different instants and the comparison
+         between them means nothing */
+      advance() { return scenario ? scenario.advance() : null; },
+      reset() { for (const k in hist) delete hist[k]; if (scenario) scenario.reset(); },
+      reading(key, quantity) {
+        const spec = specs[key];
+        if (!spec || !scenario || typeof MechInfer === "undefined")
+          return Promise.resolve(null);
+        const inputs = Object.assign({}, spec.fixed || {}, scenario.state());
+        let run;
+        try {
+          run = MechInfer.run(Object.assign({}, spec, {actions: actions[key]}),
+                              inputs, spec.nRows);
+        } catch (e) { return Promise.resolve(null); }
+        if (!run || run.refused) return Promise.resolve(null);
+        const q = {
+          verdict: run.verdict, because: run.because, value: run.value,
+          interval: run.interval, units: run.units,
+          description: spec.quantity, miq: run.miq, action: run.action,
+          dominant: run.dominant, dominant_kind: run.dominant_kind,
+          variance_budget: run.contributions
+        };
+        return Promise.resolve(push(key,
+          flatten(key, quantity && quantity === run.quantity ? quantity : run.quantity,
+                  q, {record: scenario.name, n_rows: spec.nRows})));
+      }
+    };
+  }
+
   function flatten(key, name, q, run) {
     return {
       key: key,
@@ -995,6 +1299,36 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
     return `<div class="d-var"><div class="d-bar">${seg}</div>
       <div class="d-varkey">${esc(rows[0][0])} carries ${
         (100 * rows[0][1] / total).toFixed(0)}% of the uncertainty</div></div>`;
+  }
+
+
+  /* A window that is running has a history, so it gets the line Modexal's
+     cards have. Nulls are gaps, not zeroes: a tick the mechanism refused
+     leaves a hole in the line rather than a drop to the axis, because
+     drawing a refusal as a value of zero would be a lie about the plant. */
+  function sparkline(points, opts) {
+    const pts = (points || []).filter(p => p && p.value != null && isFinite(p.value));
+    if (pts.length < 2) return "";
+    const w = (opts && opts.w) || 100, h = (opts && opts.h) || 24;
+    const vs = pts.map(p => p.value);
+    let lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+    if (hi - lo < 1e-12) { lo -= 1; hi += 1; }
+    const all = points.filter(p => p);
+    const t0 = all[0].t, t1 = all[all.length - 1].t || 1;
+    const span = (t1 - t0) || 1;
+    const x = p => ((p.t - t0) / span) * (w - 2) + 1;
+    const y = p => h - 1 - ((p.value - lo) / (hi - lo)) * (h - 2);
+    let d = "", pen = false;
+    for (const p of all) {
+      if (p.value == null || !isFinite(p.value)) { pen = false; continue; }
+      d += (pen ? "L" : "M") + x(p).toFixed(1) + " " + y(p).toFixed(1) + " ";
+      pen = true;
+    }
+    const last = pts[pts.length - 1];
+    return `<svg class="d-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"
+      aria-hidden="true"><path class="d-spark-line" d="${d.trim()}"/>
+      <circle class="d-spark-dot" cx="${x(last).toFixed(1)}"
+        cy="${y(last).toFixed(1)}" r="1.8"/></svg>`;
   }
 
   function card(reading, titleOf) {
@@ -1096,7 +1430,8 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
     });
   }
 
-  const Dashboard = {RecordedSource, LiveSource, render, runAll, VERDICTS};
+  const Dashboard = {RecordedSource, LiveSource, ScenarioSource,
+                     render, runAll, card, sparkline, VERDICTS};
   if (typeof window !== "undefined") window.Dashboard = Dashboard;
   if (typeof module !== "undefined") module.exports = Dashboard;
 })();
@@ -1114,7 +1449,7 @@ const STRONG = ["published dataset","field record"];
   worth showing is a quantity leaving its envelope and the verdict going
   with it, and a slider that stops at the edge never shows it.
 */
-const ACTIONS = {"sensorinfer": [{"when": "estimate", "do": "Treat the loop's instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.", "because": "an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently", "above": 0.3, "below": null}, {"when": "estimate", "do": "Same as above, with the sign reversed: the cold side appears to take more heat than the hot side gave up. Check flows before temperatures -- a flow meter reading high is the commonest cause.", "because": "the sign narrows the list of consistent faults, though it does not reduce it to one", "above": null, "below": -0.3}, {"when": "estimate", "do": "Instruments are consistent. Quantities inferred from this loop can be read without an instrument caveat.", "because": "the closure interval includes zero and is narrow enough that an offset worth acting on would have shown", "above": null, "below": null}, {"when": "bound", "do": "Neither clear the instruments nor condemn them. Widen the record before drawing a conclusion; a longer period narrows this without any change to the plant.", "because": "the closure interval is too wide to separate a real offset from scatter, and this is the one quantity here that more of the same record genuinely improves", "above": null, "below": null}, {"when": "not estimable", "do": "Meter the side that is not metered. Until both duties can be computed there is no redundancy to read and no instrument check available from this record.", "because": "the first law constrains nothing when one side of it is unmeasured", "above": null, "below": null}], "coolantinfer": [{"when": "estimate", "do": "Treat as aggressive to mild steel. Review inhibitor reserve and consider reducing chloride and sulphate by blowdown. Fit a corrosion coupon or an electrical-resistance probe before committing to a wall-loss allowance.", "because": "above 1.2 the aggressive ions outpace film repair, and the rate that an allowance needs is not in a water analysis", "above": 1.2, "below": null}, {"when": "estimate", "do": "No corrosion-driven action indicated. The carbonate film is expected to form and hold at this chemistry.", "because": "below 0.8 the filming ions dominate", "above": null, "below": 0.8}, {"when": "estimate", "do": "Hold and keep sampling. The ratio sits in the correlation's own grey zone, which a tighter measurement would not resolve.", "because": "between 0.8 and 1.2 the empirical correlation does not separate protective from aggressive, and that is a property of the correlation rather than of this sample", "above": null, "below": null}, {"when": "bound", "do": "Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.", "because": "the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose", "above": null, "below": null}, {"when": "not estimable", "do": "No corrosion action from this record. For a non-ferrous loop use a metallurgy-appropriate index; for a glycol system measure inhibitor reserve, which is what governs corrosion there.", "because": "the Larson-Skold ratio is an iron-and-steel correlation and says nothing about either", "above": null, "below": null}], "powerinfer": [{"when": "estimate", "do": "No efficiency action indicated on this evidence. Record the conditions it was achieved at: a high COP at a small lift is thermodynamics, not plant performance.", "because": "the ratio against the Carnot ceiling is what separates the two, and it is reported alongside", "above": 6.0, "below": null}, {"when": "estimate", "do": "Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.", "because": "a COP compared across facilities mostly compares their climates and setpoints", "above": 4.0, "below": null}, {"when": "estimate", "do": "Investigate. At this lift the plant is well below what the cycle allows, which points at fouling, charge, or control rather than at the design.", "because": "the Carnot ratio says how much of the available performance is unused; it does not say which of those three is spending it, and this record cannot", "above": null, "below": null}, {"when": "bound", "do": "Do not benchmark on this figure. Use it as a baseline to compare against later records on the same loop, where the same imprecision affects both and largely cancels.", "because": "the interval is too wide to place the plant against a target, but a repeated measurement against itself is a sharper comparison than its width suggests", "above": null, "below": null}, {"when": "not estimable", "do": "Submeter the cooling plant, or supply the IT load separately. Until then no COP figure from this site describes the plant.", "because": "a COP against total facility power falls as the hall fills even when the plant is unchanged, and no length of record separates the two", "above": null, "below": null}], "scaleinfer": [{"when": "estimate", "do": "Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.", "because": "the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt", "above": 0.5, "below": null}, {"when": "estimate", "do": "Treat as corrosive rather than scaling. The protective carbonate film is not expected to form; review inhibitor and pH control before adding more antiscalant.", "because": "a negative index means the water dissolves carbonate, and antiscalant addresses the opposite problem", "above": null, "below": -0.5}, {"when": "estimate", "do": "Hold. The index sits inside the band where water is called neither scaling nor corrosive, and it is measured well enough to say so.", "because": "this is a determined answer that happens to be near zero, which is different from an undetermined one", "above": null, "below": null}, {"when": "bound", "do": "Do not change dosing on this reading. Take the next scheduled sample and read the two together; if a decision cannot wait, the no-regret move is to hold the current treatment rather than change it in a direction the data does not point.", "because": "the interval spans the neither-nor band, so the reading is consistent with both scaling and corrosive water and cannot direct a change either way", "above": null, "below": null}, {"when": "not estimable", "do": "No dosing decision is supported from this sample. Resample within the chemistry ranges the correlation covers, and record the temperature the pH was read at.", "because": "outside those ranges the Langelier constants are being extrapolated, and the number they produce is not about this water", "above": null, "below": null}]};
+const ACTIONS = {"sensorinfer": [{"when": "estimate", "do": "Treat the loop's instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.", "because": "an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently", "above": 0.3, "below": null}, {"when": "estimate", "do": "Same as above, with the sign reversed: the cold side appears to take more heat than the hot side gave up. Check flows before temperatures -- a flow meter reading high is the commonest cause.", "because": "the sign narrows the list of consistent faults, though it does not reduce it to one", "above": null, "below": -0.3}, {"when": "estimate", "do": "Instruments are consistent. Quantities inferred from this loop can be read without an instrument caveat.", "because": "the closure interval includes zero and is narrow enough that an offset worth acting on would have shown", "above": null, "below": null}, {"when": "bound", "do": "Neither clear the instruments nor condemn them. Widen the record before drawing a conclusion; a longer period narrows this without any change to the plant.", "because": "the closure interval is too wide to separate a real offset from scatter, and this is the one quantity here that more of the same record genuinely improves", "above": null, "below": null}, {"when": "not estimable", "do": "Meter the side that is not metered. Until both duties can be computed there is no redundancy to read and no instrument check available from this record.", "because": "the first law constrains nothing when one side of it is unmeasured", "above": null, "below": null}], "coolantinfer": [{"when": "estimate", "do": "Treat as aggressive to mild steel. Review inhibitor reserve and consider reducing chloride and sulphate by blowdown. Fit a corrosion coupon or an electrical-resistance probe before committing to a wall-loss allowance.", "because": "above 1.2 the aggressive ions outpace film repair, and the rate that an allowance needs is not in a water analysis", "above": 1.2, "below": null}, {"when": "estimate", "do": "No corrosion-driven action indicated. The carbonate film is expected to form and hold at this chemistry.", "because": "below 0.8 the filming ions dominate", "above": null, "below": 0.8}, {"when": "estimate", "do": "Hold and keep sampling. The ratio sits in the correlation's own grey zone, which a tighter measurement would not resolve.", "because": "between 0.8 and 1.2 the empirical correlation does not separate protective from aggressive, and that is a property of the correlation rather than of this sample", "above": null, "below": null}, {"when": "bound", "do": "Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.", "because": "the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose", "above": null, "below": null}, {"when": "not estimable", "do": "No corrosion action from this record. For a non-ferrous loop use a metallurgy-appropriate index; for a glycol system measure inhibitor reserve, which is what governs corrosion there.", "because": "the Larson-Skold ratio is an iron-and-steel correlation and says nothing about either", "above": null, "below": null}], "powerinfer": [{"when": "estimate", "do": "No efficiency action indicated on this evidence. Record the conditions it was achieved at: a high COP at a small lift is thermodynamics, not plant performance.", "because": "the ratio against the Carnot ceiling is what separates the two, and it is reported alongside", "above": 6.0, "below": null}, {"when": "estimate", "do": "Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.", "because": "a COP compared across facilities mostly compares their climates and setpoints", "above": 4.0, "below": null}, {"when": "estimate", "do": "Investigate. At this lift the plant is well below what the cycle allows, which points at fouling, charge, or control rather than at the design.", "because": "the Carnot ratio says how much of the available performance is unused; it does not say which of those three is spending it, and this record cannot", "above": null, "below": null}, {"when": "bound", "do": "Do not benchmark on this figure. Use it as a baseline to compare against later records on the same loop, where the same imprecision affects both and largely cancels.", "because": "the interval is too wide to place the plant against a target, but a repeated measurement against itself is a sharper comparison than its width suggests", "above": null, "below": null}, {"when": "not estimable", "do": "Submeter the cooling plant, or supply the IT load separately. Until then no COP figure from this site describes the plant.", "because": "a COP against total facility power falls as the hall fills even when the plant is unchanged, and no length of record separates the two", "above": null, "below": null}], "scaleinfer": [{"when": "estimate", "do": "Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.", "because": "the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt", "above": 0.5, "below": null}, {"when": "estimate", "do": "Treat as corrosive rather than scaling. The protective carbonate film is not expected to form; review inhibitor and pH control before adding more antiscalant.", "because": "a negative index means the water dissolves carbonate, and antiscalant addresses the opposite problem", "above": null, "below": -0.5}, {"when": "estimate", "do": "Hold. The index sits inside the band where water is called neither scaling nor corrosive, and it is measured well enough to say so.", "because": "this is a determined answer that happens to be near zero, which is different from an undetermined one", "above": null, "below": null}, {"when": "bound", "do": "Do not change dosing on this reading. Take the next scheduled sample and read the two together; if a decision cannot wait, the no-regret move is to hold the current treatment rather than change it in a direction the data does not point.", "because": "the interval spans the neither-nor band, so the reading is consistent with both scaling and corrosive water and cannot direct a change either way", "above": null, "below": null}, {"when": "not estimable", "do": "No dosing decision is supported from this sample. Resample within the chemistry ranges the correlation covers, and record the temperature the pH was read at.", "because": "outside those ranges the Langelier constants are being extrapolated, and the number they produce is not about this water", "above": null, "below": null}], "potinfer": [{"when": "estimate", "do": "Read the figure at the conductivity it was measured at, and nowhere else. A zeta quoted at another conductivity is an extrapolation through the very surface term this measurement exists to keep separate.", "because": "the surface term's share of the return current moves with conductivity, so the condition is part of the answer rather than context for it", "above": 20.0, "below": null}, {"when": "estimate", "do": "Treat the dispersion as marginal and watch for aggregation. Confirm with a particle-size measurement before dosing: zeta says the repulsion is weak, not that the particles have already come together.", "because": "below about 20 mV electrostatic repulsion stops holding colloids apart, but the rate at which they aggregate is not in a potential measurement", "above": null, "below": null}, {"when": "bound", "do": "Use the band, not the number. If the whole interval sits above the aggregation threshold the dispersion is stable whatever the exact figure; if it straddles the threshold, improve the pressure measurement first, which is usually what is wide.", "because": "the decision needs to know which side of a threshold it falls on, and the interval often settles that even when the value itself is loose", "above": null, "below": null}, {"when": "not estimable", "do": "Measure the surface conductance on this pipe, or make the measurement at a conductivity outside the band: a higher-conductivity loop or a wider bore both move the surface term's share out of it. Either resolves it; nothing in the present record does.", "because": "the quantity is confounded here by a term that is asserted rather than fitted, and no length of the same record separates them", "above": null, "below": null}]};
 
 const LIVE = {
   scaleinfer: {
@@ -1162,6 +1497,57 @@ const LIVE = {
       ["T_ambient","°C",-10,48,1,31]],
     fixed:{cp:4180},
     reads:v => v>6?"strong":v>4?"ordinary for a chilled-water plant":"poor"},
+  potinfer: {
+    presets:[["Tower water",{V_stream:0.0708,dP:2.0e5,kappa_bulk:0.055,T_c:25,radius:0.0125}],
+             ["Cold loop",{V_stream:0.0906,dP:2.0e5,kappa_bulk:0.055,T_c:8,radius:0.0125}],
+             ["Polished makeup \u2014 inside the confounded band",
+              {V_stream:0.0708,dP:2.0e5,kappa_bulk:2.0e-5,T_c:25,radius:0.0125}]],
+    quantity:"zeta", units:"mV", relation:"zeta_mV", nRows:24,
+    requires:["V_stream","dP","kappa_bulk","T_c","radius"],
+    applies:{V_stream:[1e-5,1],dP:[1e4,1e6],kappa_bulk:[1e-6,10],
+             T_c:[0,90],radius:[1e-4,0.5]},
+    target_abs_width:4.0, target_rel_width:0.3,
+    /*
+      Declared for this demonstration, not measured on a rig: a streaming
+      potential read to about 50 microvolts between electrodes, a pressure
+      transducer good to about half a percent, and a conductivity cell to
+      about two percent. Stated here so that the figure they produce can
+      be argued with rather than taken on faith.
+    */
+    uncertainties:{V_stream:{instrument:5e-5,representative:3.0e-4},
+      dP:{instrument:1000,representative:3000},
+      kappa_bulk:{instrument:0.0011,representative:0.003},
+      T_c:{instrument:0.5,representative:2.0},
+      radius:{instrument:2e-4,representative:0}},
+    sliders:[["V_stream","V",0.004,0.20,0.002,0.0708],
+      ["dP","Pa",2.0e4,6.0e5,1.0e4,2.0e5],
+      ["kappa_bulk","S/m",1e-5,0.3,1e-5,0.055],
+      ["T_c","\u00b0C",0,90,1,25],
+      ["radius","m",0.002,0.05,0.001,0.0125]],
+    /*
+      The module's own scope condition, with its thresholds. Surface
+      conductance is asserted at 1e-9 S rather than fitted, because it is
+      confounded with nothing and so cannot be inferred from this
+      measurement -- it is invisible, not entangled. Between a 0.1% and a
+      10% share of the return current it is large enough to move the zeta
+      and too small to be determined, and there the honest answer is that
+      this record cannot carry the quantity.
+    */
+    scope(x){
+      const surface = 2.0 * 1e-9 / x.radius;
+      const share = surface / (x.kappa_bulk + surface);
+      if (share > 1e-3 && share < 1e-1)
+        return "surface conductance carries "
+             + (100*share).toFixed(1) + "% of the return current here. "
+             + "Between 0.1% and 10% it is large enough to move the zeta and "
+             + "too small to be determined from this measurement, so a figure "
+             + "quoted from it would be reporting an assumption about the pipe "
+             + "wall rather than a property of the water.";
+      return null;
+    },
+    reads:v => v>40?"strongly charged \u2014 colloids well dispersed"
+             : v>20?"stable dispersion"
+             : "approaching the aggregation threshold"},
   sensorinfer: {
     presets:[["Healthy loop",{mdot_h:7,mdot_c:7,T_h_in:45,T_h_out:39,T_c_in:20,T_c_out:26}],
              ["One sensor 1.5 K low",{mdot_h:7,mdot_c:7,T_h_in:45,T_h_out:37.5,T_c_in:20,T_c_out:26}],
@@ -1229,8 +1615,13 @@ const DESIGN = {
     reads:r=>r.note},
 };
 
+/* A dashboard holds at most this many windows. */
+const MAX_WINDOWS = 8;
+
 const state = {route:"tech", session:null, lib:[], records:{}, runs:{},
-               tags:new Set(), picked:new Set()};
+               tags:new Set(), picked:new Set(),
+               dash:{name:null, scenario:null, src:null, timer:null,
+                     order:[]}};
 const CAPTURE = {"captured": "2026-12-22", "runs": {"bindinfer-saturation": {"specification": "bindinfer-saturation", "record": "rbd_saturation.csv", "refused": false, "kind": "sampler", "n_rows": 4, "quantities": {"B0": {"verdict": "bound", "because": "reported as a bound, not an estimate: MIQ 5 is below the floor of 20 in force for this run, and the binding component is evidence.", "value": 1206377.4266482498, "interval": [1110281.0807366595, 1275167.787635055], "units": "signal", "description": "Background signal with no specific binding", "miq": {"evidence": 5.1, "envelope": 100.0, "precision": 88.6, "fit": 100.0, "freshness": 100.0, "composite": 5.121475197315839, "binding": "evidence"}, "r_hat": 1.0137804111205717, "ess": 205.3824268123872}, "Bmax": {"verdict": "bound", "because": "reported as a bound, not an estimate: MIQ 1 is below the floor of 20 in force for this run, and the binding component is precision.", "value": 141477.44734620152, "interval": [9084.404710021214, 688008.2095051339], "units": "signal", "description": "Specific signal at saturation", "miq": {"evidence": 5.1, "envelope": 100.0, "precision": 1.4, "fit": 100.0, "freshness": 100.0, "composite": 1.4368618120964132, "binding": "precision"}, "r_hat": 1.0038133693211342, "ess": 224.62509691596645}, "Kd": {"verdict": "bound", "because": "reported as a bound, not an estimate: MIQ 0 is below the floor of 20 in force for this run, and the binding component is precision.", "value": 0.4534741894233951, "interval": [0.02012231211300805, 4.906811225564619], "units": "ug/ml", "description": "Concentration at half-maximal specific binding", "miq": {"evidence": 5.1, "envelope": 100.0, "precision": 0.0, "fit": 100.0, "freshness": 100.0, "composite": 0.007283333612963389, "binding": "precision"}, "r_hat": 1.0042852815809977, "ess": 289.27499423288697}}, "next_measurements": [{"rank": 1, "kind": "measurement", "what": "B0: more independent groups, not more rows within the groups already there", "why": "evidence is the binding component at 5 of 100"}, {"rank": 2, "kind": "measurement", "what": "Kd: more observations per group", "why": "precision is the binding component at 0 of 100"}, {"rank": 3, "kind": "measurement", "what": "Bmax: more observations per group", "why": "precision is the binding component at 1 of 100"}], "diagnostics": {"r_hat_max": 1.0137804111205717, "ess_min": 205.3824268123872, "posterior_predictive": true, "query": {"conc": 0.375}, "query_note": "midpoint of each covariate's observed range; supply a query to score the envelope where the answer is actually wanted"}}, "doseinfer": {"specification": "doseinfer", "record": "theoph.csv", "refused": false, "kind": "sampler", "n_rows": 132, "quantities": {"CL": {"verdict": "estimate", "because": "the record determines this: MIQ 69 is at or above the floor of 20, the sampler converged (R-hat 1.001, ESS 272), and no declared symmetry leaves it unidentified. Evidence is what caps it.", "value": 0.03982058960813484, "interval": [0.03277183074117371, 0.04804739653224159], "units": "L/h/kg", "description": "Apparent clearance per kilogram body weight", "miq": {"evidence": 68.8, "envelope": 100.0, "precision": 71.2, "fit": 100.0, "freshness": 100.0, "composite": 68.78359394287948, "binding": "evidence"}, "r_hat": 1.0010681597874678, "ess": 272.4280208984018}, "V": {"verdict": "estimate", "because": "the record determines this: MIQ 69 is at or above the floor of 20, the sampler converged (R-hat 1.002, ESS 397), and no declared symmetry leaves it unidentified. Evidence is what caps it.", "value": 0.4595619646992278, "interval": [0.4125720984598071, 0.5120953122931505], "units": "L/kg", "description": "Apparent volume of distribution per kilogram", "miq": {"evidence": 68.8, "envelope": 100.0, "precision": 82.6, "fit": 100.0, "freshness": 100.0, "composite": 68.78359394287948, "binding": "evidence"}, "r_hat": 1.0023675129495215, "ess": 397.1308927358082}, "Ka": {"verdict": "estimate", "because": "the record determines this: MIQ 46 is at or above the floor of 20, the sampler converged (R-hat 1.001, ESS 217), and no declared symmetry leaves it unidentified. Precision is what caps it.", "value": 1.5128227865205899, "interval": [1.0352318408815844, 2.35096073738413], "units": "1/h", "description": "First-order absorption rate constant", "miq": {"evidence": 68.8, "envelope": 100.0, "precision": 46.4, "fit": 100.0, "freshness": 100.0, "composite": 46.35079789673594, "binding": "precision"}, "r_hat": 1.0012472165790252, "ess": 216.55042652936905}}, "next_measurements": [{"rank": 1, "kind": "improvement", "what": "Ka: more observations per group", "why": "this is an estimate; precision is what caps it, at 46 of 100"}, {"rank": 2, "kind": "improvement", "what": "CL: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 69 of 100"}, {"rank": 3, "kind": "improvement", "what": "V: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 69 of 100"}], "diagnostics": {"r_hat_max": 1.0023675129495215, "ess_min": 216.55042652936905, "posterior_predictive": true, "query": {"time": 12.325, "dose": 4.48, "weight": 70.5}, "query_note": "midpoint of each covariate's observed range; supply a query to score the envelope where the answer is actually wanted"}}, "transinfer": {"specification": "transinfer", "record": "ald_transport.csv", "refused": false, "kind": "sampler", "n_rows": 24, "quantities": {"Smax": {"verdict": "bound", "because": "reported as a bound, not an estimate: MIQ 2 is below the floor of 20 in force for this run, and the binding component is precision.", "value": 320.6434902576192, "interval": [57.700082226480234, 1433.4793652412561], "units": "signal", "description": "Plateau signal in the receiving compartment", "miq": {"evidence": 27.0, "envelope": 100.0, "precision": 2.3, "fit": 100.0, "freshness": 100.0, "composite": 2.2517511421107517, "binding": "precision"}, "r_hat": 1.0025899393824946, "ess": 180.80949547320262}, "k": {"verdict": "bound", "because": "reported as a bound, not an estimate: MIQ 0 is below the floor of 20 in force for this run, and the binding component is precision.", "value": 0.05815443576700772, "interval": [0.012851694058874628, 0.5272618230544083], "units": "1/min", "description": "Rate at which the plateau is approached", "miq": {"evidence": 27.0, "envelope": 100.0, "precision": 0.0, "fit": 100.0, "freshness": 100.0, "composite": 0.040140976824090006, "binding": "precision"}, "r_hat": 0.9979539898224138, "ess": 318.8334004674682}}, "next_measurements": [{"rank": 1, "kind": "measurement", "what": "k: more observations per group", "why": "precision is the binding component at 0 of 100"}, {"rank": 2, "kind": "measurement", "what": "Smax: more observations per group", "why": "precision is the binding component at 2 of 100"}], "diagnostics": {"r_hat_max": 1.0025899393824946, "ess_min": 180.80949547320262, "posterior_predictive": true, "query": {"time": 105.0}, "query_note": "midpoint of each covariate's observed range; supply a query to score the envelope where the answer is actually wanted"}}, "coolantinfer": {"specification": "coolantinfer", "record": "coolantinfer_cycled.csv", "refused": false, "kind": "deterministic", "n_rows": 8, "quantities": {"larson_skold": {"verdict": "bound", "because": "reported as a bound: MIQ 13 is below the floor of 20, and precision is what caps it", "value": 5.410618617577739, "interval": [3.837269762665017, 6.983967472490461], "units": "ratio", "description": "the Larson-Skold ratio and which side of the protective and aggressive bands it falls, and what it would take to obtain a rate, which these inputs cannot give", "miq": {"evidence": 33.5, "envelope": 100.0, "precision": 12.7, "fit": null, "composite": 12.7, "binding": "precision"}, "variance_budget": {"chloride": 0.0385, "sulphate": 0.0483, "alkalinity": 0.9133}, "dominant": "alkalinity", "dominant_kind": "representative", "action": {"do": "Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.", "because": "the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose"}}}, "next_measurements": [{"rank": 1, "kind": "instrument", "what": "a better alkalinity reading", "why": "91% of the variance is alkalinity; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record"}], "diagnostics": {"representative": {"chloride": 151.22460920111354, "sulphate": 193.6778979879781, "alkalinity": 93.58667350287143}, "budget": "  5.411 ratio, 90% interval [3.837, 6.984]\n    alkalinity          91.3% of the variance\n    sulphate             4.8% of the variance\n    chloride             3.8% of the variance", "note": "a deterministic relation has no residual, so fit is not scored and is excluded from the composite"}}, "powerinfer": {"specification": "powerinfer", "record": "powerinfer_hall.csv", "refused": false, "kind": "deterministic", "n_rows": 48, "quantities": {"COP": {"verdict": "estimate", "because": "evaluated at the record's median condition; 41% of the variance is T_return (representative)", "value": 5.101774613908673, "interval": [3.29755969100598, 6.905989536811366], "units": "dimensionless", "description": "the coefficient of performance from the loop's own heat balance, and what fraction of the thermodynamically available performance it reaches", "miq": {"evidence": 62.3, "envelope": 100.0, "precision": 35.3, "fit": null, "composite": 35.3, "binding": "precision"}, "variance_budget": {"mdot": 0.0527, "cp": 0.0001, "T_return": 0.4143, "T_supply": 0.1767, "W_cooling_kW": 0.3563, "T_ambient": 0.0}, "dominant": "T_return", "dominant_kind": "representative", "action": {"do": "Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.", "because": "a COP compared across facilities mostly compares their climates and setpoints"}}}, "next_measurements": [{"rank": 1, "kind": "instrument", "what": "a better T_return reading", "why": "41% of the variance is T_return; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record"}], "diagnostics": {"representative": {"mdot": 39.65877815479753, "cp": 4180.0, "T_return": 13.109698327215792, "T_supply": 7.150863335456581, "W_cooling_kW": 193.62244619817625, "T_ambient": 31.09918681623217}, "budget": "  5.102 dimensionless, 90% interval [3.298, 6.906]\n    T_return            41.4% of the variance\n    W_cooling_kW        35.6% of the variance\n    T_supply            17.7% of the variance\n    mdot                 5.3% of the variance", "note": "a deterministic relation has no residual, so fit is not scored and is excluded from the composite"}}, "scaleinfer": {"specification": "scaleinfer", "record": "scaleinfer_tower.csv", "refused": false, "kind": "deterministic", "n_rows": 12, "quantities": {"LSI": {"verdict": "estimate", "because": "evaluated at the record's median condition; 77% of the variance is pH (representative)", "value": 0.8251610608584263, "interval": [0.261637642719308, 1.3886844789975448], "units": "index", "description": "the Langelier saturation index, whether its sign is determined, and how much of the answer is the gap between the sample point and the exchanger surface", "miq": {"evidence": 40.0, "envelope": 100.0, "precision": 88.7, "fit": null, "composite": 40.0, "binding": "evidence"}, "variance_budget": {"pH": 0.7702, "T_c": 0.2019, "calcium": 0.0095, "alkalinity": 0.0183, "tds": 0.0001}, "dominant": "pH", "dominant_kind": "representative", "action": {"do": "Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.", "because": "the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt"}}}, "next_measurements": [{"rank": 1, "kind": "instrument", "what": "a better pH reading", "why": "77% of the variance is pH; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record"}, {"rank": 2, "kind": "improvement", "what": "a longer record", "why": "evidence is what caps this, at 40 of 100"}], "diagnostics": {"representative": {"pH": 8.33894245920618, "T_c": 23.52648208432786, "calcium": 205.34749872971423, "alkalinity": 148.33501889311566, "tds": 689.7480684859461}, "budget": "  0.8252 index, 90% interval [0.2616, 1.389]\n    pH                  77.0% of the variance\n    T_c                 20.2% of the variance\n    alkalinity           1.8% of the variance\n    calcium              1.0% of the variance", "note": "a deterministic relation has no residual, so fit is not scored and is excluded from the composite"}}, "sensorinfer": {"specification": "sensorinfer", "record": "sensorinfer_offset.csv", "refused": false, "kind": "deterministic", "n_rows": 48, "quantities": {"closure_offset": {"verdict": "estimate", "because": "evaluated at the record's median condition; 23% of the variance is mdot_c (instrument)", "value": 1.2356553749141759, "interval": [0.7927741866398843, 1.6785365631884674], "units": "K", "description": "the energy-balance closure error as a temperature-equivalent offset, and the sensors it is consistent with \u2014 a loop, never a named sensor", "miq": {"evidence": 62.3, "envelope": 100.0, "precision": 67.7, "fit": null, "composite": 62.3, "binding": "evidence"}, "variance_budget": {"mdot_h": 0.2248, "mdot_c": 0.232, "cp": 0.0, "T_h_in": 0.1379, "T_h_out": 0.1379, "T_c_in": 0.1336, "T_c_out": 0.1336}, "dominant": "mdot_c", "dominant_kind": "instrument", "action": {"do": "Treat the loop's instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.", "because": "an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently"}}}, "next_measurements": [{"rank": 1, "kind": "instrument", "what": "a better mdot_c reading", "why": "23% of the variance is mdot_c; improving anything else moves little"}, {"rank": 2, "kind": "improvement", "what": "a longer record", "why": "evidence is what caps this, at 62 of 100"}], "diagnostics": {"representative": {"mdot_h": 7.027178743772567, "mdot_c": 6.91675259724162, "cp": 4180.0, "T_h_in": 45.37526898715388, "T_h_out": 38.15884066704322, "T_c_in": 19.659483484352208, "T_c_out": 25.73573963504573}, "budget": "  1.236 K, 90% interval [0.7928, 1.679]\n    mdot_c              23.2% of the variance\n    mdot_h              22.5% of the variance\n    T_h_in              13.8% of the variance\n    T_h_out             13.8% of the variance", "note": "a deterministic relation has no residual, so fit is not scored and is excluded from the composite"}}, "therminfer": {"specification": "therminfer", "record": "therminfer_swept.csv", "refused": false, "kind": "sampler", "n_rows": 80, "quantities": {"R_far": {"verdict": "not estimable", "because": "R_far is not separately identifiable: it enters only as the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA. Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for.", "value": null, "interval": null, "units": "K/W", "description": "Wall resistance plus the cold-side film, in series. Not separable from hot-side data alone", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 47.9, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.004323116165895, "ess": 121.02244641350434}, "a_film": {"verdict": "not estimable", "because": "a_film is not separately identifiable: it enters only as the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA. Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for.", "value": null, "interval": null, "units": "W/K at unit flow", "description": "Hot-side film coefficient group, conductance at 1 kg/s before the far-side resistance is added", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 93.9, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.0118731806453016, "ess": 226.13547475656486}, "n_flow": {"verdict": "estimate", "because": "fitted over the mdot_h range the record ran, 3.5 to 8.5 kg/s. This supersedes the declared symmetry, which this record resolved: n_flow is not separately identifiable: it enters only as the product group a\u00b7mdot_h^n at the flows actually visited.", "value": 0.6004533078029303, "interval": [0.4613665663909289, 0.7703419342504687], "units": "dimensionless", "description": "the hot-side film's flow exponent, fitted rather than asserted; reporting it is a claim about flows between and beyond those the record ran", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 63.4, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.004323116165895, "ess": 121.02244641350434}, "UA@mdot_h=3.5": {"verdict": "estimate", "because": "at mdot_h = 3.5 kg/s, a condition the record ran; not reported outside the range it ran", "value": 15117.958965350173, "interval": [15036.58323380913, 15200.779240954682], "units": "W/K", "description": "overall conductance at a flow the record actually ran", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 99.0, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.004323116165895, "ess": 121.02244641350434}, "UA@mdot_h=5.8": {"verdict": "estimate", "because": "at mdot_h = 5.8 kg/s, a condition the record ran; not reported outside the range it ran", "value": 18329.84398249627, "interval": [18256.354994101042, 18414.06594877094], "units": "W/K", "description": "overall conductance at a flow the record actually ran", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 99.2, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.004323116165895, "ess": 121.02244641350434}, "UA@mdot_h=8.5": {"verdict": "estimate", "because": "at mdot_h = 8.5 kg/s, a condition the record ran; not reported outside the range it ran", "value": 20898.736186366874, "interval": [20737.342559743323, 21042.062327304622], "units": "W/K", "description": "overall conductance at a flow the record actually ran", "miq": {"evidence": 20.0, "envelope": 100.0, "precision": 98.7, "fit": 100.0, "freshness": 100.0, "composite": 20.0, "binding": "evidence"}, "r_hat": 1.004323116165895, "ess": 121.02244641350434}}, "next_measurements": [{"rank": 1, "kind": "identifiability", "what": "R_far is not separately identifiable: it enters only as the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA. Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for.", "why": "a refusal is not improved by more of the same measurement"}, {"rank": 2, "kind": "identifiability", "what": "a_film is not separately identifiable: it enters only as the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA. Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for.", "why": "a refusal is not improved by more of the same measurement"}, {"rank": 3, "kind": "improvement", "what": "n_flow: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 20 of 100"}, {"rank": 4, "kind": "improvement", "what": "UA@mdot_h=3.5: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 20 of 100"}, {"rank": 5, "kind": "improvement", "what": "UA@mdot_h=5.8: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 20 of 100"}, {"rank": 6, "kind": "improvement", "what": "UA@mdot_h=8.5: more independent groups, not more rows within the groups already there", "why": "this is an estimate; evidence is what caps it, at 20 of 100"}], "diagnostics": {"r_hat_max": 1.0118731806453016, "ess_min": 121.02244641350434, "posterior_predictive": true, "query": {"mdot_h": 6.0, "mdot_c": 7.0, "T_h_in": 45.14044931118867, "T_c_in": 20.0020040195746, "cp": 4180.0}, "query_note": "midpoint of each covariate's observed range; supply a query to score the envelope where the answer is actually wanted"}}}, "library": {"life_sciences": [{"key": "bindinfer-inhibition", "title": "BindInfer \u2014 inhibition", "field": "life_sciences", "infers": "IC50 and the Hill slope, the second of which is usually fixed at 1 and should not be", "needs": ["conc_uM", "drug", "percent_inhibition", "strain"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "per assay", "cadence_note": "an assay plate is the unit", "declares_not_identifiable": [], "evidence_state": "published dataset", "evidence_note": "same screen; IC50 per compound and strain"}, {"key": "bindinfer-saturation", "title": "BindInfer \u2014 saturation binding", "field": "life_sciences", "infers": "dissociation constant, maximum binding and background, with their correlations", "needs": ["rbd_ug_per_ml", "signal"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "per assay", "cadence_note": "an assay plate is the unit", "declares_not_identifiable": [], "evidence_state": "published dataset", "evidence_note": "RBD-ACE2 screen; Kd returned as a bound spanning more than an order of magnitude"}, {"key": "doseinfer", "title": "DoseInfer \u2014 population pharmacokinetics", "field": "life_sciences", "infers": "clearance, volume of distribution and absorption rate, with between-subject variability", "needs": ["Dose", "Subject", "Time", "Wt", "conc"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "per study", "cadence_note": "a population parameter; the study is the unit", "declares_not_identifiable": [], "evidence_state": "published dataset", "evidence_note": "Theophylline, 12 subjects; clearance within 0.3% of the published analysis"}, {"key": "epiinfer", "title": "EpiInfer \u2014 transmission", "field": "life_sciences", "infers": "transmission rate, the reduction an intervention achieved, and the effective population", "needs": ["cases", "day"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "daily", "cadence_note": "a case curve moves on the scale of days", "declares_not_identifiable": [], "evidence_state": "published dataset", "evidence_note": "South Korea 2020; transmission estimated, effective population weakly identified"}, {"key": "transinfer", "title": "TransInfer \u2014 barrier transport", "field": "life_sciences", "infers": "the transport rate and the plateau it approaches, separately, which is the pair a plateau-only series cannot give", "needs": ["absorbance", "condition", "group", "time_min"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "per experiment", "cadence_note": "the sampling schedule is the unit", "declares_not_identifiable": [], "evidence_state": "published dataset", "evidence_note": "barrier transport; the plateau preceded the first sample and the quantity was refused"}, {"key": "cytoinfer", "title": "Cytoinfer \u2014 withheld", "field": "life_sciences", "infers": "a dose-response or survival quantity from counts. Not offered: see how it is solved.", "needs": [], "method": "withheld", "method_note": "CytoInfer's observable is a count of deaths out of a count at risk. The core's inference is written for a continuous measurement with a residual model, and putting counts through it would return a plausible interval that understates the uncertainty exactly as pooling does. It needs a counts likelihood before it can be offered here.", "cost_per_run": "not available", "natural_cadence": "per assay", "cadence_note": "", "declares_not_identifiable": [], "evidence_state": "withheld", "evidence_note": "the core's inference is written for a continuous observable; counts through it would understate the uncertainty"}], "physical_sciences": [{"key": "geoinfer", "title": "GeoInfer \u2014 ground heat exchanger thermal response", "field": "physical_sciences", "infers": "ground thermal conductivity, and whether the test separates borehole resistance from ground heat capacity at all", "needs": ["T_fluid", "T_ground_initial", "borehole_radius_m", "elapsed_s", "heat_rate_W_per_m"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "per test", "cadence_note": "a thermal response test is days long and is run once per borehole", "declares_not_identifiable": [{"parameters": ["C_ground", "R_b"], "identifiable_as": "the intercept group q\u00b7R_b + (q/4\u03c0\u03bb)\u00b7ln(4\u03bb / (C\u00b7r_b\u00b2))", "resolved_by": "Keep logging after the heater stops. The fluid-to-wall temperature difference collapses at shutoff while the ground cools slowly, and the size of that step is q\u00b7R_b directly. A recovery phase of a few hours separates them; no amount of extra injection time will."}], "evidence_state": "field record", "evidence_note": "published thermal response tests and a community sandbox. Returns a bound: the mechanism does not reproduce the response curve's shape and needs log-time features"}, {"key": "therminfer", "title": "ThermInfer \u2014 cooling loop heat exchanger conductance", "field": "physical_sciences", "infers": "overall conductance and how it varies with flow, and whether the record varied the flow enough to say anything about a flow it did not run at", "needs": ["T_c_in", "T_c_out", "T_h_in", "T_h_out", "cp", "mdot_c", "mdot_h"], "method": "sampler", "method_note": "posterior explored by MCMC; the parameters are not individually measured and the record is what constrains them", "cost_per_run": "about 13 s a record \u2014 every loop in a large facility inside half an hour", "natural_cadence": "nightly or weekly", "cadence_note": "fouling develops over weeks to months; a conductance re-estimated nightly already resolves it far finer than it changes", "declares_not_identifiable": [{"parameters": ["R_far", "a_film"], "identifiable_as": "the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA", "resolved_by": "Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for."}, {"parameters": ["a_film", "n_flow"], "identifiable_as": "the product group a\u00b7mdot_h^n at the flows actually visited", "resolved_by": "Vary the hot-side flow over a range wide enough to resolve a power law \u2014 a factor of two or more, at several settings. At one flow the pair collapses to a single conductance, which is a fact about that flow and carries no information about any other."}], "evidence_state": "simulation only", "evidence_note": "validated against simulation, where it beats the conventional reading on both coverage and width. The one outside dataset it has met it correctly refused. NOT yet run on a measured field record"}, {"key": "coolantinfer", "title": "CoolantInfer \u2014 facility water corrosivity", "field": "physical_sciences", "infers": "the Larson-Skold ratio and which side of the protective and aggressive bands it falls, and what it would take to obtain a rate, which these inputs cannot give", "needs": ["alkalinity", "chloride", "sulphate"], "method": "deterministic", "method_note": "an algebraic relation evaluated forward, with its uncertainty propagated and split between the instrument and how representative the reading is. No residual, so fit is not scored", "cost_per_run": "about 16 ms a reading", "natural_cadence": "per sample", "cadence_note": "same water analysis, same cadence", "declares_not_identifiable": [], "requires": ["chloride", "sulphate", "alkalinity"], "evidence_state": "not yet run on real data", "evidence_note": "computes the ratio from a standard analysis; no facility record yet"}, {"key": "powerinfer", "title": "PowerInfer \u2014 cooling plant coefficient of performance", "field": "physical_sciences", "infers": "the coefficient of performance from the loop's own heat balance, and what fraction of the thermodynamically available performance it reaches", "needs": ["T_ambient", "T_return", "T_supply", "W_cooling_kW", "cp", "mdot"], "method": "deterministic", "method_note": "an algebraic relation evaluated forward, with its uncertainty propagated and split between the instrument and how representative the reading is. No residual, so fit is not scored", "cost_per_run": "about 16 ms a reading", "natural_cadence": "hourly or daily", "cadence_note": "COP tracks load and ambient, which move through the day", "declares_not_identifiable": [], "requires": ["mdot", "cp", "T_return", "T_supply", "W_cooling_kW", "T_ambient"], "evidence_state": "not yet run on real data", "evidence_note": "recovers a known COP in simulation; no facility record yet"}, {"key": "scaleinfer", "title": "ScaleInfer \u2014 facility water scaling tendency", "field": "physical_sciences", "infers": "the Langelier saturation index, whether its sign is determined, and how much of the answer is the gap between the sample point and the exchanger surface", "needs": ["T_c", "alkalinity", "calcium", "pH", "tds"], "method": "deterministic", "method_note": "an algebraic relation evaluated forward, with its uncertainty propagated and split between the instrument and how representative the reading is. No residual, so fit is not scored", "cost_per_run": "about 16 ms a reading", "natural_cadence": "per sample", "cadence_note": "water chemistry is sampled monthly or quarterly, and the index cannot move faster than the sampling", "declares_not_identifiable": [], "requires": ["pH", "T_c", "calcium", "alkalinity", "tds"], "evidence_state": "not yet run on real data", "evidence_note": "admission pack passes; no facility record yet"}, {"key": "sensorinfer", "title": "SensorInfer \u2014 instrument closure on a metered loop", "field": "physical_sciences", "infers": "the energy-balance closure error as a temperature-equivalent offset, and the sensors it is consistent with \u2014 a loop, never a named sensor", "needs": ["T_c_in", "T_c_out", "T_h_in", "T_h_out", "cp", "mdot_c", "mdot_h"], "method": "deterministic", "method_note": "an algebraic relation evaluated forward, with its uncertainty propagated and split between the instrument and how representative the reading is. No residual, so fit is not scored", "cost_per_run": "about 16 ms a reading", "natural_cadence": "every reading", "cadence_note": "a sensor can fail between one reading and the next, and every quantity downstream silently inherits it. This is the one here that genuinely wants streaming", "declares_not_identifiable": [], "requires": ["mdot_h", "mdot_c", "cp", "T_h_in", "T_h_out", "T_c_in", "T_c_out"], "evidence_state": "not yet run on real data", "evidence_note": "recovers a known 1.5 K offset in simulation; no facility record yet"}]}, "records": {"life_sciences": {"doseinfer": "The Theophylline population pharmacokinetics dataset, 12 subjects and 132 observations. Public, and the published analysis is the reference.", "bindinfer-saturation": "A saturation binding series read from a published figure; one measurement per point, no replicates.", "transinfer": "Barrier transport from a published study, where the signal had levelled off before the first sample."}, "physical_sciences": {"therminfer": "A swept record: five pump speeds over two days, so the flow dependence is answerable as well as the conductance.", "scaleinfer": "A year of monthly cooling-tower chemistry, slightly scaling.", "powerinfer": "Two days of a submetered chilled-water plant.", "sensorinfer": "Two days of a fully metered loop carrying a real 1.2 K offset on one sensor.", "coolantinfer": "A year of chemistry from a loop running at high cycles of concentration."}}};
 const PASSPHRASE = "MechInfer2026";
 const FIELD = {bio:"life_sciences", tech:"physical_sciences"};
@@ -1344,7 +1735,22 @@ function renderBoard(){
     b.addEventListener("click", ev=>{
       ev.stopPropagation();
       const k = b.dataset.pick;
-      state.picked.has(k) ? state.picked.delete(k) : state.picked.add(k);
+      if (state.picked.has(k)) state.picked.delete(k);
+      else if (state.picked.size >= MAX_WINDOWS){
+        /* a dashboard is a thing someone reads at a glance; past eight
+           windows nobody does, so the cap is the design rather than a
+           limitation of it */
+        const note = $("#pick-cap");
+        if (note){
+          note.textContent = `A dashboard holds ${MAX_WINDOWS} windows. `
+            + `Drop one to add another.`;
+          note.classList.remove("hidden");
+          clearTimeout(window.__capT);
+          window.__capT = setTimeout(()=>note.classList.add("hidden"), 4000);
+        }
+        return;
+      }
+      else state.picked.add(k);
       renderBoard();
     }));
   const basket = $("#basket");
@@ -1447,39 +1853,236 @@ function dashSource(){
   return Dashboard.LiveSource({keys: state.lib.map(m=>m.key)});
 }
 
-function dashSpec(){
-  const src = dashSource();
-  const can = new Set(src.keys());
-  const picked = [...state.picked].filter(k=>can.has(k));
-  const keys = picked.length ? picked : src.keys();
-  return {cards: keys.map(k=>{
-    const m = (state.lib||[]).find(x=>x.key===k);
-    return {key:k, title: m ? m.infers : k};
-  })};
+
+/*
+  The dashboard proper. A selection of mechanisms IS the dashboard: what
+  was picked on the board is what appears here, in windows that can be
+  dragged into whatever order the plant is actually read in.
+
+  Two ways to drive it. A scenario moves the plant and every window
+  recomputes each tick -- live, by the same relation the engine uses.
+  The recorded pass is the other: one run per mechanism from the
+  capture, for the mechanisms that cannot compute in a browser at all.
+*/
+
+function liveKeys(){
+  return Object.keys(LIVE).filter(k => (state.lib||[]).some(m=>m.key===k));
+}
+
+function scenarioSource(){
+  if (!state.dash.scenario)
+    state.dash.scenario = Scenarios.Scenario(state.dash.name, {seed:11});
+  const specs = {};
+  for (const k of dashKeys()) if (LIVE[k]) specs[k] = LIVE[k];
+  return Dashboard.ScenarioSource(
+    {specs: specs, scenario: state.dash.scenario, actions: ACTIONS, depth: 48});
+}
+
+/* the order the windows are in, which the operator sets by dragging */
+function dashKeys(){
+  const can = new Set(Object.keys(LIVE));
+  let keys = [...state.picked].filter(k=>can.has(k));
+  if (!keys.length) keys = liveKeys();
+  keys = keys.slice(0, MAX_WINDOWS);
+  const kept = state.dash.order.filter(k=>keys.includes(k));
+  return kept.concat(keys.filter(k=>!kept.includes(k)));
+}
+
+function titleOf(k){
+  const m = (state.lib||[]).find(x=>x.key===k);
+  return m ? m.infers : (LIVE[k] ? LIVE[k].quantity : k);
+}
+
+/* The windows are built once and then written into. Rebuilding the grid
+   each tick would drop whatever the operator was dragging, and a
+   dashboard that rearranges itself under the hand is not a dashboard. */
+function buildWindows(keys){
+  $("#dash-body").innerHTML =
+    `<div class="d-strip" id="dash-strip"></div>
+     <div class="d-grid" id="dash-grid">${keys.map((k,i)=>
+       `<div class="d-win" data-key="${esc(k)}" draggable="true">
+          <span class="d-win-n">${i+1}</span><span class="d-grip">&#8942;&#8942;</span>
+          <article class="d-card" data-tone="none">
+            <div class="d-head"><span class="d-key">${esc(k)}</span></div>
+            <h3 class="d-title">${esc(titleOf(k))}</h3>
+            <p class="d-sub">waiting for the first reading&hellip;</p>
+          </article>
+        </div>`).join("")}</div>`;
+  wireDrag();
+}
+
+function wireDrag(){
+  let from = null;
+  document.querySelectorAll("#dash-grid .d-win").forEach(el=>{
+    el.addEventListener("dragstart", e=>{
+      from = el; el.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      /* Firefox will not start a drag without payload */
+      e.dataTransfer.setData("text/plain", el.dataset.key);
+    });
+    el.addEventListener("dragend", ()=>{
+      from = null; el.classList.remove("dragging");
+      document.querySelectorAll("#dash-grid .d-win")
+        .forEach(x=>x.classList.remove("over"));
+    });
+    el.addEventListener("dragover", e=>{
+      if (!from || from === el) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = "move";
+      el.classList.add("over");
+    });
+    el.addEventListener("dragleave", ()=> el.classList.remove("over"));
+    el.addEventListener("drop", e=>{
+      e.preventDefault(); el.classList.remove("over");
+      if (!from || from === el) return;
+      const grid = $("#dash-grid");
+      const all = [...grid.children];
+      grid.insertBefore(from, all.indexOf(from) < all.indexOf(el)
+                              ? el.nextSibling : el);
+      state.dash.order = [...grid.children].map(x=>x.dataset.key);
+      [...grid.children].forEach((x,i)=>{
+        const n = x.querySelector(".d-win-n"); if (n) n.textContent = i+1; });
+    });
+  });
+}
+
+/* one tick: advance the plant, then ask every window, so that all of
+   them are describing the same instant */
+function tick(){
+  const src = state.dash.src;
+  if (!src) return Promise.resolve();
+  const keys = [...document.querySelectorAll("#dash-grid .d-win")]
+    .map(el=>el.dataset.key);
+  return Promise.all(keys.map(k =>
+      src.reading(k).then(r => ({key:k, reading:r}))))
+    .then(rows=>{
+      const got = [];
+      for (const {key, reading} of rows){
+        const win = document.querySelector(`#dash-grid .d-win[data-key="${key}"]`);
+        if (!win) continue;
+        if (!reading){
+          win.querySelector(".d-card").innerHTML =
+            `<div class="d-head"><span class="d-key">${esc(key)}</span></div>
+             <h3 class="d-title">${esc(titleOf(key))}</h3>
+             <p class="d-sub">this mechanism does not compute in a browser:
+               it needs the sampler, about 13 seconds a record.</p>`;
+          continue;
+        }
+        reading.cardTitle = titleOf(key);
+        got.push(reading);
+        const card = Dashboard.card
+          ? Dashboard.card(reading, r=>r.cardTitle)
+          : null;
+        win.innerHTML =
+          `<span class="d-win-n">${[...win.parentNode.children].indexOf(win)+1}</span>`
+        + `<span class="d-grip">&#8942;&#8942;</span>`
+        + (card || "")
+        + "";
+        const art = win.querySelector(".d-card");
+        if (art) art.insertAdjacentHTML("beforeend",
+          Dashboard.sparkline(src.history(key)));
+      }
+      wireDrag();
+      const clock = $("#scen-clock");
+      if (clock && src.scenario)
+        clock.textContent = `${src.scenario.tick} readings \u00b7 `
+          + `${src.scenario.hours} h of plant time`;
+      paintStrip(got, src);
+      return got;
+    });
+}
+
+function paintStrip(got, src){
+  const strip = $("#dash-strip");
+  if (!strip) return;
+  const by = {};
+  got.forEach(r=>{ by[r.verdict] = (by[r.verdict]||0)+1; });
+  const scored = got.map(r=>r.miq && r.miq.composite).filter(x=>x!=null);
+  const worst = scored.length ? Math.min.apply(null, scored) : null;
+  const weak = got.find(r=>r.miq && r.miq.composite===worst);
+  const parts = Object.keys(Dashboard.VERDICTS).filter(k=>by[k])
+    .map(k=>`${by[k]} ${Dashboard.VERDICTS[k].label.toLowerCase()}`);
+  strip.innerHTML =
+    `<div><span class="d-strip-n">${got.length}</span>
+       <span class="d-strip-k">window${got.length===1?"":"s"} reporting</span></div>
+     <div class="d-strip-mid">${esc(parts.join(" \u00b7 "))}</div>
+     <div class="d-strip-right">${worst==null?"":
+       `lowest MIQ <b>${esc(String(Math.round(worst*10)/10))}</b>`
+       + (weak?` on ${esc(weak.key)}, ${esc(weak.miq.binding)} binding`:"")}</div>
+     <div class="d-strip-src">${esc(SCEN_LABEL[state.dash.name]||"")},
+       computed just now</div>`;
+}
+
+const SCEN_LABEL = {};
+Scenarios.SCENARIOS.forEach(s=>{ SCEN_LABEL[s.key] = s.label; });
+
+function setScenario(name){
+  state.dash.name = name;
+  state.dash.scenario = null;
+  state.dash.src = null;
+  document.querySelectorAll("[data-scen]").forEach(b=>
+    b.setAttribute("aria-pressed", String(b.dataset.scen === name)));
+  const def = Scenarios.SCENARIOS.find(s=>s.key===name);
+  $("#scen-note").textContent = def ? def.note : "";
+  startDash();
+}
+
+function startDash(){
+  stopLive();
+  const keys = dashKeys();
+  state.dash.order = keys;
+  state.dash.src = scenarioSource();
+  buildWindows(keys);
+  $("#dash-cap").textContent =
+    `Up to ${MAX_WINDOWS} windows. Drag one to move it. The plant is `
+  + `simulated; the inference is not \u2014 each window runs the same `
+  + `relation the engine runs, on inputs the scenario moved.`;
+  return tick();
 }
 
 function openDash(){
   show("dash");
-  const spec = dashSpec();
+  if (!state.dash.name) state.dash.name = "steady";
+  const spec = dashKeys();
   $("#dash-eyebrow").textContent =
-    `${state.session.division_label} · ${spec.cards.length} in this pass`;
-  Dashboard.render($("#dash-body"), spec, dashSource(),
-                   r => r.cardTitle || r.quantity);
+    `${state.session.division_label} \u00b7 ${spec.length} window${
+      spec.length===1?"":"s"}`;
+  const def = Scenarios.SCENARIOS.find(s=>s.key===state.dash.name);
+  $("#scen-note").textContent = def ? def.note : "";
+  document.querySelectorAll("[data-scen]").forEach(b=>
+    b.setAttribute("aria-pressed", String(b.dataset.scen === state.dash.name)));
+  startDash();
 }
 
-$("#dash-run").addEventListener("click", ()=>{
-  const spec = dashSpec(), btn = $("#dash-run"), note = $("#dash-progress");
-  btn.disabled = true;
-  Dashboard.runAll($("#dash-body"), spec, dashSource(), {
-    pace: 140,
-    titleOf: r => r.cardTitle || r.quantity,
-    onProgress: (i,n,key)=>{ note.textContent = `${key} (${i} of ${n})`; },
-    onCard: got => { $("#dash-body").innerHTML =
-      `<p class="d-wait">${got.length} answered&hellip;</p>`; }
-  }).then(()=>{ btn.disabled = false; note.textContent = ""; });
+function stopLive(){
+  if (state.dash.timer){ clearInterval(state.dash.timer); state.dash.timer = null; }
+  const b = $("#dash-live"); if (b) b.innerHTML = "&#9654; Run live";
+}
+
+$("#dash-live").addEventListener("click", ()=>{
+  if (state.dash.timer){ stopLive(); return; }
+  $("#dash-live").innerHTML = "&#10073;&#10073; Pause";
+  let busy = false;
+  state.dash.timer = setInterval(()=>{
+    if (busy) return;                 /* never overlap two ticks */
+    busy = true;
+    state.dash.src.advance();
+    tick().then(()=>{ busy = false; }, ()=>{ busy = false; });
+  }, 1200);
 });
 
-$("#dash-back").addEventListener("click", ()=> show("board"));
+$("#dash-step").addEventListener("click", ()=>{
+  stopLive(); state.dash.src.advance(); tick();
+});
+
+$("#dash-refresh").addEventListener("click", ()=>{
+  stopLive();
+  if (state.dash.src) state.dash.src.reset();
+  tick();
+});
+
+$("#dash-back").addEventListener("click", ()=>{ stopLive(); show("board"); });
+document.querySelectorAll("[data-scen]").forEach(b=>
+  b.addEventListener("click", ()=> setScenario(b.dataset.scen)));
 
 /* ---------- library ---------- */
 async function loadLibrary(){
