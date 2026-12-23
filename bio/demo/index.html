@@ -179,6 +179,8 @@ main{padding:2.2rem 0 4rem}
 .scen-clock{margin-left:auto;font-family:var(--data);font-size:.8rem;
   color:var(--ink-soft)}
 .d-cap{font-size:.82rem;color:var(--ink-soft);margin:.5rem 0 0}
+.d-sched{font-family:var(--data);font-size:.7rem;color:var(--ink-faint);
+  margin-top:.3rem}
 .d-terse .d-more{display:none}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
   background:none;border:1px solid var(--rule);border-radius:999px;
@@ -186,10 +188,14 @@ main{padding:2.2rem 0 4rem}
 .d-toggle:hover{color:var(--teal);border-color:var(--teal)}
 .d-desc{margin:.8rem 0 0;font-size:.86rem;color:var(--ink-soft)}
 .d-why-t{margin:.6rem 0 0;font-size:.82rem;color:var(--ink-faint)}
-/* a refusal keeps its reason on the face of the card: a dash with the
-   explanation hidden behind a click is not a refusal, it is a gap */
-.d-card[data-tone=none] .d-more{display:block}
-.d-card[data-tone=none] .d-toggle{display:none}
+/* A refusal's reason is the answer, so it is never hidden -- but some
+   reasons are a paragraph of identifiability argument, and a card that
+   long is a wall of words earned by being honest. Three lines on the
+   face of the card; Why opens the rest. */
+.d-terse .d-reason{display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden}
+/* The reason now sits outside the fold for a refusal, so the fold
+   behaves the same on every card and the Why button stays. */
 @media (max-width:40rem){.d-grid{grid-template-columns:1fr}}
 /* library */
 .tags-panel{background:var(--panel);border-radius:12px;padding:1.2rem 1.3rem;
@@ -1247,6 +1253,9 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
     const scenario = opts && opts.scenario;
     const actions = (opts && opts.actions) || {};
     const depth = (opts && opts.depth) || 40;
+    const capture = opts && opts.capture;
+    /* plant hours between runs; a sampler is nightly unless told otherwise */
+    const cadence = Object.assign({_default: 24}, (opts && opts.cadence) || {});
     const hist = {};
 
     function push(key, reading) {
@@ -1271,8 +1280,40 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
          between them means nothing */
       advance() { return scenario ? scenario.advance() : null; },
       reset() { for (const k in hist) delete hist[k]; if (scenario) scenario.reset(); },
+      /* How long, in plant hours, between runs of a sampled mechanism. */
+      dueIn(key) {
+        if (specs[key] || !scenario) return 0;
+        const every = cadence[key] || cadence._default;
+        return Math.max(0, every - (scenario.hours % every));
+      },
       reading(key, quantity) {
         const spec = specs[key];
+        /*
+          A sampled mechanism is not idle, it is slow. It has a real
+          result from the engine and a cadence, so the window shows the
+          figure and says when it was produced and when the next one is
+          due -- which is what an installation actually looks like, some
+          windows ticking per reading and some refreshing overnight.
+          The figure is replayed from a recorded engine run rather than
+          computed here, and the card says so: a browser cannot run the
+          sampler, and pretending the number moved each cycle would be
+          inventing data.
+        */
+        if (!spec && capture && capture.runs && capture.runs[key]) {
+          const run = capture.runs[key];
+          if (run.refused) return Promise.resolve(null);
+          const qs = run.quantities || {};
+          const name = quantity && qs[quantity] ? quantity : Object.keys(qs)[0];
+          if (!name) return Promise.resolve(null);
+          const every = cadence[key] || cadence._default;
+          const out = flatten(key, name, qs[name], run);
+          out.scheduled = true;
+          out.everyHours = every;
+          out.ranAtHours = Math.floor(scenario.hours / every) * every;
+          out.dueInHours = every - (scenario.hours % every);
+          out.asOf = capture.captured || null;
+          return Promise.resolve(push(key, out));
+        }
         if (!spec || !scenario || typeof MechInfer === "undefined")
           return Promise.resolve(null);
         const inputs = Object.assign({}, spec.fixed || {}, scenario.state());
@@ -1422,20 +1463,38 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
   function card(reading, titleOf, opts) {
     const o = opts || {};
     const v = VERDICTS[reading.verdict] || {label: reading.verdict, tone: "none"};
+    const sched = reading.scheduled;
     const withheld = reading.verdict === "not estimable";
     const miq = reading.miq || {};
     const iv = reading.interval;
     const open = !!o.open;
+    /*
+      A refusal keeps its reason on the face of the card, because the
+      reason is the answer. It does not keep everything else: the
+      capability line, the variance and the action stay behind the fold
+      like any other card. Showing the lot made a refusal the longest
+      thing on screen -- a wall of words earned by being honest, which
+      is still a wall of words.
+    */
+    const reason = reading.because
+      ? `<p class="d-why-t d-reason">${esc(reading.because)}</p>` : "";
     const prose = [
       reading.longText ? `<p class="d-desc">${esc(reading.longText)}</p>` : "",
-      reading.because ? `<p class="d-why-t">${esc(reading.because)}</p>` : "",
+      sched ? `<p class="d-why-t">Sampled, so it runs every ${
+        esc(String(reading.everyHours))} h of plant time rather than per
+        reading. The figure is a recorded engine run replayed here${
+        reading.asOf ? ` from ${esc(reading.asOf)}` : ""}: a browser cannot
+        explore a posterior, and a number invented for each cycle would not
+        be a measurement. A licensed build produces a new one each run.</p>` : "",
+      withheld ? "" : reason,
       varianceBar(reading.variance),
       reading.action ? `<p class="d-act">${esc(reading.action.do)}</p>` : ""
     ].filter(Boolean).join("");
     return `<article class="d-card${open ? "" : " d-terse"}" data-tone="${v.tone}">
       <div class="d-head">
         <span class="d-key">${esc(reading.key)}</span>
-        <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>
+        <span class="d-pill" data-tone="${v.tone}">${esc(v.label)}</span>${
+          sched ? `<span class="d-pill" data-tone="watch">Sampled</span>` : ""}
       </div>
       <h3 class="d-title">${esc(titleOf ? titleOf(reading) : reading.quantity)}</h3>
       <div class="d-body">
@@ -1447,7 +1506,10 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
             withheld
               ? "withheld: this record cannot carry it"
               : (iv ? `95% ${esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
-          }</div>
+          }</div>${
+            sched ? `<div class="d-sched">ran at ${esc(String(reading.ranAtHours))} h
+              &middot; next in ${esc(String(Math.round(reading.dueInHours)))} h</div>` : ""
+          }
         </div>
       </div>
       <dl class="d-meta">
@@ -1456,6 +1518,7 @@ if (typeof module !== "undefined") module.exports = MechInferDesign;
         ${reading.dominant && open
           ? `<div><dt>Dominant input</dt><dd>${esc(reading.dominant)}</dd></div>` : ""}
       </dl>
+      ${withheld ? reason : ""}
       ${prose ? `<button class="d-toggle" data-why="${esc(reading.key)}"
           aria-expanded="${open}">${open ? "Less" : "Why"}</button>` : ""}
       <div class="d-more">${prose}</div>
@@ -2071,8 +2134,13 @@ function scenarioSource(){
     state.dash.scenario = Scenarios.Scenario(state.dash.name, {seed:11});
   const specs = {};
   for (const k of dashKeys()) if (LIVE[k]) specs[k] = LIVE[k];
-  return Dashboard.ScenarioSource(
-    {specs: specs, scenario: state.dash.scenario, actions: ACTIONS, depth: 48});
+  return Dashboard.ScenarioSource({
+    specs: specs, scenario: state.dash.scenario, actions: ACTIONS, depth: 48,
+    capture: (typeof CAPTURE !== "undefined") ? CAPTURE : null,
+    /* plant hours between runs. A conductance fit is an overnight job; a
+       thermal response test is a commissioning exercise, not a routine
+       one, so it runs on a much longer cycle. */
+    cadence: {therminfer: 24, geoinfer: 168}});
 }
 
 /* the order the windows are in, which the operator sets by dragging */
@@ -2208,27 +2276,20 @@ function tick(){
         const win = document.querySelector(`#dash-grid .d-win[data-key="${key}"]`);
         if (!win) continue;
         if (!reading){
-          /* A sampled mechanism gets the same card as any other: a pill
-             saying what it is and one line, with the reason behind the
-             same fold as everywhere else. It is not a refusal -- the
-             quantity is perfectly estimable, just not in a tab -- so it
-             does not get the refusal's always-open treatment. */
           const open = state.dash.open.has(key);
-          void grip;
           win.querySelector(".d-card").outerHTML =
             `<article class="d-card${open ? "" : " d-terse"}" data-tone="watch">
                <div class="d-head"><span class="d-key">${esc(key)}</span>
                  <span class="d-pill" data-tone="watch">Sampled</span></div>
                <h3 class="d-title">${esc(titleOf(key))}</h3>
                <div class="d-body"><div class="d-figure">
-                 <span class="d-sub">Runs on a schedule, not per reading.</span>
+                 <span class="d-sub">No run in this record.</span>
                </div></div>
                <button class="d-toggle" data-why="${esc(key)}"
                  aria-expanded="${open}">${open ? "Less" : "Why"}</button>
                <div class="d-more"><p class="d-desc">${esc(describeOf(key))}</p>
                  <p class="d-why-t">The posterior is explored by MCMC at about
-                 13 seconds a record, against about 16 milliseconds for a
-                 closed-form relation, so a browser cannot tick it. A licensed
+                 13 seconds a record, so a browser cannot run it. A licensed
                  build answers it from your own record on its own cadence.</p>
                </div>
              </article>`;
@@ -2253,8 +2314,11 @@ function tick(){
              wiggle narrower than the error bar does not look like news */
           const iv = reading.interval;
           const span = iv ? Math.abs(iv[1] - iv[0]) : 0;
-          art.insertAdjacentHTML("beforeend",
-            Dashboard.sparkline(src.history(key), {minSpan: span}));
+          /* one recorded run replayed is a flat line, and a flat line
+             here would claim a steadiness nothing measured */
+          if (!reading.scheduled)
+            art.insertAdjacentHTML("beforeend",
+              Dashboard.sparkline(src.history(key), {minSpan: span}));
         }
       }
       wireDrag(); wireMove();
