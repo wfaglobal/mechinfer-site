@@ -796,7 +796,7 @@ const RELATIONS = {
   },
   // modules/powerinfer: COP = mdot cp dT / W
   COP(x){
-    return (x.mdot * x.cp * (x.T_return - x.T_supply_air)) / (x.W_cooling_kW * 1000);
+    return (x.mdot * x.cp * (x.T_return - x.T_supply)) / (x.W_cooling_kW * 1000);
   },
   // modules/sensorinfer: the closure gap as a temperature-equivalent offset
   closure_offset(x){
@@ -2720,7 +2720,7 @@ const LIVE = {
              ["Little lift left",{mdot:40,T_supply:7,T_return:13,W_cooling_kW:193,T_ambient:9}]],
     quantity:"COP", units:"dimensionless", relation:"COP", nRows:48,
     requires:["mdot","cp","T_return","T_supply","W_cooling_kW","T_ambient"],
-    applies:{mdot:[.1,1000],T_supply:[-10,40],T_return:[-5,60],
+    applies:{mdot:[.1,1000],cp:[1500,5000],T_supply:[-10,40],T_return:[-5,60],
       T_ambient:[-40,60],W_cooling_kW:[.5,100000]},
     target_abs_width:null, target_rel_width:0.25,
     uncertainties:{mdot:{instrument:.15,representative:.40},cp:{instrument:5,representative:5},
@@ -2823,7 +2823,7 @@ const LIVE = {
              ["Flow meter reading high",{mdot_h:8.4,mdot_c:7,T_h_in:45,T_h_out:39,T_c_in:20,T_c_out:26}]],
     quantity:"closure_offset", units:"K", relation:"closure_offset", nRows:48,
     requires:["mdot_h","mdot_c","cp","T_h_in","T_h_out","T_c_in","T_c_out"],
-    applies:{mdot_h:[.05,1000],mdot_c:[.05,1000],T_h_in:[-10,120],
+    applies:{mdot_h:[.05,1000],mdot_c:[.05,1000],cp:[1500,5000],T_h_in:[-10,120],
       T_h_out:[-10,120],T_c_in:[-20,100],T_c_out:[-20,100]},
     target_abs_width:0.3, target_rel_width:0.6,
     uncertainties:{mdot_h:{instrument:.15,representative:0},mdot_c:{instrument:.15,representative:0},
