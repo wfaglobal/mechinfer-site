@@ -106,6 +106,8 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
 .hidden.hidden{display:none}
 
 /* sign in */
+.pick-note{font-size:.84rem;color:var(--ink-soft);
+  margin:.35rem 0 .1rem;line-height:1.5}
 .signin{max-width:26rem;margin:4rem auto;text-align:left}
 .signin label{display:block;margin:1.4rem 0 .4rem;font-size:.9rem;
   color:var(--ink-soft)}
@@ -542,7 +544,9 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <div class="signin">
       <h1>What the engine can determine.</h1>
       
-      <label class="k">Which library</label>
+      <label class="k">Libraries in this build</label>
+      <p class="pick-note">Both are included. The one you choose opens first;
+        you can move between them once you are in.</p>
       <div class="routes">
         <button data-route="bio">Bio</button>
         <button data-route="tech">Tech &amp; Infra</button>
