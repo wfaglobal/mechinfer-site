@@ -236,9 +236,15 @@ main{padding:2.2rem 0 4rem}
   color:var(--ink-faint);cursor:pointer;text-align:left;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
-.tagbtns{display:flex;gap:.45rem;align-items:center}
+.tagbtns{display:flex;gap:.45rem .6rem;align-items:center;flex-wrap:wrap}
 .tagbtns .count{margin-left:auto;font-family:var(--data);font-size:.74rem;
   color:var(--ink-faint)}
+/* On a phone the count was squeezed into the strip left beside the two
+   buttons and broke mid-phrase, stranding "answerable" on a line of its
+   own. It takes the full width there instead. */
+@media (max-width:34rem){
+  .tagbtns .count{margin-left:0;flex-basis:100%;order:3}
+}
 /* .basket sets display, and it is declared after .hidden, so on equal
    specificity it wins: an empty basket rendered as a bar of navy with
    nothing in it. The utility has to be able to beat the component. */
