@@ -453,8 +453,23 @@ footer .wrap {
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 footer .f-nav a { color: var(--ink-soft); }
 .nav a.cta { white-space: nowrap; }
+/* On a narrow screen the full label is wide enough to push the page
+   links out of the bar entirely, so the nav loses Bio, Tech and
+   Approach to a button that says in three words what one word says. */
+.cta-short { display: none; }
+@media (max-width: 30rem) {
+  .cta-long { display: none; }
+  .cta-short { display: inline; }
+}
 
-@media (max-width: 34rem) { .nav a.page { display: none; } }
+/* The page links used to be dropped below 34rem because the full
+   "Request a demo" label left no room for them. The label is now one
+   word there, so the links stay and the bar wraps instead: a phone
+   reader can reach Bio, Tech and Approach rather than only the demo. */
+@media (max-width: 34rem) {
+  .nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.35rem; }
+  .nav a.page { font-size: 0.72rem; }
+}
 </style>
 
 </head>
@@ -494,7 +509,7 @@ footer .f-nav a { color: var(--ink-soft); }
       <a href="#reanalyses">Reanalyses</a>
       <a class="page" href="/approach/">Approach</a>
       <a class="page" href="/tech/">Tech</a>
-      <a class="cta" href="#inquiries">Request a demo</a>
+      <a class="cta" href="#inquiries"><span class="cta-long">Request a demo</span><span class="cta-short">Demo</span></a>
     </nav>
   </div>
 </header>
