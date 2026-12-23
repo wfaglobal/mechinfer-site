@@ -58,8 +58,9 @@ h2{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0;
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:5.5rem;max-width:76rem;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 .mark{display:flex;align-items:center;gap:1rem;text-decoration:none}
 .mark svg{flex:none}
-.mark-type{font-family:var(--display);font-weight:400;font-size:2.1rem;
-  letter-spacing:-.01em;color:var(--navy);line-height:1}
+.mark-type{white-space:nowrap;line-height:1.05}
+.mark-type b{font-family:var(--display);font-weight:400;font-size:2.1rem;
+  letter-spacing:-.01em;color:var(--navy)}
 .mark-type i{font-style:normal;color:var(--teal)}
 .mark-sub{display:block;font-family:var(--body);font-size:.6rem;
   letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);
@@ -215,18 +216,18 @@ main{padding:2.2rem 0 4rem}
   .top .wrap{gap:.8rem;min-height:4.4rem}
   .mark{gap:.55rem}
   .mark svg{width:50px;height:36px}
-  .mark-type{font-size:1.5rem}
+  .mark-type b{font-size:1.5rem}
 }
 @media (max-width:34rem){
   .top .wrap{gap:.8rem;min-height:4.4rem;padding-left:16px;padding-right:16px}
   .mark{gap:.55rem}
   .mark svg{width:50px;height:36px}
-  .mark-type{font-size:1.5rem}
+  .mark-type b{font-size:1.5rem}
 }
 @media (max-width:22.5rem){
   .mark{gap:.45rem}
   .mark svg{width:38px;height:27px}
-  .mark-type{font-size:1.2rem}
+  .mark-type b{font-size:1.2rem}
 }
 footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   color:var(--ink-faint)}
