@@ -2000,8 +2000,16 @@ function scenarioSource(){
 
 /* the order the windows are in, which the operator sets by dragging */
 function dashKeys(){
-  const can = new Set(Object.keys(LIVE));
-  let keys = [...state.picked].filter(k=>can.has(k));
+  /*
+    Every mechanism the operator picked gets a window, including the
+    sampled ones that cannot compute in a browser. Those windows say so
+    on their face. Dropping them silently would be the same error the
+    refusals exist to prevent: a mechanism that is simply absent reads
+    as one that was never chosen, and the operator is left to work out
+    which of the two happened.
+  */
+  const known = new Set((state.lib||[]).map(m=>m.key));
+  let keys = [...state.picked].filter(k=>known.has(k));
   if (!keys.length) keys = liveKeys();
   keys = keys.slice(0, MAX_WINDOWS);
   const kept = state.dash.order.filter(k=>keys.includes(k));
@@ -2092,8 +2100,11 @@ function tick(){
           win.querySelector(".d-card").innerHTML =
             `<div class="d-head"><span class="d-key">${esc(key)}</span></div>
              <h3 class="d-title">${esc(titleOf(key))}</h3>
-             <p class="d-sub">this mechanism does not compute in a browser:
-               it needs the sampler, about 13 seconds a record.</p>`;
+             <p class="d-sub">Not live here. This mechanism is sampled: the
+               posterior is explored by MCMC at about 13 seconds a record,
+               against about 16 milliseconds for a closed-form relation, so
+               it runs on a schedule rather than per reading. A licensed
+               build answers it from your own record.</p>`;
           continue;
         }
         reading.cardTitle = titleOf(key);
