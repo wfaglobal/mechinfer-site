@@ -179,6 +179,10 @@ main{padding:2.2rem 0 4rem}
 .d-cap{font-size:.82rem;color:var(--ink-soft);margin:.5rem 0 0}
 .d-sched{font-family:var(--data);font-size:.7rem;color:var(--ink-faint);
   margin-top:.3rem}
+.d-work{color:var(--teal)}
+@keyframes d-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.d-work{animation:d-pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.d-work{animation:none}}
 .d-terse .d-more{display:none}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
   background:none;border:1px solid var(--rule);border-radius:999px;
@@ -1759,6 +1763,18 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
     const capture = opts && opts.capture;
     /* plant hours between runs; a sampler is nightly unless told otherwise */
     const cadence = Object.assign({_default: 24}, (opts && opts.cadence) || {});
+    /*
+      A sampled mechanism takes about 13 seconds a record, so in a running
+      installation it posts a new answer roughly every 15 seconds. The
+      dashboard shows that rhythm in real time rather than in plant hours,
+      because the rhythm is the point: watching a window think for a
+      quarter of a minute while the closed-form ones tick past it is the
+      difference between reading "16 ms against 13 s" and seeing it.
+      The figure it posts is the recorded run, and the card says so --
+      the timing is real, the recomputation is not.
+    */
+    const realSecs = (opts && opts.realCadenceSeconds) || 0;
+    const started = {};
     const hist = {};
 
     function push(key, reading) {
@@ -1815,6 +1831,28 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
           out.ranAtHours = Math.floor(scenario.hours / every) * every;
           out.dueInHours = every - (scenario.hours % every);
           out.asOf = capture.captured || null;
+          if (realSecs) {
+            if (started[key] == null) {
+              /* Stagger them. Two samplers started by the same dashboard
+                 would not finish in unison in any real installation, and
+                 windows pulsing together read as one animation rather
+                 than as several jobs running on their own clocks. The
+                 offset is derived from the key, so a given dashboard
+                 looks the same every time it is opened. */
+              let h = 0;
+              for (let i = 0; i < key.length; i++)
+                h = (h * 31 + key.charCodeAt(i)) >>> 0;
+              started[key] = Date.now() - (h % (realSecs * 1000));
+            }
+            const elapsed = (Date.now() - started[key]) / 1000;
+            const cycle = elapsed % realSecs;
+            out.realEverySecs = realSecs;
+            out.realDueInSecs = Math.max(0, realSecs - cycle);
+            out.runsDone = Math.floor(elapsed / realSecs);
+            /* the first stretch of each cycle is the sampler working:
+               about 13 seconds of it, which is what the engine measures */
+            out.working = cycle < Math.min(13, realSecs * 0.85);
+          }
           return Promise.resolve(push(key, out));
         }
         if (!spec || !scenario || typeof MechInfer === "undefined")
@@ -2022,10 +2060,16 @@ if (typeof module !== "undefined") module.exports = GLOSSARY;
               ? "withheld: this record cannot carry it"
               : (iv ? `95% ${esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
           }</div>${
-            sched ? `<div class="d-sched">ran ${
-              reading.ranAtHours ? esc(dur(reading.ranAtHours)) + " in"
-                                 : "at the start of"} this record
-              &middot; next in ${esc(dur(reading.dueInHours))}</div>` : ""
+            sched ? `<div class="d-sched">${
+              reading.realEverySecs
+                ? (reading.working
+                    ? `<span class="d-work">exploring the posterior&hellip;</span>`
+                    : `posted ${reading.runsDone ? "run " + reading.runsDone : "its first run"}`)
+                  + ` &middot; next in ${Math.ceil(reading.realDueInSecs)} s`
+                : `ran ${reading.ranAtHours ? esc(dur(reading.ranAtHours)) + " in"
+                                            : "at the start of"} this record
+                   &middot; next in ${esc(dur(reading.dueInHours))}`
+            }</div>` : ""
           }
         </div>
       </div>
@@ -2692,7 +2736,10 @@ function scenarioSource(){
   return Dashboard.ScenarioSource({
     specs: specs, scenario: state.dash.scenario, actions: ACTIONS, depth: 48,
     capture: (typeof CAPTURE !== "undefined") ? CAPTURE : null,
-    cadence: cadences()});
+    cadence: cadences(),
+    /* 13 seconds a record is what the engine measures, so a running
+       installation posts a sampled answer about every 15 */
+    realCadenceSeconds: 15});
 }
 
 /* the order the windows are in, which the operator sets by dragging */
@@ -2996,6 +3043,9 @@ $("#dash-live").addEventListener("click", ()=>{
     state.dash.src.advance();
     tick().then(()=>{ busy = false; }, ()=>{ busy = false; });
   }, 1200);
+  /* The closed-form windows set the pace above. The sampled ones run on
+     their own clock, so the countdown has to be repainted even while the
+     plant is otherwise unchanged. */
 });
 
 $("#dash-step").addEventListener("click", ()=>{
