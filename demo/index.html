@@ -2767,11 +2767,16 @@ function header(){
   /* Two labels sitting in a nav position, beside a control, read as
      controls that do not work. They are one label now, and it says what
      the session is rather than naming two things with no verb. */
+  /* Where the division tabs are shown they already say which division
+     this is, so repeating it in the label puts two Bios in the header
+     and makes the one that is only a label look broken. The label keeps
+     the part the tabs do not carry: that this is a demonstration. */
   $("#who").innerHTML = s ? `
-    <span class="sess" title="A demonstration session, scoped to ${
-      esc(s.division_label)}. Figures come from recorded engine runs and
-      from relations evaluated in your browser; nothing here is connected
-      to a plant.">${esc(s.division_label)} demonstration</span>
+    <span class="sess" title="A demonstration session${
+      state.both ? "" : ", scoped to " + esc(s.division_label)}. Figures come
+      from recorded engine runs and from relations evaluated in your browser;
+      nothing here is connected to a plant.">${
+      state.both ? "" : esc(s.division_label) + " "}demonstration</span>
     <button class="ghost" id="out">Sign out</button>` : "";
   const out = $("#out");
   if(out) out.addEventListener("click", ()=>{
