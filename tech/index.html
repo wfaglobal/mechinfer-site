@@ -187,6 +187,11 @@ h1 {
 .btn.solid:hover { background: var(--teal); border-color: var(--teal); }
 .btn.line { color: var(--navy); }
 .btn.line:hover { border-color: var(--teal); color: var(--teal); }
+/* Infra is kept as a separate site for the time being. The button stays
+   so the intent and the hero layout survive; it points nowhere until
+   Infra is ready, and says so rather than looking live and failing. */
+.btn.off { opacity: 0.45; cursor: not-allowed; }
+.btn.off:hover { border-color: var(--navy); color: var(--navy); }
 
 .facts {
   background: var(--card); border: 1px solid var(--rule);
@@ -521,7 +526,7 @@ footer .f-nav a { color: var(--ink-soft); }
         <p class="lede ai">Mechanisms state the governing relations first, and declare what varying flows, loads or temperatures make identifiable, before anything is fitted.</p>
         <div class="hero-actions">
           <a class="btn solid" href="#inquiries">Request a demo</a>
-          <a class="btn line" href="https://infra.mechinfer.com/">MechInfer Infra</a>
+          <span class="btn line off" aria-disabled="true" title="Coming soon">MechInfer Infra</span>
         </div>
       </div>
       <aside class="facts" aria-label="At a glance">
