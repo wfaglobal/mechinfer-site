@@ -849,6 +849,18 @@ const RELATIONS = {
      so D = (K/dp)^(1/(5-n)) and the blockage is 1 - (D/D_nom)^2. The
      viscosity correlation and the water density are the module's, quoted
      rather than refitted. */
+  /* modules/layerinfer: what the target layer of a stacked model saw.
+     A compound dosed at the top of a gut-liver-target stack crosses two
+     living layers before it reaches the cells the IC50 is attributed to,
+     and the concentration that arrived was never measured. Both arms are
+     IC50 values on the same applied axis, so the ratio is the fraction
+     transmitted and the units cancel:
+         transmission [%] = 100 * IC50_target_alone / IC50_composite
+     Above 100% the stack added potency rather than removing it, which is
+     activation and not passive loss. */
+  upstream_transmission(x){
+    return 100.0 * (x.ic50_target / x.ic50_composite);
+  },
   loop_blockage(x){
     const T = x.T_c;
     const mu = x.visc_ratio * 2.414e-5 * Math.pow(10, 247.8 / ((T + 273.15) - 140.0));
@@ -969,8 +981,14 @@ function evaluate(relationName, inputs, uncertainties, requires){
   let variance = 0; const shares = {}, kinds = {};
   for (const n of names){
     const u = uncertainties[n] || {instrument:0, representative:0};
+    /* A proportional term, as a fraction of the input's own value, and
+       counted as representative -- a CV is what the preparation does.
+       Must match core/deterministic.py exactly or the parity check
+       separates them. */
+    const rel = (u.rel || 0) * Math.abs(inputs[n]);
+    const rep = Math.hypot(u.representative || 0, rel);
     const vi = Math.pow(g[n] * (u.instrument || 0), 2);
-    const vr = Math.pow(g[n] * (u.representative || 0), 2);
+    const vr = Math.pow(g[n] * rep, 2);
     shares[n] = vi + vr;
     kinds[n] = vi >= vr ? "instrument" : "representative";
     variance += shares[n];
@@ -2101,7 +2119,16 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
  * whole reason a simulated plant is worth watching -- the drift is
  * stipulated, so you can check whether the mechanism noticed it.
  *
- * Three, as Modexal has: degrading, improving, and steady with noise.
+ * Three arms: degrading, improving, and steady with noise.
+ *
+ * A scenario belongs to a PROBLEM, not to the application. The inputs a
+ * cooling plant drifts through are not the inputs a cell monolayer
+ * drifts through, and a board driven by the wrong world asks its windows
+ * for columns the record has not got. So the arms are declared per
+ * world, and a board selects the world its mechanisms live in. The three
+ * arm names are shared because the question is the same in each -- is it
+ * getting worse, better, or neither -- while what "worse" moves, and
+ * which way, is the world's own business.
  *
  * Cadence is a property of the mechanism, not of the dashboard. A
  * closed-form relation answers in about 16 ms, so it recomputes every
@@ -2299,8 +2326,61 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
 
+  /* ---------- the barrier world --------------------------------------
+     A stacked gut-liver-target model, driven by the integrity of the
+     layers the compound crosses on its way down.
+
+     Only the composite arm moves. IC50 at the target cells alone is a
+     property of the compound and of those cells, and a monolayer two
+     layers above it cannot change that number -- so a world that drifted
+     it would be moving a quantity the biology holds fixed, and the
+     window would report an attenuation that never happened.
+
+     Degrading opens the junctions: less is removed on the way down, more
+     arrives, and the compound looks MORE potent in the stack. That is
+     the direction worth watching, because it is the error the
+     specification exists to catch, and because carried far enough it
+     walks the window into its own refusal -- a stack transmitting
+     everything is not attenuating anything. */
+  const BARRIER_BASE = {
+    ic50_target: 10.0,
+    ic50_composite: 45.5,
+  };
+
+  const BARRIER_TARGET = {
+    steady: {},
+    /* Junctions opening: transmission climbs from about 22% to 70%.
+       It stops there deliberately. Carried to complete transmission the
+       two arms become the same number, their ratio straddles 100%, and
+       the activation guard fires on scatter -- reporting that the liver
+       made the compound more potent when all that happened is that the
+       barrier stopped removing any of it. Those are different
+       mechanisms and the demonstration should not conflate them. */
+    degrading: {ic50_composite: 14.3},
+    /* the monolayer tightening as it matures: down to about 11% */
+    improving: {ic50_composite: 90.0},
+  };
+
+  /* Inter-plate spread on a fitted IC50: nine per cent of whatever the
+     value is, which is the figure the bundled record was generated
+     with. Proportional, not absolute -- see the note in state(). */
+  const BARRIER_NOISE = {};
+  const BARRIER_REL = {ic50_target: 0.09, ic50_composite: 0.09};
+
+  const BARRIER_SCENARIOS = [
+    {key: "steady",    label: "Monolayer intact",
+     note: "the layers holding; only inter-plate scatter"},
+    {key: "degrading", label: "Barrier failing",
+     note: "junctions opening, more of the dose reaching the target"},
+    {key: "improving", label: "Monolayer tightening",
+     note: "the layers maturing, less of the dose getting through"}
+  ];
+
   function Scenario(name, opts) {
     const o = opts || {};
+    const w = worldOf(o.world);
+    const BASE = w.BASE, TARGET = w.TARGET, NOISE = w.NOISE;
+    const REL = w.REL || {};
     const target = TARGET[name] || TARGET.steady;
     const rand = rng(o.seed == null ? 7 : o.seed);
     const hoursPerTick = o.hoursPerTick == null ? 6 : o.hoursPerTick;
@@ -2308,14 +2388,22 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
 
     return {
       name: name,
-      /* the plant's inputs now */
+      world: o.world || "plant",
+      /* the world's inputs now */
       state() {
         const hours = tick * hoursPerTick;
         const out = {};
         for (const k in BASE) {
           const end = (k in target) ? target[k] : BASE[k];
           const settled = end + (BASE[k] - end) * Math.exp(-RATE * hours);
-          const sd = NOISE[k] || 0;
+          /* Absolute scatter suits a plant, whose sensors hold a fixed
+             resolution. It does not suit a fitted quantity: a 4 uM
+             spread is 9% of an IC50 of 45 and 33% of one of 12, so an
+             absolute term calibrated at the base point manufactures an
+             apparent activation as soon as the trajectory moves down.
+             A world may declare either, and an assay declares the
+             proportional one because that is what a CV is. */
+          const sd = (NOISE[k] || 0) + (REL[k] || 0) * Math.abs(settled);
           out[k] = settled + (sd ? sd * gauss(rand) : 0);
         }
         out._hours = hours;
@@ -2328,7 +2416,7 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     };
   }
 
-  const SCENARIOS = [
+  const SCENARIOS_PLANT = [
     {key: "steady",    label: "Normal course",
      note: "nothing drifting; only instrument noise"},
     {key: "degrading", label: "Degrading",
@@ -2337,7 +2425,18 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
      note: "treatment taking hold, the loop recovering"}
   ];
 
-  const Scenarios = {Scenario, SCENARIOS, BASE, TARGET, RATE, NOISE};
+  const WORLDS = {
+    plant: {BASE: BASE, TARGET: TARGET, NOISE: NOISE,
+            SCENARIOS: SCENARIOS_PLANT},
+    barrier: {BASE: BARRIER_BASE, TARGET: BARRIER_TARGET,
+              NOISE: BARRIER_NOISE, REL: BARRIER_REL,
+              SCENARIOS: BARRIER_SCENARIOS},
+  };
+
+  function worldOf(key) { return WORLDS[key] || WORLDS.plant; }
+
+  const Scenarios = {Scenario, SCENARIOS: SCENARIOS_PLANT, BASE, TARGET,
+                     RATE, NOISE, WORLDS, worldOf};
   if (typeof window !== "undefined") window.Scenarios = Scenarios;
   if (typeof module !== "undefined") module.exports = Scenarios;
 })();
@@ -2924,6 +3023,40 @@ const LIVE = {
      figure up and not down. A badly fouled line reads as fouled for the
      same reason. In between there is a band where a thick coolant and a
      restricted line are the same measurement, and that one refuses. */
+  /* LayerInfer. The first life-sciences specification on the
+     deterministic path, driven by the barrier world rather than the
+     plant: what drifts here is the integrity of the layers the compound
+     crosses, which is a real and time-varying thing. Only the composite
+     arm moves -- the potency at the target cells alone is a property of
+     the compound and of those cells, and no monolayer above them
+     changes it. */
+  layerinfer: {
+    presets:[["Monolayer intact",{ic50_composite:45.5,ic50_target:10.0}],
+             ["Junctions opening",{ic50_composite:14.3,ic50_target:10.0}],
+             ["The liver activated it",
+              {ic50_composite:6.9,ic50_target:10.0}]],
+    quantity:"upstream_transmission", units:"% of applied",
+    relation:"upstream_transmission",
+    nRows:6,
+    requires:["ic50_composite","ic50_target"],
+    applies:{ic50_composite:[0.001,100000],ic50_target:[0.001,100000]},
+    target_abs_width:3.0,
+    /*
+      Proportional, because a CV is: nine per cent of whatever the value
+      is, which is the inter-plate spread the bundled record was
+      generated with. An absolute term calibrated at the base point
+      becomes a third of the value once the barrier fails, and
+      manufactures an apparent activation out of scatter.
+    */
+    uncertainties:{ic50_composite:{instrument:0,representative:0,rel:0.09},
+      ic50_target:{instrument:0,representative:0,rel:0.09}},
+    sliders:[["ic50_composite","\u00b5M IC50, whole stack",1,200,0.5,45.5],
+      ["ic50_target","\u00b5M IC50, target cells alone",0.5,60,0.5,10]],
+    reads:v => v>115?"activated, not attenuated"
+                 :v>=60?"largely transmitted"
+                 :v>=25?"attenuated"
+                 :v>=5?"heavily attenuated"
+                 :"negligible"},
   "hydroinfer-blockage": {
     presets:[["Clear run",{dp:6534,Q:0.0018,L:40,T_c:25,visc_ratio:1,D_nominal:0.0508}],
              ["Fouled, a fifth of the area gone",
@@ -3898,7 +4031,8 @@ function cadences(){
 
 function scenarioSource(){
   if (!state.dash.scenario)
-    state.dash.scenario = Scenarios.Scenario(state.dash.name, {seed:11});
+    state.dash.scenario = Scenarios.Scenario(state.dash.name,
+                                            {seed:11, world:worldKey()});
   const specs = {};
   for (const k of dashKeys()) if (LIVE[k]) specs[k] = LIVE[k];
   return Dashboard.ScenarioSource({
@@ -4176,12 +4310,31 @@ function paintStrip(got, src, sampled){
      <div class="d-strip-right">${worst==null?"":
        `lowest MIQ <b>${esc(String(Math.round(worst*10)/10))}</b>`
        + (weak?` on ${esc(weak.key)}, ${esc(weak.miq.binding)} binding`:"")}</div>
-     <div class="d-strip-src">${esc(SCEN_LABEL[state.dash.name]||"")},
+     <div class="d-strip-src">${esc(armLabel(state.dash.name))},
        computed just now</div>`;
 }
 
-const SCEN_LABEL = {};
-Scenarios.SCENARIOS.forEach(s=>{ SCEN_LABEL[s.key] = s.label; });
+/*
+  Which world drives this board. A scenario moves inputs, and the inputs
+  a cooling plant drifts through are not the inputs a cell monolayer
+  drifts through -- so the driver belongs to the problem, not to the
+  application. The arm keys are shared across worlds (steady, degrading,
+  improving), because the question is the same in each; only the labels
+  and what moves differ.
+*/
+function worldKey(){ return state.route === "bio" ? "barrier" : "plant"; }
+function arms(){ return Scenarios.worldOf(worldKey()).SCENARIOS; }
+function armLabel(key){
+  const d = arms().find(s=>s.key===key); return d ? d.label : key;
+}
+
+/* The arm buttons are written for the plant in the markup; a board in
+   another world renames them in place rather than owning a second set. */
+function relabelArms(){
+  document.querySelectorAll("[data-scen]").forEach(b=>{
+    b.textContent = armLabel(b.dataset.scen);
+  });
+}
 
 function setScenario(name){
   state.dash.name = name;
@@ -4189,8 +4342,9 @@ function setScenario(name){
   state.dash.src = null;
   document.querySelectorAll("[data-scen]").forEach(b=>
     b.setAttribute("aria-pressed", String(b.dataset.scen === name)));
-  const def = Scenarios.SCENARIOS.find(s=>s.key===name);
+  const def = arms().find(s=>s.key===name);
   $("#scen-note").textContent = def ? def.note : "";
+  relabelArms();
   startDash();
 }
 
@@ -4251,8 +4405,9 @@ function openDash(){
   $("#dash-eyebrow").textContent =
     `${state.session.library_label} \u00b7 ${spec.length} window${
       spec.length===1?"":"s"}`;
-  const def = Scenarios.SCENARIOS.find(s=>s.key===state.dash.name);
+  const def = arms().find(s=>s.key===state.dash.name);
   $("#scen-note").textContent = def ? def.note : "";
+  relabelArms();
   document.querySelectorAll("[data-scen]").forEach(b=>
     b.setAttribute("aria-pressed", String(b.dataset.scen === state.dash.name)));
   startDash();
@@ -4460,7 +4615,7 @@ $("#dash-share").addEventListener("click", ()=>{
   if (navigator.clipboard && navigator.clipboard.writeText)
     navigator.clipboard.writeText(link)
       .then(()=> say(`copied \u2014 ${dashKeys().length} windows, `
-                   + `${SCEN_LABEL[state.dash.name]||""}`),
+                   + `${armLabel(state.dash.name)}`),
             ()=> say("the link is in the address bar"));
   else say("the link is in the address bar");
 });
