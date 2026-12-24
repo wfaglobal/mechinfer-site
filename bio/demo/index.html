@@ -617,7 +617,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
     <h1>What your record already answers.</h1>
     <p class="lede">The mechanisms and design questions here compute in your browser, checked figure by figure against the engine. The bundled-record runs are recorded output from 2026-12-24, replayed rather than computed.</p>
     <p class="lede">Tick what the facility measures. Each mechanism lights when its inputs are present, and names what is missing when they are not. Before anything is fitted, and without seeing a reading.</p>
-    <p class="lede">Add up to nine to build a dashboard &mdash; that selection is the specification a licensed build is provisioned from. <button class="ghost" id="to-lib">Browse every mechanism &rarr;</button> <button class="ghost" id="to-voc">What these words mean &rarr;</button></p>
+    <p class="lede">Add up to nine to build a pack &mdash; a pack is a set of specifications chosen for one situation, and that selection is what a licensed build is provisioned from. <button class="ghost" id="to-lib">Browse every mechanism &rarr;</button> <button class="ghost" id="to-voc">What these words mean &rarr;</button></p>
     <div class="packs hidden" id="packs"></div>
     <div class="tags-panel">
       <button class="tags-head" id="tag-fold" aria-expanded="false"
@@ -643,7 +643,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
   <!-- 1d. every mechanism in the installation, in one pass -->
   <section id="v-dash" class="hidden">
     <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button></div>
-    <span class="eyebrow" id="dash-eyebrow">Dashboard</span>
+    <span class="eyebrow" id="dash-eyebrow">Pack</span>
     <h1 id="dash-h1">The plant, while it runs.</h1>
     <p class="lede" id="dash-lede"></p>
 
@@ -666,7 +666,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
         <button class="chip" data-pal="amber" aria-pressed="false">Amber</button>
       </span>
       <button class="chip" id="dash-report">Produce the assessment &rarr;</button>
-      <button class="chip" id="dash-share">&#128279; Copy this dashboard</button>
+      <button class="chip" id="dash-share">&#128279; Copy this pack</button>
       <span class="dash-note" id="dash-progress"></span>
     </div>
     <div id="dash-body"></div>
@@ -675,7 +675,7 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 
   <!-- 1e. the assessment the dashboard produces -->
   <section id="v-report" class="hidden">
-    <div class="back"><button class="ghost" id="rep-back">&larr; Back to the dashboard</button></div>
+    <div class="back"><button class="ghost" id="rep-back">&larr; Back to the board</button></div>
     <span class="eyebrow" id="rep-eyebrow">Assessment</span>
     <h1 id="rep-h1"></h1>
     <p class="lede" id="rep-lede"></p>
@@ -2082,7 +2082,12 @@ const VOCAB = {
     {
       "term": "Cadence",
       "short": "How often a specification can answer.",
-      "what": "Some run in milliseconds on each reading and can sit in a live loop. Others need a sampler and take seconds per record, so they answer on a schedule -- nightly, weekly, per survey. A dashboard mixes both, and a window that has not posted yet is waiting for its cycle, not broken."
+      "what": "Some run in milliseconds on each reading and can sit in a live loop. Others need a sampler and take seconds per record, so they answer on a schedule -- nightly, weekly, per survey. A pack mixes both, and a window that has not posted yet is waiting for its cycle, not broken."
+    },
+    {
+      "term": "Pack",
+      "short": "A set of specifications chosen for one situation.",
+      "what": "A data hall, a liquid-cooled row, a monthly water panel, a stacked tissue model: each asks a different set of questions of a different record, so each gets its own pack. A pack is not a view of one library -- it is the unit that is sold, installed and shared, and what a licensed build is provisioned from. Which specifications, in what order, driven by what, is the whole of it, and a pack carried to a site that cannot feed it names the windows that will not run and the measurement that resolves each."
     },
     {
       "term": "Verdict",
@@ -3499,7 +3504,7 @@ function applyConfigFromHash(){
 /*
   Named selections, one per way of working.
 
-  A dashboard is a selection of specifications, so a selection with a
+  A pack is a selection of specifications for one situation, so a selection with a
   name is an industry pack: a data hall reads a different handful than a
   water-treatment contractor, and both read a different handful than a
   pharmacology group. These are starting points a reader can change, not
@@ -3681,7 +3686,7 @@ function renderDivisionTabs(){
   }).join("");
 }
 
-/* A dashboard holds at most this many windows. */
+/* A pack holds at most this many windows. */
 /* Nine, raised from eight on 2026-12-23. Three columns, so nine fills
    the grid where eight left a hole in it. */
 const MAX_WINDOWS = 9;
@@ -3829,14 +3834,14 @@ function renderBoard(){
           : ""}</h3>
       <span class="st ${esc(st)}">${esc(word)}</span>
       <span class="cad ${LIVE[m.key]?"cad-live":"cad-sched"}">${
-        LIVE[m.key] ? "live in the dashboard" : "scheduled \u2014 not live here"}</span>
+        LIVE[m.key] ? "live in the pack" : "scheduled \u2014 not live here"}</span>
       <div class="reads" title="what this mechanism reads">${
         needs.map(n=>`<span class="rd ${state.tags.has(n)?"has":"lacks"}"
           data-tag="${esc(n)}"
           title="${esc(defineTag(n, m.key))}">${esc(n)}</span>`).join("")}</div>
       ${missing.length?`<p class="miss">${missing.length} not recorded</p>`:""}
       ${ready?`<button class="pick" data-pick="${esc(m.key)}">${
-        picked?"&minus; Remove":"+ Add to dashboard"}</button>`:""}
+        picked?"&minus; Remove":"+ Add to pack"}</button>`:""}
     </article>`;
   }).join("");
   /* Scoped to the board. A document-wide query also binds the library's
@@ -3879,7 +3884,7 @@ function renderBoard(){
            : "none run live \u2014 add a closed-form one to watch a plant move"}</span></div>
        <div class="bk-names">${[...state.picked].map(esc).join(", ")}</div>
        <div class="bk-go">
-         <button id="go-dash">Open the dashboard &rarr;</button>
+         <button id="go-dash">Open the pack &rarr;</button>
          <button id="go-install" class="ghost-on-navy">See the installation spec</button>
        </div>`;
     $("#go-install").addEventListener("click", renderInstall);
@@ -4550,7 +4555,7 @@ function openReport(){
             got.length - withheld} answered.`
         : `${got.length} question${got.length===1?"":"s"} answered.`;
       $("#rep-lede").textContent =
-        "What a signed assessment carries, assembled from the dashboard you "
+        "What a signed assessment carries, assembled from the pack you "
       + "built. The refusals come first: an assessment that can only say yes "
       + "is not worth commissioning.";
       $("#rep-body").innerHTML = reportFrom(got, none);
