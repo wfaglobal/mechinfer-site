@@ -3449,11 +3449,34 @@ function decodeConfig(t){
   try {
     const j = JSON.parse(atob(t.replace(/-/g,"+").replace(/_/g,"/")));
     if (!j || j.v !== CONFIG_V || !Array.isArray(j.keys)) return null;
-    /* trust nothing in a link: keep only keys this build actually holds,
-       and a plant it actually defines */
+    /* Trust nothing in a link: keep only keys this build actually holds,
+       and a plant it actually defines.
+
+       LIVE is NOT that set. It holds the relations a browser can
+       compute, and no sampled specification is in it -- so filtering a
+       shared board against it silently dropped every sampled window.
+       A two-window bio board shared as an empty link; "Data hall, end to
+       end" shared as seven windows of its eight. The board the sender
+       was looking at and the board the recipient opened were different
+       boards, and nothing said so.
+
+       The build's real registry is the capture's library, which lists
+       every registered specification by field. Where it is absent -- the
+       engine serves this page without one -- there is no build-time
+       registry to check against, and the filter would be back to LIVE
+       and wrong in the same way. So in that case the keys are carried
+       through and the library the session actually holds is what drops
+       the rest, which it does anyway and is the honest place for it. */
     const can = new Set(Object.keys(LIVE));
-    const keys = j.keys.filter(k => typeof k === "string" && can.has(k))
-                       .slice(0, MAX_WINDOWS);
+    let registry = false;
+    if (typeof CAPTURE !== "undefined" && CAPTURE && CAPTURE.library) {
+      registry = true;
+      for (const field in CAPTURE.library)
+        for (const m of CAPTURE.library[field]) if (m && m.key) can.add(m.key);
+    }
+    const keys = j.keys
+      .filter(k => typeof k === "string" && (!registry || can.has(k)))
+      .slice(0, MAX_WINDOWS);
     if (!keys.length) return null;
     const plants = new Set(Scenarios.SCENARIOS.map(x=>x.key));
     return {keys: keys, plant: plants.has(j.plant) ? j.plant : "steady",
