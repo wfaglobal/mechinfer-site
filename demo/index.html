@@ -1016,6 +1016,23 @@ function evaluate(relationName, inputs, uncertainties, requires){
   marks would put every composite on this path above every composite on
   the fitted one.
 */
+/*
+  Guards on the VALUE, keyed by the relation they belong to -- not by a
+  page's table, because the relation is what they are about and the parity
+  check reaches them here. Each mirrors the engine function named beside
+  it, and the check now compares the two.
+*/
+const GUARDS = {
+  /* modules/therminfer.baseline_was_clean, same -5% tolerance. */
+  fouling_loss: (v) => v < -5.0
+    ? [false, "the exchanger is performing " + Math.abs(v).toFixed(1)
+        + "% BETTER than the stored clean baseline. That is not fouling "
+        + "going backwards: either it has been cleaned or re-tubed since "
+        + "the baseline was taken, or the baseline was never a clean one. "
+        + "Re-commission and store the new figure"]
+    : [true, "duty lost against the clean baseline is " + v.toFixed(1) + "%"],
+};
+
 function score(ev, spec, inputs, nRows){
   const outside = Object.keys(spec.applies || {}).filter(k => {
     const [lo, hi] = spec.applies[k];
@@ -1042,8 +1059,21 @@ function score(ev, spec, inputs, nRows){
   for (const k of scored) if (components[k] < components[binding]) binding = k;
   const composite = components[binding];
 
+  /* A guard on the VALUE, which the range check cannot do: every input
+     can sit inside its declared range and the result still be something
+     the mechanism does not describe. The engine has always run these;
+     this side had no notion of them, so a live window could report, as a
+     confident estimate, a figure the engine refuses -- negative fouling,
+     which is an exchanger performing better than its own clean baseline.
+     Found on the hydrogen pack. The parity check now compares the guard
+     as well as the value, so the two cannot part again. */
+  const guarded = GUARDS[spec.relation] ? GUARDS[spec.relation](ev.value) : null;
+
   let verdict, because;
-  if (outside.length){
+  if (guarded && guarded[0] === false){
+    verdict = "not estimable";
+    because = guarded[1];
+  } else if (outside.length){
     verdict = "not estimable";
     because = "the record sits outside the range this relation is declared "
             + "to hold over: " + outside.map(k =>
@@ -2155,7 +2185,26 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
   /* Each base is one plant at a sensible operating point, with the inputs
      every Tech mechanism needs. Values are ordinary for a chilled-water
      loop; the point of the demonstration is the trajectory, not the point. */
+  /* The clean baseline, for fouling. It is NOT a live reading: it is what
+     was recorded at commissioning, when the exchanger was clean, and it
+     does not drift with the plant. That is why nothing had supplied it
+     and the fouling window had never once computed on a board, though it
+     is implemented on both sides and parity-checked.
+
+     UA_clean sits a little above the loop's present conductance, so the
+     normal course shows a real loss that is still short of the action
+     threshold rather than a suspiciously perfect zero. Degrading carries
+     it well past that threshold, and improving drives the loop BETTER
+     than its stored baseline, where the window refuses and says the
+     baseline is stale -- which is the honest reading and a better thing
+     to show than a negative fouling figure; mdot_clean is the flow the baseline was taken at, and
+     n_flow the fitted exponent the correction uses. All three carry no
+     scatter, because a stored reference does not acquire any. */
   const BASE = {
+    UA_clean: 9725.0,
+    mdot_clean: 7.0,
+    n_flow: 0.6193,
+
     // scaleinfer + potinfer share the bulk temperature
     pH: 8.1, T_c: 29.0, calcium: 220.0, alkalinity: 180.0, tds: 900.0,
     // coolantinfer
@@ -3521,6 +3570,34 @@ function applyConfigFromHash(){
 */
 const PACKS = {
   tech: [
+    {name: "Semiconductor fab",
+     why: "a fab\u0027s process cooling is a data hall\u0027s, at tighter "
+        + "tolerance and far higher consequence: the chiller plant, the "
+        + "exchanger behind it, whether the run has lost flow area, "
+        + "whether particles in the loop will stay suspended or report "
+        + "to a surface, the two indices that say which way the water is "
+        + "turning, how fast metal is leaving the wall, what the "
+        + "distribution pressure wall has left, and whether the "
+        + "instruments agree. Every relation here is the one already in "
+        + "the library \u2014 nothing was added for this",
+     keys: ["powerinfer", "therminfer-conductance", "hydroinfer-blockage",
+            "potinfer", "scaleinfer", "coolantinfer", "corrinfer",
+            "structinfer", "sensorinfer"]},
+    {name: "Hydrogen plant, warm side",
+     why: "the cooling and feed-water side of an electrolyser plant, "
+        + "which is in range, and not the electrolyte, which is not. "
+        + "Stack cooling and its fouling against a clean baseline, flow "
+        + "area, plant efficiency, feed-water scaling and corrosivity, "
+        + "the rate metal is leaving the cooling circuit, and the "
+        + "pressure wall. Two things are deliberately absent: the "
+        + "biocidal control potential, whose pH range stops at 11 where "
+        + "alkaline electrolyte sits near 14, and any reading of "
+        + "hydrogen embrittlement \u2014 the pressure wall here is "
+        + "scored against a declared allowable stress, and embrittlement "
+        + "is what changes that allowable",
+     keys: ["powerinfer", "therminfer-conductance", "therminfer-fouling",
+            "hydroinfer-blockage", "scaleinfer", "coolantinfer",
+            "corrinfer", "structinfer", "sensorinfer"]},
     {name: "DCIM core",
      why: "what a data hall actually asks: how efficiently the plant is "
         + "making cold, what the exchanger is doing, whether the run has "
