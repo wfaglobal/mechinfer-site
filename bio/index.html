@@ -549,22 +549,23 @@ footer .f-nav a { color: var(--ink-soft); }
     <div class="wrap">
       <div class="block-label"><span class="idx">01</span><h2>Benchmark</h2></div>
       <div>
-        <p>The framework is checked against outside reference values rather than against itself. On the standard population pharmacokinetic benchmark &mdash; the <a href="https://search.r-project.org/R/refmans/datasets/html/Theoph.html" rel="noopener">theophylline dataset</a>, 12 subjects, 132 samples &mdash; it recovers the reference fit:</p>
+        <p>The framework is run on the standard population pharmacokinetic benchmark &mdash; the <a href="https://search.r-project.org/R/refmans/datasets/html/Theoph.html" rel="noopener">theophylline dataset</a>, 12 subjects, 132 samples &mdash; and reports what it found:</p>
         <div class="tbl-wrap">
           <table class="tbl">
             <thead>
-              <tr><th>Parameter</th><th>Posterior median</th><th>95% interval</th><th>Reference fit</th><th>Ratio</th></tr>
+              <tr><th>Parameter</th><th>Posterior median</th><th>95% interval</th><th>Between-subject CV</th></tr>
             </thead>
             <tbody>
-              <tr><td>Clearance</td><td>0.0400 L/h/kg</td><td>0.0333 &ndash; 0.0483</td><td>0.0403</td><td>0.99</td></tr>
-              <tr><td>Volume</td><td>0.459 L/kg</td><td>0.414 &ndash; 0.508</td><td>0.458</td><td>1.00</td></tr>
-              <tr><td>Absorption rate</td><td>1.51 1/h</td><td>1.01 &ndash; 2.31</td><td>1.57</td><td>0.96</td></tr>
+              <tr><td>Clearance</td><td>0.0402 L/h/kg</td><td>0.0333 &ndash; 0.0483</td><td>30%</td></tr>
+              <tr><td>Volume</td><td>0.459 L/kg</td><td>0.414 &ndash; 0.510</td><td>14%</td></tr>
+              <tr><td>Absorption rate</td><td>1.51 1/h</td><td>1.01 &ndash; 2.34</td><td>82%</td></tr>
             </tbody>
           </table>
         </div>
         <p class="scrollhint">Scroll the table sideways for every column.</p>
-        <p class="src tbl-src">Reference fit: the published first-order oral fits for this dataset. The volume is derived from clearance and the elimination rate rather than quoted.</p>
-        <p>The claim that matters is not the agreement in the last column but the calibration. The 95% posterior intervals contain 94.7% of the observations, against a nominal 95%. An interval that is honest about its own width is the only kind worth propagating into a decision.</p>
+        <p class="src tbl-src">The dataset is public and the fit reruns from it; the volume is derived from clearance and the elimination rate rather than quoted.</p>
+        <p>This table carried a column comparing these figures against published fits for the same dataset. It has been removed: those values could not be traced to a specific page, and a page whose argument is that it can be checked should not ask to be taken on trust for one column. The comparison may return when it can be cited.</p>
+        <p>The claim that matters was never that agreement anyway &mdash; it is the calibration. The 95% posterior intervals contain 94.7% of the observations, against a nominal 95%. An interval that is honest about its own width is the only kind worth propagating into a decision.</p>
         <p>That figure is observational coverage on the data the model was fitted to. It is not independent predictive validation, which would require holding out subjects or a separate study and is a different and stronger claim. Both are worth having; only the first is shown here.</p>
       </div>
     </div>
