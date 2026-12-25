@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DCIM Core Board</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="A nine-panel status board for data-hall cooling: figure, range, quality and the biggest unknown for each check, with the reasoning behind an info toggle.">
+<meta name="description" content="A nine-panel status board for data-hall cooling at three levels of detail: dashboard, succinct and detailed.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -25,7 +25,7 @@ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-view="succinct">
 <div class="wrap">
 
 <style>
@@ -40,7 +40,7 @@ margin:0 0 .7rem;color:var(--navy)}
 <p class="eyebrow"><a href="/demo/">&larr; Demonstration</a> &middot; Data hall &middot; cooling</p>
 <h1>What the nine checks found</h1>
 <p class="headline">8 answered &middot; 1 unanswerable</p>
-<p class="sub">One panel per check. Recorded runs from 2026-12-25 &mdash; nothing was computed when you opened this page.</p>
+<p class="sub">One panel per check. Recorded runs from 2026-12-25 &mdash; nothing was computed when you opened this page. A panel that cannot answer shows no figure at any level of detail.</p>
 
 <style>
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
@@ -76,20 +76,31 @@ padding-top:.75rem;border-top:1px solid var(--rule)}
 text-transform:none;letter-spacing:0;font-weight:400}
 </style>
 <style>
-.toggle{display:inline-flex;align-items:center;gap:.5rem;font-size:.84rem;color:var(--ink-soft);
-border:1px solid var(--rule);background:var(--panel);padding:.42rem .8rem;cursor:pointer;
-font-family:inherit;margin:0 0 1.3rem}
-.toggle:hover{border-color:var(--teal);color:var(--ink)}
-.toggle b{font-weight:600;color:var(--teal)}
+.views{display:inline-flex;border:1px solid var(--rule);margin:0 0 1.4rem}
+.views button{font-family:inherit;font-size:.82rem;color:var(--ink-soft);background:var(--paper);
+border:0;border-right:1px solid var(--rule);padding:.45rem .95rem;cursor:pointer}
+.views button:last-child{border-right:0}
+.views button:hover{color:var(--ink);background:var(--panel)}
+.views button[aria-pressed="true"]{background:var(--navy);color:var(--paper);font-weight:500}
 .info{display:none;border-top:1px solid var(--rule);margin-top:.85rem;padding-top:.7rem}
-[data-info="on"] .info{display:block}
+[data-view="detail"] .info{display:block}
+[data-view="dashboard"] .facts,
+[data-view="dashboard"] .todo{display:none}
+[data-view="dashboard"] .card{padding-bottom:1.15rem}
+[data-view="dashboard"] .big{margin-bottom:0}
+[data-view="dashboard"] .big span{font-size:2.5rem}
+[data-view="dashboard"] .s-range .big span{font-size:1.5rem}
+[data-view="dashboard"] .board{gap:.9rem}
 .info p{margin:0 0 .55rem;font-size:.8rem;line-height:1.5;color:var(--ink-soft)}
 .info p:last-child{margin-bottom:0}
 .info b{color:var(--ink);font-weight:600}
 .info .src{font-family:var(--data);font-size:.68rem;color:var(--ink-faint)}
 </style>
-<button class="toggle" id="info-toggle" aria-pressed="false">
-  <b>&#9432;</b> <span id="info-label">Show the reasoning</span></button>
+<div class="views" role="group" aria-label="Level of detail">
+  <button data-view="dashboard">Dashboard</button>
+  <button data-view="succinct" aria-pressed="true">Succinct</button>
+  <button data-view="detail">Detailed</button>
+</div>
 <div class="board">
   <article class="card s-ok">
     <div class="status"><span class="dot"></span>Answered
@@ -291,13 +302,17 @@ A panel that cannot answer says so instead of showing a figure, which is the poi
 </div>
 
 <script>
-const t = document.getElementById('info-toggle'), l = document.getElementById('info-label');
-t.addEventListener('click', () => {
-  const on = document.body.dataset.info !== 'on';
-  document.body.dataset.info = on ? 'on' : 'off';
-  t.setAttribute('aria-pressed', String(on));
-  l.textContent = on ? 'Hide the reasoning' : 'Show the reasoning';
-});
+const btns = [...document.querySelectorAll('.views button')];
+function setView(v) {
+  document.body.dataset.view = v;
+  btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  try { localStorage.setItem('mi-board-view', v); } catch (e) {}
+}
+btns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+let start = 'succinct';
+try { const v = localStorage.getItem('mi-board-view');
+       if (['dashboard','succinct','detail'].includes(v)) start = v; } catch (e) {}
+setView(start);
 </script>
 </body>
 </html>
