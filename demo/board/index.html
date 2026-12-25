@@ -106,9 +106,52 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.8rem;padding
 .help .next span{font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;
 color:var(--ink-faint);font-weight:600;display:block}
 .help .next em{font-style:normal;display:block;color:var(--ink-faint);font-size:.7rem;margin-top:.2rem}
+.figure.bound .val{font-size:1.2rem;letter-spacing:-.01em}
+.figure.bound{align-items:baseline}
+.help .next span{font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;
+color:var(--ink-faint);font-weight:600;display:block}
+.help details{margin-top:.6rem}
+.help summary{font-size:.72rem;color:var(--teal);cursor:pointer;list-style:none;
+border-bottom:1px solid transparent}
+.help summary::-webkit-details-marker{display:none}
+.help summary::before{content:"+ ";font-family:var(--data)}
+details[open] summary::before{content:"2 "}
+.help summary:hover{border-bottom-color:currentColor}
+.help details p{margin:.5rem 0 0;font-size:.73rem;line-height:1.5;color:var(--ink-soft)}
+.help details .prov-q{color:var(--ink-faint);font-size:.7rem}
 .card footer{display:flex;flex-wrap:wrap;gap:.3rem .7rem;font-family:var(--data);font-size:.63rem;
 color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding:.55rem 0 .9rem}
 </style>
+<style>
+.summary{border:1px solid var(--rule);background:var(--panel);padding:1rem 1.1rem;margin:0 0 1.4rem}
+.summary h2{font-family:var(--body);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+color:var(--ink-faint);font-weight:600;margin:0 0 .75rem}
+.sfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.9rem 1.6rem}
+.sfact b{display:block;font-family:var(--data);font-size:1.15rem;font-weight:500;color:var(--ink);
+font-variant-numeric:tabular-nums;line-height:1.2}
+.sfact span{display:block;font-size:.73rem;color:var(--ink-soft);margin-top:.15rem;line-height:1.4}
+.scaveat{margin:.9rem 0 0;padding-top:.75rem;border-top:1px solid var(--rule);
+font-size:.73rem;line-height:1.5;color:var(--ink-faint)}
+</style>
+<section class="summary">
+  <h2>What the nine windows say together</h2>
+  <div class="sfacts">
+    <div class="sfact"><b>8 estimates, 1 bound</b><span>of nine specifications &mdash; one window
+      reports a range only and is not an estimate</span></div>
+    <div class="sfact"><b>6 by evidence, 3 by precision</b><span>what holds the MIQ down, counted across the
+      board: the same limit repeating is a property of the records, not of one window</span></div>
+    <div class="sfact"><b>MIQ 12.7</b><span>the lowest on the
+      board, at coolantinfer &mdash; the window to read first, and the one least able
+      to carry a decision</span></div>
+    <div class="sfact"><b>8 of 9</b><span>limited by a representative input rather
+      than an instrument: for these, a better sensor cannot narrow the answer</span></div>
+  </div>
+  <p class="scaveat">These nine runs come from nine separate bundled records, so this is a
+  summary of what the board displays and not a diagnosis of one facility. Reading them as
+  one plant would assert a dependency the records do not support &mdash; connecting
+  mechanisms across a pack is a stage the engine has not reached.</p>
+</section>
+
 <div class="board">
   <article class="card">
     <header>
@@ -117,25 +160,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>PowerInfer — cooling plant coefficient of performance</h3>
     <p class="what">the coefficient of performance from the loop&#x27;s own heat balance, and what fraction of the thermodynamically available performance it reaches</p>
-    <div class="figure">
-      <span class="val">5.10</span>
-      <span class="unit"></span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>3.30 &ndash; 6.91 </b></div>
+    <div class="figure"><span class="val">5.10</span><span class="unit"></span></div><div class="ival"><span>90% interval</span><b>3.30 &ndash; 6.91 </b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>35.3</b>
         <em>limited by precision</em></div>
-      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:62%"></i></div><div class="c-val">62</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:35%"></i></div><div class="c-val bind">35</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:62%"></i></div><div class="c-val">62</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:35%"></i></div><div class="c-val bind">35</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>T_return</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Ordinary for a chilled-water plant. Track it against the same conditions over time rather than against a benchmark; a fall at constant lift and load is the signal worth acting on.</p>
-      <p class="why">a COP compared across facilities mostly compares their climates and setpoints</p>
-      <p class="next"><span>Next measurement</span> a better T_return reading
-        <em>41% of the variance is T_return; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent T_return</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>a COP compared across facilities mostly compares their climates and setpoints</p>
+        <p>the width here is representative rather than instrument: T_return moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 41% of the variance is T_return (representative)</p>
+      </details>
     </div>
     <footer><span>powerinfer_hall.csv</span><span>48 rows</span>
       <span>deterministic</span></footer>
@@ -147,25 +190,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>ThermInfer — measured loop conductance</h3>
     <p class="what">the overall conductance of a liquid-cooling exchanger at the flow it was running, from both sides directly rather than from a fit</p>
-    <div class="figure">
-      <span class="val">18,763</span>
-      <span class="unit">W/K</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>17,145 &ndash; 20,380 W/K</b></div>
+    <div class="figure"><span class="val">18,763</span><span class="unit">W/K</span></div><div class="ival"><span>90% interval</span><b>17,145 &ndash; 20,380 W/K</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>51.1</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:58%"></i></div><div class="c-val">58</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:58%"></i></div><div class="c-val">58</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>T_h_out</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Read this as the conductance at the flow in the record and nowhere else. UA rises with hot-side flow, so a sizing, retrofit or pump-change case built on this figure is reading something the record does not contain. Run the sampled specification across a swept flow for that question.</p>
-      <p class="why">the relation is exact at the operating point and says nothing whatever about any other operating point</p>
-      <p class="next"><span>Next measurement</span> a better T_h_out reading
-        <em>66% of the variance is T_h_out; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent T_h_out</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the relation is exact at the operating point and says nothing whatever about any other operating point</p>
+        <p>the width here is representative rather than instrument: T_h_out moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 66% of the variance is T_h_out (representative)</p>
+      </details>
     </div>
     <footer><span>therminfer_loop.csv</span><span>24 rows</span>
       <span>deterministic</span></footer>
@@ -177,25 +220,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>HydroInfer — measured line blockage</h3>
     <p class="what">how much flow area a run has lost against its drawing, from a pressure drop and a flow the loop already meters</p>
-    <div class="figure">
-      <span class="val">19.95</span>
-      <span class="unit">% of flow area lost</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>14.32 &ndash; 25.59 % of flow area lost</b></div>
+    <div class="figure"><span class="val">19.95</span><span class="unit">% of flow area lost</span></div><div class="ival"><span>90% interval</span><b>14.32 &ndash; 25.59 % of flow area lost</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>51.1</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:89%"></i></div><div class="c-val">89</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:89%"></i></div><div class="c-val">89</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>Q</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Read it as lost flow area at the flow the record ran, and act on the trend rather than the level: a loop commissioned with this reading has a baseline, and the number that matters afterwards is how far it has moved. Pair it with the pump curve to turn area into the head the pump is now making.</p>
-      <p class="why">roughness and lost area arrive together in a smooth-pipe correlation, so the level carries the pipe&#x27;s finish as well as its fouling while the trend does not</p>
-      <p class="next"><span>Next measurement</span> a better Q reading
-        <em>55% of the variance is Q; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent Q</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>roughness and lost area arrive together in a smooth-pipe correlation, so the level carries the pipe&#x27;s finish as well as its fouling while the trend does not</p>
+        <p>the width here is representative rather than instrument: Q moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 55% of the variance is Q (representative)</p>
+      </details>
     </div>
     <footer><span>hydroinfer_run.csv</span><span>24 rows</span>
       <span>deterministic</span></footer>
@@ -207,25 +250,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>RackInfer — rack inlet headroom</h3>
     <p class="what">how much of a rack&#x27;s allowed inlet rise is already in use, against a limit the operator declares rather than one this infers</p>
-    <div class="figure">
-      <span class="val">0.5362</span>
-      <span class="unit">fraction of allowed inlet rise</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>0.4043 &ndash; 0.668 fraction of allowed inlet rise</b></div>
+    <div class="figure"><span class="val">0.5362</span><span class="unit">fraction of allowed inlet rise</span></div><div class="ival"><span>90% interval</span><b>0.4043 &ndash; 0.668 fraction of allowed inlet rise</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>40.0</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:40%"></i></div><div class="c-val bind">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:76%"></i></div><div class="c-val">76</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:40%"></i></div><div class="c-val bind">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:76%"></i></div><div class="c-val">76</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>T_inlet</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">No rack-level thermal action indicated. If this rack is a candidate for added load, run the capacity specification against the same record rather than reading headroom as capacity.</p>
-      <p class="why">the utilisation is determined and inside the allowance, so the open question is how much may be added, which is a different quantity with a different scope condition</p>
-      <p class="next"><span>Next measurement</span> a better T_inlet reading
-        <em>82% of the variance is T_inlet; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent T_inlet</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the utilisation is determined and inside the allowance, so the open question is how much may be added, which is a different quantity with a different scope condition</p>
+        <p>the width here is representative rather than instrument: T_inlet moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 82% of the variance is T_inlet (representative)</p>
+      </details>
     </div>
     <footer><span>rackinfer_hall.csv</span><span>12 rows</span>
       <span>deterministic</span></footer>
@@ -237,25 +280,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>RackInfer — safe added load</h3>
     <p class="what">the most IT load that could be added to a rack before its inlet reaches the declared limit, if recirculation held while it was added — a ceiling whose error runs optimistic, not a plan</p>
-    <div class="figure">
-      <span class="val">7.66</span>
-      <span class="unit">kW</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>3.47 &ndash; 11.85 kW</b></div>
+    <div class="figure"><span class="val">7.66</span><span class="unit">kW</span></div><div class="ival"><span>90% interval</span><b>3.47 &ndash; 11.85 kW</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>36.5</b>
         <em>limited by precision</em></div>
-      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:40%"></i></div><div class="c-val">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:36%"></i></div><div class="c-val bind">36</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:40%"></i></div><div class="c-val">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:36%"></i></div><div class="c-val bind">36</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>T_inlet</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Treat this as a ceiling, not a plan. Add load in steps, and after the first step re-read the inlet and recompute: if the inlet rose by more than the step predicted, recirculation worsened under load and the remaining ceiling is lower than this figure. Size the first step at a fraction of the figure, not at the figure.</p>
-      <p class="why">the derivation holds the recirculation fraction fixed while load is added, and recirculation generally worsens with load, so the error runs in the optimistic direction every time</p>
-      <p class="next"><span>Next measurement</span> a better T_inlet reading
-        <em>77% of the variance is T_inlet; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent T_inlet</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the derivation holds the recirculation fraction fixed while load is added, and recirculation generally worsens with load, so the error runs in the optimistic direction every time</p>
+        <p>the width here is representative rather than instrument: T_inlet moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 77% of the variance is T_inlet (representative)</p>
+      </details>
     </div>
     <footer><span>rackinfer_hall.csv</span><span>12 rows</span>
       <span>deterministic</span></footer>
@@ -267,25 +310,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>CorrInfer — uniform corrosion rate</h3>
     <p class="what">how fast metal is leaving the wall, from a polarisation measurement the loop already takes, and whether a uniform rate is still the answer</p>
-    <div class="figure">
-      <span class="val">0.0444</span>
-      <span class="unit">mm/yr</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>0.0372 &ndash; 0.0516 mm/yr</b></div>
+    <div class="figure"><span class="val">0.0444</span><span class="unit">mm/yr</span></div><div class="ival"><span>90% interval</span><b>0.0372 &ndash; 0.0516 mm/yr</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>51.1</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:51%"></i></div><div class="c-val bind">51</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>R_p</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Read it against the usual bands: under 0.025 mm/yr is excellent control, 0.025 to 0.125 good, 0.125 to 0.25 moderate, and above 0.25 severe. Act on a trend across readings rather than on one figure, because treatment moves this within days and a single value cannot tell a dosing change from a probe that was just cleaned.</p>
-      <p class="why">the relation is exact given the Stern-Geary constant, so a measured B and a compensated probe leave the instrument as the only width</p>
-      <p class="next"><span>Next measurement</span> a better R_p reading
-        <em>100% of the variance is R_p; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent R_p</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the relation is exact given the Stern-Geary constant, so a measured B and a compensated probe leave the instrument as the only width</p>
+        <p>the width here is representative rather than instrument: R_p moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 100% of the variance is R_p (representative)</p>
+      </details>
     </div>
     <footer><span>corrinfer_loop.csv</span><span>24 rows</span>
       <span>deterministic</span></footer>
@@ -297,25 +340,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>ScaleInfer — facility water scaling tendency</h3>
     <p class="what">the Langelier saturation index, whether its sign is determined, and how much of the answer is the gap between the sample point and the exchanger surface</p>
-    <div class="figure">
-      <span class="val">0.8252</span>
-      <span class="unit">index</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>0.2616 &ndash; 1.39 index</b></div>
+    <div class="figure"><span class="val">0.8252</span><span class="unit">index</span></div><div class="ival"><span>90% interval</span><b>0.2616 &ndash; 1.39 index</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>40.0</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:40%"></i></div><div class="c-val bind">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:89%"></i></div><div class="c-val">89</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:40%"></i></div><div class="c-val bind">40</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:89%"></i></div><div class="c-val">89</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>pH</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Treat as scaling. Dose antiscalant, or increase blowdown to bring the cycles down, and inspect the hottest surfaces first.</p>
-      <p class="why">the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt</p>
-      <p class="next"><span>Next measurement</span> a better pH reading
-        <em>77% of the variance is pH; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent pH</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt</p>
+        <p>the width here is representative rather than instrument: pH moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 77% of the variance is pH (representative)</p>
+      </details>
     </div>
     <footer><span>scaleinfer_tower.csv</span><span>12 rows</span>
       <span>deterministic</span></footer>
@@ -327,25 +370,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>CoolantInfer — facility water corrosivity</h3>
     <p class="what">the Larson-Skold ratio and which side of the protective and aggressive bands it falls, and what it would take to obtain a rate, which these inputs cannot give</p>
-    <div class="figure">
-      <span class="val">5.41</span>
-      <span class="unit">ratio</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>3.84 &ndash; 6.98 ratio</b></div>
+    <div class="figure bound"><span class="val">3.84 &ndash; 6.98</span><span class="unit">ratio</span></div><div class="ival"><span>bounded, not estimated</span><b>midpoint 5.41 is not the answer</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>12.7</b>
         <em>limited by precision</em></div>
-      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:34%"></i></div><div class="c-val">34</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:13%"></i></div><div class="c-val bind">13</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab">Evidence</div><div class="c-track"><i style="width:34%"></i></div><div class="c-val">34</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab bind">Precision</div><div class="c-track bind"><i style="width:13%"></i></div><div class="c-val bind">13</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>alkalinity</b>
       <em>representative</em></div>
     <div class="help">
       <p class="do">Read the band rather than the figure. If the whole interval sits above 1.2, act as for aggressive water; if it straddles a band edge, take a second sample before changing treatment.</p>
-      <p class="why">the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose</p>
-      <p class="next"><span>Next measurement</span> a better alkalinity reading
-        <em>91% of the variance is alkalinity; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</em></p>
+      <p class="next"><span>Next &mdash; representative</span>
+        a record over conditions that represent alkalinity</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose</p>
+        <p>the width here is representative rather than instrument: alkalinity moved over the record, so a better sensor cannot remove it. Hold the condition steadier, or record at the operating point the answer is for.</p>
+        <p class="prov-q">reported as a bound: MIQ 13 is below the floor of 20, and precision is what caps it</p>
+      </details>
     </div>
     <footer><span>coolantinfer_cycled.csv</span><span>8 rows</span>
       <span>deterministic</span></footer>
@@ -357,25 +400,25 @@ color:var(--ink-faint);border-top:1px solid var(--rule);margin-top:.9rem;padding
     </header>
     <h3>SensorInfer — instrument closure on a metered loop</h3>
     <p class="what">the energy-balance closure error as a temperature-equivalent offset, and the sensors it is consistent with — a loop, never a named sensor</p>
-    <div class="figure">
-      <span class="val">1.24</span>
-      <span class="unit">K</span>
-    </div>
-    <div class="ival"><span>90% interval</span><b>0.7928 &ndash; 1.68 K</b></div>
+    <div class="figure"><span class="val">1.24</span><span class="unit">K</span></div><div class="ival"><span>90% interval</span><b>0.7928 &ndash; 1.68 K</b></div>
     <div class="miq">
       <div class="miq-head"><span>MIQ</span><b>62.3</b>
         <em>limited by evidence</em></div>
-      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:62%"></i></div><div class="c-val bind">62</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:68%"></i></div><div class="c-val">68</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
-      <p class="fitnote">Fit is not scored: a deterministic relation leaves no residual, so it is excluded from the composite rather than counted as perfect.</p>
+      <div class="comps"><div class="c-lab bind">Evidence</div><div class="c-track bind"><i style="width:62%"></i></div><div class="c-val bind">62</div><div class="c-lab">Envelope</div><div class="c-track"><i style="width:100%"></i></div><div class="c-val">100</div><div class="c-lab">Precision</div><div class="c-track"><i style="width:68%"></i></div><div class="c-val">68</div><div class="c-lab">Fit</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div><div class="c-lab">Freshness</div><div class="c-track"><i style="width:0"></i></div><div class="c-val na">—</div></div>
+      <p class="fitnote">Fit and Freshness are not scored here: a deterministic relation leaves no residual to fit, and a replayed record has no age to measure. Both are excluded from the composite rather than counted as perfect.</p>
     </div>
     <div class="dom"><span>Dominant input</span>
       <b>mdot_c</b>
       <em>instrument</em></div>
     <div class="help">
       <p class="do">Treat the loop&#x27;s instruments as suspect before acting on anything inferred from them. Check the six readings against a reference; the closure error says a loop is wrong, not which sensor, so a second constraint is needed to name one.</p>
-      <p class="why">an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently</p>
-      <p class="next"><span>Next measurement</span> a better mdot_c reading
-        <em>23% of the variance is mdot_c; improving anything else moves little</em></p>
+      <p class="next"><span>Next &mdash; instrument</span>
+        a better mdot_c reading</p>
+      <details><summary>Reasoning and limitations</summary>
+        <p>an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently</p>
+        <p>23% of the variance is mdot_c; improving anything else moves little</p>
+        <p class="prov-q">evaluated at the record&#x27;s median condition; 23% of the variance is mdot_c (instrument)</p>
+      </details>
     </div>
     <footer><span>sensorinfer_offset.csv</span><span>48 rows</span>
       <span>deterministic</span></footer>
