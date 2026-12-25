@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DCIM Core Board</title>
+<title>MechInfer Boards</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="A nine-panel status board for data-hall cooling at three levels of detail: dashboard, succinct and detailed.">
+<meta name="description" content="MechInfer boards: sixteen application packs across infrastructure and life sciences, each a set of checks with figure, range, quality and action, at three levels of detail.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -18,9 +18,9 @@
 :root[data-theme="dark"]{--paper:#0E1620;--panel:#16202C;--ink:#E7EBF0;--ink-soft:#A8B3BF;
 --ink-faint:#73808D;--rule:#24303E;--navy:#C9D6EA;--teal:#6FB8BB;--amber:#D7A354;--grey:#8A96A3;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
-font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
-.wrap{max-width:78rem;margin:0 auto;padding-block:2.4rem 4rem;
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;
+line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:80rem;margin:0 auto;padding-block:2.2rem 4rem;
 padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,287 +32,221 @@ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(
 .eyebrow a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
 .eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--teal);
 font-weight:600;margin:0 0 .5rem}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,4.5vw,2.8rem);
-margin:0 0 .7rem;color:var(--navy)}
-.headline{font-size:1.08rem;color:var(--ink);margin:0 0 .5rem;max-width:48rem}
-.sub{font-size:.88rem;color:var(--ink-soft);margin:0 0 2rem;max-width:48rem}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,4.2vw,2.6rem);
+margin:0 0 .55rem;color:var(--navy)}
+.sub{font-size:.88rem;color:var(--ink-soft);margin:0 0 1.6rem;max-width:50rem}
 </style>
-<p class="eyebrow"><a href="/demo/">&larr; Demonstration</a> &middot; Data hall &middot; cooling</p>
-<h1>What the nine checks found</h1>
-<p class="headline">8 answered &middot; 1 unanswerable</p>
-<p class="sub">One panel per check. Recorded runs from 2026-12-25 &mdash; nothing was computed when you opened this page. A panel that cannot answer shows no figure at any level of detail.</p>
+<p class="eyebrow"><a href="/demo/">&larr; Demonstration</a> &middot; Mechanism-informed inference</p>
+<h1 id="pack-title">&nbsp;</h1>
+<p class="sub" id="pack-why">&nbsp;</p>
+
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin:0 0 1.5rem}
+.ctl label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+color:var(--ink-faint);font-weight:600;margin-bottom:.35rem}
+select{font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--paper);
+border:1px solid var(--rule);padding:.45rem .6rem;min-width:17rem;max-width:100%}
+select:focus-visible{outline:2px solid var(--teal);outline-offset:-1px}
+.views{display:inline-flex;border:1px solid var(--rule)}
+.views button{font-family:inherit;font-size:.82rem;color:var(--ink-soft);background:var(--paper);
+border:0;border-right:1px solid var(--rule);padding:.45rem .95rem;cursor:pointer}
+.views button:last-child{border-right:0}
+.views button:hover{color:var(--ink);background:var(--panel)}
+.views button[aria-pressed="true"]{background:var(--navy);color:var(--paper);font-weight:500}
+.tally{font-family:var(--data);font-size:.78rem;color:var(--ink-soft);padding-bottom:.5rem}
+</style>
+<div class="controls">
+  <div class="ctl"><label for="pack">Pack</label><select id="pack"></select></div>
+  <div class="ctl"><label for="viewrow">Detail</label>
+    <div class="views" id="viewrow" role="group" aria-label="Level of detail">
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="succinct" aria-pressed="true">Succinct</button>
+      <button data-view="detail">Detailed</button>
+    </div></div>
+  <div class="tally" id="tally"></div>
+</div>
 
 <style>
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
 @media (max-width:64rem){.board{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:42rem){.board{grid-template-columns:1fr}}
 .card{border:1px solid var(--rule);border-top:3px solid var(--teal);background:var(--paper);
-padding:1.1rem 1.15rem 1rem;display:flex;flex-direction:column;min-width:0}
+padding:1.05rem 1.1rem 1rem;display:flex;flex-direction:column;min-width:0}
 .card.s-range{border-top-color:var(--amber)}
-.card.s-cant{border-top-color:var(--grey)}
+.card.s-cant,.card.s-norecord{border-top-color:var(--grey)}
 .status{display:flex;align-items:center;gap:.4rem;font-size:.7rem;letter-spacing:.09em;
 text-transform:uppercase;font-weight:600;color:var(--teal);margin-bottom:.5rem}
 .s-range .status{color:var(--amber)}
-.s-cant .status{color:var(--grey)}
+.s-cant .status,.s-norecord .status{color:var(--grey)}
 .dot{width:.5rem;height:.5rem;border-radius:50%;background:currentColor;flex:none}
+.skey{font-family:var(--data);font-size:.66rem;color:var(--ink-faint);margin-left:auto;
+text-transform:none;letter-spacing:0;font-weight:400}
 .card h3{font-family:var(--body);font-weight:600;font-size:1rem;line-height:1.35;
-margin:0 0 .7rem;color:var(--ink)}
-.big{display:flex;align-items:baseline;gap:.35rem;margin:0 0 .6rem}
+margin:0 0 .65rem;color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:.35rem;margin:0 0 .85rem}
 .big span{font-family:var(--data);font-size:2rem;font-weight:500;line-height:1;
 font-variant-numeric:tabular-nums;color:var(--ink)}
-.s-range .big span{font-size:1.35rem}
-.s-cant .big span{color:var(--grey)}
+.s-range .big span{font-size:1.3rem}
+.s-cant .big span,.s-norecord .big span{color:var(--grey)}
 .big em{font-style:normal;font-family:var(--data);font-size:.8rem;color:var(--ink-soft)}
-.sline{margin:0 0 .6rem;font-size:.85rem;color:var(--ink-soft)}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem;margin:0 0 .85rem;
-font-size:.78rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.2rem .7rem;margin:0 0 .85rem;font-size:.78rem}
 .facts dt{color:var(--ink-faint)}
 .facts dd{margin:0;font-family:var(--data);font-size:.74rem;color:var(--ink-soft);
 font-variant-numeric:tabular-nums}
 .facts .kind{color:var(--ink-faint)}
 .todo{margin:0;font-size:.88rem;line-height:1.5;color:var(--ink);flex:1 1 auto;
 padding-top:.75rem;border-top:1px solid var(--rule)}
-.key{font-family:var(--data);font-size:.66rem;color:var(--ink-faint);margin-left:auto;
-text-transform:none;letter-spacing:0;font-weight:400}
-</style>
-<style>
-.views{display:inline-flex;border:1px solid var(--rule);margin:0 0 1.4rem}
-.views button{font-family:inherit;font-size:.82rem;color:var(--ink-soft);background:var(--paper);
-border:0;border-right:1px solid var(--rule);padding:.45rem .95rem;cursor:pointer}
-.views button:last-child{border-right:0}
-.views button:hover{color:var(--ink);background:var(--panel)}
-.views button[aria-pressed="true"]{background:var(--navy);color:var(--paper);font-weight:500}
 .info{display:none;border-top:1px solid var(--rule);margin-top:.85rem;padding-top:.7rem}
-[data-view="detail"] .info{display:block}
-[data-view="dashboard"] .facts,
-[data-view="dashboard"] .todo{display:none}
-[data-view="dashboard"] .card{padding-bottom:1.15rem}
-[data-view="dashboard"] .big{margin-bottom:0}
-[data-view="dashboard"] .big span{font-size:2.5rem}
-[data-view="dashboard"] .s-range .big span{font-size:1.5rem}
-[data-view="dashboard"] .board{gap:.9rem}
 .info p{margin:0 0 .55rem;font-size:.8rem;line-height:1.5;color:var(--ink-soft)}
 .info p:last-child{margin-bottom:0}
 .info b{color:var(--ink);font-weight:600}
 .info .src{font-family:var(--data);font-size:.68rem;color:var(--ink-faint)}
+[data-view="detail"] .info{display:block}
+[data-view="dashboard"] .facts,[data-view="dashboard"] .todo{display:none}
+[data-view="dashboard"] .big{margin-bottom:0}
+[data-view="dashboard"] .big span{font-size:2.4rem}
+[data-view="dashboard"] .s-range .big span{font-size:1.45rem}
 </style>
-<div class="views" role="group" aria-label="Level of detail">
-  <button data-view="dashboard">Dashboard</button>
-  <button data-view="succinct" aria-pressed="true">Succinct</button>
-  <button data-view="detail">Detailed</button>
-</div>
-<div class="board">
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">powerinfer</span></div>
-    <h3>Cooling plant efficiency</h3>
-    <p class="big"><span>5.10</span><em>COP</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>3.30 &ndash; 6.91</dd>
-      <dt>Quality</dt><dd>MIQ 35, limited by precision</dd>
-      <dt>Biggest unknown</dt><dd>T_return
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Ordinary for a chilled-water plant.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> a COP compared across facilities mostly compares their climates and setpoints</p>
-      <p><b>What T_return being representative means.</b>
-        41% of the variance is T_return; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better T_return reading</p>
-      <p class="src">powerinfer_hall.csv &middot; 48 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">therminfer-conductance</span></div>
-    <h3>Heat exchanger performance</h3>
-    <p class="big"><span>18,763</span><em>W/K</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>17,145 &ndash; 20,380</dd>
-      <dt>Quality</dt><dd>MIQ 51, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>T_h_out
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Read this as the conductance at the flow in the record and nowhere else.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the relation is exact at the operating point and says nothing whatever about any other operating point</p>
-      <p><b>What T_h_out being representative means.</b>
-        66% of the variance is T_h_out; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better T_h_out reading</p>
-      <p class="src">therminfer_loop.csv &middot; 24 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">hydroinfer-blockage</span></div>
-    <h3>Pipe flow area lost</h3>
-    <p class="big"><span>20.0</span><em>%</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>14.3 &ndash; 25.6</dd>
-      <dt>Quality</dt><dd>MIQ 51, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>Q
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Read it as lost flow area at the flow the record ran, and act on the trend rather than the level: a loop commissioned with this reading has a baseline, and the number that matters afterwards is how far it has moved.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> roughness and lost area arrive together in a smooth-pipe correlation, so the level carries the pipe&#x27;s finish as well as its fouling while the trend does not</p>
-      <p><b>What Q being representative means.</b>
-        55% of the variance is Q; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better Q reading</p>
-      <p class="src">hydroinfer_run.csv &middot; 24 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">rackinfer-headroom</span></div>
-    <h3>Rack temperature allowance used</h3>
-    <p class="big"><span>0.536</span><em></em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>0.404 &ndash; 0.668</dd>
-      <dt>Quality</dt><dd>MIQ 40, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>T_inlet
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">No rack-level thermal action indicated.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the utilisation is determined and inside the allowance, so the open question is how much may be added, which is a different quantity with a different scope condition</p>
-      <p><b>What T_inlet being representative means.</b>
-        82% of the variance is T_inlet; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better T_inlet reading</p>
-      <p class="src">rackinfer_hall.csv &middot; 12 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">rackinfer-capacity</span></div>
-    <h3>Load this rack could still take</h3>
-    <p class="big"><span>7.66</span><em>kW</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>3.47 &ndash; 11.8</dd>
-      <dt>Quality</dt><dd>MIQ 36, limited by precision</dd>
-      <dt>Biggest unknown</dt><dd>T_inlet
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Treat this as a ceiling, not a plan.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the derivation holds the recirculation fraction fixed while load is added, and recirculation generally worsens with load, so the error runs in the optimistic direction every time</p>
-      <p><b>What T_inlet being representative means.</b>
-        77% of the variance is T_inlet; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better T_inlet reading</p>
-      <p class="src">rackinfer_hall.csv &middot; 12 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">corrinfer</span></div>
-    <h3>How fast metal is corroding</h3>
-    <p class="big"><span>0.044</span><em>mm/yr</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>0.037 &ndash; 0.052</dd>
-      <dt>Quality</dt><dd>MIQ 51, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>R_p
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Read it against the usual bands: under 0.025 mm/yr is excellent control, 0.025 to 0.125 good, 0.125 to 0.25 moderate, and above 0.25 severe.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the relation is exact given the Stern-Geary constant, so a measured B and a compensated probe leave the instrument as the only width</p>
-      <p><b>What R_p being representative means.</b>
-        100% of the variance is R_p; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better R_p reading</p>
-      <p class="src">corrinfer_loop.csv &middot; 24 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">scaleinfer</span></div>
-    <h3>Will the water scale or corrode</h3>
-    <p class="big"><span>0.825</span><em></em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>0.262 &ndash; 1.39</dd>
-      <dt>Quality</dt><dd>MIQ 40, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>pH
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Treat as scaling.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt</p>
-      <p><b>What pH being representative means.</b>
-        77% of the variance is pH; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better pH reading</p>
-      <p class="src">scaleinfer_tower.csv &middot; 12 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-cant">
-    <div class="status"><span class="dot"></span>Can&#x27;t tell
-      <span class="key">coolantinfer</span></div>
-    <h3>How aggressive the water is</h3>
-    <p class="big"><span>&mdash;</span><em></em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>3.84 &ndash; 6.98</dd>
-      <dt>Quality</dt><dd>MIQ 13, limited by precision</dd>
-      <dt>Biggest unknown</dt><dd>alkalinity
-        <span class="kind">representative</span></dd>
-    </dl>
-    <p class="todo">Read the band rather than the figure.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose</p>
-      <p><b>What alkalinity being representative means.</b>
-        91% of the variance is alkalinity; improving anything else moves little — and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record</p>
-      <p><b>To improve it.</b> a better alkalinity reading</p>
-      <p class="src">coolantinfer_cycled.csv &middot; 8 rows &middot; deterministic</p>
-    </div>
-  </article>
-  <article class="card s-ok">
-    <div class="status"><span class="dot"></span>Answered
-      <span class="key">sensorinfer</span></div>
-    <h3>Do the instruments agree</h3>
-    <p class="big"><span>1.24</span><em>K</em></p>
-    <dl class="facts">
-      <dt>90% range</dt><dd>0.793 &ndash; 1.68</dd>
-      <dt>Quality</dt><dd>MIQ 62, limited by evidence</dd>
-      <dt>Biggest unknown</dt><dd>mdot_c
-        <span class="kind">instrument</span></dd>
-    </dl>
-    <p class="todo">Treat the loop&#x27;s instruments as suspect before acting on anything inferred from them.</p>
-    <div class="info">
-      <p><b>Why this figure.</b> an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently</p>
-      <p><b>What mdot_c being instrument means.</b>
-        23% of the variance is mdot_c; improving anything else moves little</p>
-      <p><b>To improve it.</b> a better mdot_c reading</p>
-      <p class="src">sensorinfer_offset.csv &middot; 48 rows &middot; deterministic</p>
-    </div>
-  </article>
-</div>
+<div class="board" id="board"></div>
 
 <style>
-.legend{display:flex;flex-wrap:wrap;gap:1.4rem;margin:2rem 0 0;padding-top:1.2rem;
-border-top:1px solid var(--rule);font-size:.84rem;color:var(--ink-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:1.3rem;margin:2rem 0 0;padding-top:1.2rem;
+border-top:1px solid var(--rule);font-size:.82rem;color:var(--ink-soft)}
 .legend div{display:flex;align-items:center;gap:.45rem}
 .legend i{width:1.4rem;height:3px;flex:none}
-.foot{margin:1.4rem 0 0;font-size:.82rem;line-height:1.6;color:var(--ink-faint);max-width:48rem}
+.foot{margin:1.3rem 0 0;font-size:.8rem;line-height:1.6;color:var(--ink-faint);max-width:50rem}
 </style>
 <div class="legend">
   <div><i style="background:var(--teal)"></i> Answered &mdash; a figure the evidence supports</div>
-  <div><i style="background:var(--amber)"></i> Range only &mdash; the evidence bounds it, no more</div>
-  <div><i style="background:var(--grey)"></i> Can't tell &mdash; not enough evidence to answer</div>
+  <div><i style="background:var(--amber)"></i> Range only &mdash; bounded, no more</div>
+  <div><i style="background:var(--grey)"></i> No answer &mdash; too little evidence, or no record</div>
 </div>
-<p class="foot">Nine separate records, so this is nine checks rather than one facility.
-A panel that cannot answer says so instead of showing a figure, which is the point of it.</p>
+<p class="foot" id="foot"></p>
 
 </div>
 
 <script>
+const D = {"captured":"2026-12-25","packs":{"tech":[{"name":"Semiconductor fab","keys":["powerinfer","therminfer-conductance","hydroinfer-blockage","potinfer","scaleinfer","coolantinfer","corrinfer","structinfer","sensorinfer"]},{"name":"Hydrogen plant, warm side","keys":["powerinfer","therminfer-conductance","therminfer-fouling","hydroinfer-blockage","scaleinfer","coolantinfer","corrinfer","structinfer","sensorinfer"]},{"name":"DCIM core","keys":["powerinfer","therminfer-conductance","hydroinfer-blockage","rackinfer-headroom","rackinfer-capacity","corrinfer","scaleinfer","coolantinfer","sensorinfer"]},{"name":"Water, and what it is doing","keys":["redoxinfer","potinfer","corrinfer","scaleinfer","coolantinfer","structinfer","sensorinfer"]},{"name":"Liquid-cooled hall","keys":["powerinfer","therminfer-conductance","hydroinfer-blockage","corrinfer","redoxinfer","structinfer","rackinfer-headroom","rackinfer-capacity","sensorinfer"]},{"name":"Data hall cooling","keys":["sensorinfer","powerinfer","therminfer-conductance"]},{"name":"Data hall, end to end","keys":["sensorinfer","powerinfer","therminfer-conductance","therminfer","scaleinfer","coolantinfer","rackinfer-headroom","rackinfer-capacity"]},{"name":"Rack headroom","keys":["rackinfer-headroom","rackinfer-capacity"]},{"name":"Condenser water","keys":["scaleinfer","coolantinfer"]},{"name":"Commissioning a loop","keys":["therminfer-conductance","therminfer","sensorinfer"]}],"bio":[{"name":"From the incubation to the clinic","keys":["clearinfer","doseinfer","layerinfer"]},{"name":"Will a better assay help?","keys":["clearinfer","bindinfer-displacement"]},{"name":"Compound screening","keys":["bindinfer-inhibition","bindinfer-saturation","bindinfer-displacement"]},{"name":"Is that number a constant?","keys":["bindinfer-displacement","bindinfer-saturation"]},{"name":"Dose selection","keys":["doseinfer","transinfer","layerinfer"]},{"name":"Reading a stacked model","keys":["layerinfer","transinfer","bindinfer-inhibition"]}]},"specs":{"bindinfer-displacement":{"name":"Binding strength, as a constant","unit":"nM","quantity":"inhibition_constant","value":4.799214838416023,"lo":3.471370952130644,"hi":6.127058724701402,"units":"nM","verdict":"estimate","miq":22.3,"binding":"evidence","dominant":"ic50_nM","dominant_kind":"representative","todo":"Use the constant, not the IC50, for anything compared across assays: selectivity ratios, series progression, potency carried into a model.","because":"the conversion is exact for competitive displacement at equilibrium, and both of its inputs were supplied with the record","next_what":"a better ic50_nM reading","next_why":"84% of the variance is ic50_nM; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"bindinfer_displacement.csv","n_rows":4,"kind":"deterministic","others":0},"bindinfer-inhibition":{"name":"Inhibition","unit":"","state":"norecord","why":"No bundled record for this specification, so the demonstration has nothing to replay for it."},"bindinfer-saturation":{"name":"Saturation binding","unit":"signal","quantity":"B0","value":1205445.329867128,"lo":1117023.3863810876,"hi":1271917.6580710977,"units":"signal","verdict":"bound","miq":5.121475197315839,"binding":"evidence","dominant":null,"dominant_kind":null,"todo":"","because":"","next_what":"B0: more independent groups, not more rows within the groups already there","next_why":"evidence is the binding component at 5 of 100","record":"rbd_saturation.csv","n_rows":4,"kind":"sampler","others":2},"clearinfer":{"name":"Predicted hepatic clearance","unit":"mL/min/kg","quantity":"hepatic_clearance","value":7.726547268113437,"lo":6.505840027991891,"hi":8.947254508234984,"units":"mL/min/kg","verdict":"estimate","miq":22.3,"binding":"evidence","dominant":"fu","dominant_kind":"representative","todo":"Use the prediction, and read the extraction ratio beside it: it is the share of the answer the compound supplied.","because":"sensitivity to the measured intrinsic clearance is exactly one minus the extraction ratio, so the extraction ratio says how much of the prediction the assay determined","next_what":"a better fu reading","next_why":"63% of the variance is fu; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"clearinfer_ivive.csv","n_rows":4,"kind":"deterministic","others":0},"coolantinfer":{"name":"How aggressive the water is","unit":"","quantity":"larson_skold","value":5.410618617577739,"lo":3.837269762665017,"hi":6.983967472490461,"units":"ratio","verdict":"bound","miq":12.7,"binding":"precision","dominant":"alkalinity","dominant_kind":"representative","todo":"Read the band rather than the figure.","because":"the ratio is imprecise here, but a decision only needs to know which side of a band it falls, and sometimes the interval settles that even when the value is loose","next_what":"a better alkalinity reading","next_why":"91% of the variance is alkalinity; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"coolantinfer_cycled.csv","n_rows":8,"kind":"deterministic","others":0},"corrinfer":{"name":"How fast metal is corroding","unit":"mm/yr","quantity":"corrosion_rate","value":0.044434437012336465,"lo":0.037220328599447586,"hi":0.051648545425225345,"units":"mm/yr","verdict":"estimate","miq":51.1,"binding":"evidence","dominant":"R_p","dominant_kind":"representative","todo":"Read it against the usual bands: under 0.025 mm/yr is excellent control, 0.025 to 0.125 good, 0.125 to 0.25 moderate, and above 0.25 severe.","because":"the relation is exact given the Stern-Geary constant, so a measured B and a compensated probe leave the instrument as the only width","next_what":"a better R_p reading","next_why":"100% of the variance is R_p; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"corrinfer_loop.csv","n_rows":24,"kind":"deterministic","others":0},"doseinfer":{"name":"Population clearance","unit":"L/h/kg","quantity":"CL","value":0.039884068957095974,"lo":0.03182425617994009,"hi":0.04801957076072919,"units":"L/h/kg","verdict":"estimate","miq":68.78359394287948,"binding":"evidence","dominant":null,"dominant_kind":null,"todo":"","because":"","next_what":"Ka: more observations per group","next_why":"this is an estimate; precision is what caps it, at 47 of 100","record":"theoph.csv","n_rows":132,"kind":"sampler","others":2},"hydroinfer-blockage":{"name":"Pipe flow area lost","unit":"%","quantity":"blockage","value":19.95425681246723,"lo":14.321977550392448,"hi":25.58653607454201,"units":"% of flow area lost","verdict":"estimate","miq":51.1,"binding":"evidence","dominant":"Q","dominant_kind":"representative","todo":"Read it as lost flow area at the flow the record ran, and act on the trend rather than the level: a loop commissioned with this reading has a baseline, and the number that matters afterwards is how far it has moved.","because":"roughness and lost area arrive together in a smooth-pipe correlation, so the level carries the pipe's finish as well as its fouling while the trend does not","next_what":"a better Q reading","next_why":"55% of the variance is Q; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"hydroinfer_run.csv","n_rows":24,"kind":"deterministic","others":0},"layerinfer":{"name":"What reached the target layer","unit":"% of applied","quantity":"upstream_transmission","value":24.0715109573241,"lo":21.52190958925879,"hi":26.62111232538941,"units":"% of applied","verdict":"estimate","miq":28.8,"binding":"evidence","dominant":"ic50_composite","dominant_kind":"representative","todo":"Read the target-alone arm as the potency and the attenuation as a property of the stack, not of the compound.","because":"both arms are measured on the same applied axis, so the attenuation is a ratio of two fitted IC50 values and carries no assumed constant","next_what":"a better ic50_composite reading","next_why":"52% of the variance is ic50_composite; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"layerinfer_stack.csv","n_rows":6,"kind":"deterministic","others":0},"potinfer":{"name":"Will particles stay suspended","unit":"mV","quantity":"zeta","value":28.05845050163027,"lo":17.44693959176971,"hi":38.66996141149083,"units":"mV","verdict":"estimate","miq":37.7,"binding":"precision","dominant":"dP","dominant_kind":"representative","todo":"Read it as a magnitude at the bulk conductivity this record ran, and not at another.","because":"the surface term's share of the return current depends on the bulk conductivity, so a zeta quoted at another conductivity is an extrapolation through the nuisance this specification exists to separate","next_what":"a better dP reading","next_why":"50% of the variance is dP; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"potinfer_tower.csv","n_rows":24,"kind":"deterministic","others":0},"powerinfer":{"name":"Cooling plant efficiency","unit":"COP","quantity":"COP","value":5.101774613908673,"lo":3.29755969100598,"hi":6.905989536811366,"units":"dimensionless","verdict":"estimate","miq":35.3,"binding":"precision","dominant":"T_return","dominant_kind":"representative","todo":"Ordinary for a chilled-water plant.","because":"a COP compared across facilities mostly compares their climates and setpoints","next_what":"a better T_return reading","next_why":"41% of the variance is T_return; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"powerinfer_hall.csv","n_rows":48,"kind":"deterministic","others":0},"rackinfer-capacity":{"name":"Load this rack could still take","unit":"kW","quantity":"added_load","value":7.655952380952388,"lo":3.465574003095739,"hi":11.846330758809037,"units":"kW","verdict":"estimate","miq":36.5,"binding":"precision","dominant":"T_inlet","dominant_kind":"representative","todo":"Treat this as a ceiling, not a plan.","because":"the derivation holds the recirculation fraction fixed while load is added, and recirculation generally worsens with load, so the error runs in the optimistic direction every time","next_what":"a better T_inlet reading","next_why":"77% of the variance is T_inlet; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"rackinfer_hall.csv","n_rows":12,"kind":"deterministic","others":0},"rackinfer-headroom":{"name":"Rack temperature allowance used","unit":"","quantity":"utilisation","value":0.5361702127659572,"lo":0.4043252219713212,"hi":0.6680152035605933,"units":"fraction of allowed inlet rise","verdict":"estimate","miq":40.0,"binding":"evidence","dominant":"T_inlet","dominant_kind":"representative","todo":"No rack-level thermal action indicated.","because":"the utilisation is determined and inside the allowance, so the open question is how much may be added, which is a different quantity with a different scope condition","next_what":"a better T_inlet reading","next_why":"82% of the variance is T_inlet; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"rackinfer_hall.csv","n_rows":12,"kind":"deterministic","others":0},"redoxinfer":{"name":"Biocide control potential","unit":"mV","quantity":"control_potential","value":903.879525,"lo":876.6439660779623,"hi":931.1150839220376,"units":"mV vs SHE at pH 7","verdict":"estimate","miq":51.1,"binding":"evidence","dominant":"ORP_mV","dominant_kind":"representative","todo":"Control on this figure rather than on the raw millivolts, and check the hypochlorous fraction beside it: a loop held in the band at pH 8.5 is dosing mostly hypochlorite, which is the weak species, and the potential will not tell you that on its own.","because":"the reading is a mixed potential: it tracks the programme well and corresponds to no concentration, and the thermodynamic conversion is wrong by nine orders of magnitude","next_what":"a better ORP_mV reading","next_why":"91% of the variance is ORP_mV; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"redoxinfer_tower.csv","n_rows":24,"kind":"deterministic","others":0},"scaleinfer":{"name":"Will the water scale or corrode","unit":"","quantity":"LSI","value":0.8251610608584263,"lo":0.261637642719308,"hi":1.3886844789975448,"units":"index","verdict":"estimate","miq":40.0,"binding":"evidence","dominant":"pH","dominant_kind":"representative","todo":"Treat as scaling.","because":"the index is clear of the neither-nor band, so the sign is determined and the direction is not in doubt","next_what":"a better pH reading","next_why":"77% of the variance is pH; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"scaleinfer_tower.csv","n_rows":12,"kind":"deterministic","others":0},"sensorinfer":{"name":"Do the instruments agree","unit":"K","quantity":"closure_offset","value":1.2356553749141759,"lo":0.7927741866398843,"hi":1.6785365631884674,"units":"K","verdict":"estimate","miq":62.3,"binding":"evidence","dominant":"mdot_c","dominant_kind":"instrument","todo":"Treat the loop's instruments as suspect before acting on anything inferred from them.","because":"an offset of this size is larger than instrument error and persists across the record, and every conductance or duty computed from these sensors inherits it silently","next_what":"a better mdot_c reading","next_why":"23% of the variance is mdot_c; improving anything else moves little","record":"sensorinfer_offset.csv","n_rows":48,"kind":"deterministic","others":0},"structinfer":{"name":"Pressure wall allowance used","unit":"","quantity":"utilisation","value":0.11261418107110563,"lo":0.099040096931058,"hi":0.12618826521115326,"units":"fraction of allowable","verdict":"estimate","miq":35.4,"binding":"evidence","dominant":"t_wall","dominant_kind":"representative","todo":"No pressure-integrity action indicated.","because":"the utilisation is determined and well inside the allowable, so the open question is the trend and the trend needs a second reading at the same place","next_what":"a better t_wall reading","next_why":"79% of the variance is t_wall; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"structinfer_line.csv","n_rows":9,"kind":"deterministic","others":0},"therminfer":{"name":"Conductance at an untested flow","unit":"K/W","quantity":"R_far","value":null,"lo":null,"hi":null,"units":"K/W","verdict":"not estimable","miq":20.0,"binding":"evidence","dominant":null,"dominant_kind":null,"todo":"","because":"","next_what":"R_far is not separately identifiable: it enters only as the series sum R_far + 1/(a\u00b7mdot_h^n), which is 1/UA. Sweep the hot-side flow. Only the hot side enters the conductance \u2014 UA = 1/(R_far + 1/(a\u00b7mdot_h^n)) \u2014 so a hot-side sweep moves 1/(a\u00b7mdot_h^n) against a fixed R_far and separates the two. The cold-side flow enters the effectiveness, setting how much duty a given UA delivers, but not the split of UA into its parts, so sweeping it changes the duty and resolves nothing: a cold-side sweep leaves the pair as badly conditioned as no sweep at all, while a hot-side sweep conditions it well. R_far lumps the wall and the cold-side film into one constant. Splitting it in two would make a cold-side record worth something; this specification does not split it, so such a record is not worth asking a plant for.","next_why":"a refusal is not improved by more of the same measurement","record":"therminfer_swept.csv","n_rows":80,"kind":"sampler","others":5},"therminfer-conductance":{"name":"Heat exchanger performance","unit":"W/K","quantity":"conductance","value":18762.537030211934,"lo":17144.98948043592,"hi":20380.084579987946,"units":"W/K","verdict":"estimate","miq":51.1,"binding":"evidence","dominant":"T_h_out","dominant_kind":"representative","todo":"Read this as the conductance at the flow in the record and nowhere else.","because":"the relation is exact at the operating point and says nothing whatever about any other operating point","next_what":"a better T_h_out reading","next_why":"66% of the variance is T_h_out; improving anything else moves little \u2014 and it is representative, not instrument, so a better sensor will not help: the plant itself moved over this record","record":"therminfer_loop.csv","n_rows":24,"kind":"deterministic","others":0},"therminfer-fouling":{"name":"Duty lost to fouling","unit":"% of clean duty","quantity":"fouling_loss","value":19.469160890580117,"lo":9.532922308063172,"hi":29.405399473097063,"units":"% of clean duty lost","verdict":"estimate","miq":50.3,"binding":"precision","dominant":"UA_clean","dominant_kind":"instrument","todo":"Read it as duty lost since commissioning at the flow running now, and act on the trend: cleaning is scheduled against a rate of loss, not a level, and this specification monitored gives the rate.","because":"the figure is a difference between two measurements and is therefore a cleaner trend than it is a level","next_what":"a better UA_clean reading","next_why":"42% of the variance is UA_clean; improving anything else moves little","record":"therminfer_fouling.csv","n_rows":24,"kind":"deterministic","others":0},"transinfer":{"name":"Barrier transport","unit":"signal","quantity":"Smax","value":309.1103969693836,"lo":63.57663772108574,"hi":1261.0630071314474,"units":"signal","verdict":"bound","miq":3.254779517035273,"binding":"precision","dominant":null,"dominant_kind":null,"todo":"","because":"","next_what":"k: more observations per group","next_why":"precision is the binding component at 0 of 100","record":"ald_transport.csv","n_rows":24,"kind":"sampler","others":1}}};
+const board = document.getElementById('board');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fmt(v){
+  const a = Math.abs(v);
+  if (a >= 1000) return v.toLocaleString(undefined,{maximumFractionDigits:0});
+  if (a >= 10)   return v.toFixed(1);
+  if (a >= 1)    return v.toFixed(2);
+  if (a >= 0.01) return v.toFixed(3);
+  return v.toPrecision(3);
+}
+
+function panel(key){
+  const s = D.specs[key];
+  if (!s) return '';
+  let state, label, big, facts = '', todo = '', info = '';
+  if (s.state === 'norecord'){
+    state = 'norecord'; label = 'No record'; big = '&mdash;';
+    todo = esc(s.why);
+  } else if (s.miq < 20){
+    state = 'cant'; label = "Can't tell"; big = '&mdash;';
+    todo = 'The evidence here is too thin to answer. ' + esc(s.todo);
+  } else if (s.verdict === 'bound'){
+    state = 'range'; label = 'Range only';
+    big = fmt(s.lo) + '&ndash;' + fmt(s.hi);
+    todo = esc(s.todo);
+  } else {
+    state = 'ok'; label = 'Answered'; big = fmt(s.value); todo = esc(s.todo);
+  }
+  if (s.state !== 'norecord'){
+    const rng = s.lo == null ? '&mdash;' : fmt(s.lo) + ' &ndash; ' + fmt(s.hi);
+    facts = '<dl class="facts">'
+      + '<dt>90% range</dt><dd>' + rng + '</dd>'
+      + '<dt>Quality</dt><dd>MIQ ' + Math.round(s.miq) + ', limited by ' + esc(s.binding) + '</dd>'
+      + '<dt>Biggest unknown</dt><dd>' + esc(s.dominant)
+      + ' <span class="kind">' + esc(s.dominant_kind) + '</span></dd></dl>';
+    info = '<div class="info">'
+      + '<p><b>Why this figure.</b> ' + esc(s.because) + '</p>'
+      + '<p><b>To improve it.</b> ' + esc(s.next_what) + ' &mdash; ' + esc(s.next_why) + '</p>'
+      + (s.others ? '<p><b>Also in this specification.</b> ' + s.others
+                  + ' further quantit' + (s.others === 1 ? 'y' : 'ies')
+                  + ', not shown on the board.</p>' : '')
+      + '<p class="src">' + esc(s.record) + ' &middot; ' + s.n_rows + ' rows &middot; '
+      + esc(s.kind) + '</p></div>';
+  }
+  return '<article class="card s-' + state + '">'
+    + '<div class="status"><span class="dot"></span>' + label
+    + '<span class="skey">' + esc(key) + '</span></div>'
+    + '<h3>' + esc(s.name) + '</h3>'
+    + '<p class="big"><span>' + big + '</span>'
+    + (big === '&mdash;' ? '' : '<em>' + esc(s.unit) + '</em>') + '</p>'
+    + facts + '<p class="todo">' + todo + '</p>' + info + '</article>';
+}
+
+function show(div, idx){
+  const p = D.packs[div][idx];
+  document.getElementById('pack-title').textContent = p.name;
+  document.getElementById('pack-why').textContent =
+    p.keys.length + (p.keys.length === 1 ? ' specification' : ' specifications')
+    + ' chosen for one situation. Recorded runs from ' + D.captured
+    + '; nothing was computed when you opened this page.';
+  board.innerHTML = p.keys.map(panel).join('');
+  const n = {ok:0, range:0, cant:0, norecord:0};
+  p.keys.forEach(k => {
+    const s = D.specs[k];
+    if (!s) return;
+    if (s.state === 'norecord') n.norecord++;
+    else if (s.miq < 20) n.cant++;
+    else if (s.verdict === 'bound') n.range++;
+    else n.ok++;
+  });
+  const bits = [n.ok + ' answered'];
+  if (n.range) bits.push(n.range + ' bounded');
+  if (n.cant) bits.push(n.cant + ' unanswerable');
+  if (n.norecord) bits.push(n.norecord + ' with no record');
+  document.getElementById('tally').textContent = bits.join('  ·  ');
+  document.getElementById('foot').textContent =
+    'Each panel is a separate record, so this is ' + p.keys.length
+    + ' checks rather than one facility. A panel that cannot answer shows no figure '
+    + 'at any level of detail, which is the point of it.';
+  try { localStorage.setItem('mi-pack', div + '|' + idx); } catch (e) {}
+}
+
+const sel = document.getElementById('pack');
+const names = {tech: 'Infrastructure', bio: 'Life sciences'};
+Object.keys(D.packs).forEach(div => {
+  const g = document.createElement('optgroup');
+  g.label = names[div] || div;
+  D.packs[div].forEach((p, i) => {
+    const o = document.createElement('option');
+    o.value = div + '|' + i;
+    o.textContent = p.name + '  (' + p.keys.length + ')';
+    g.appendChild(o);
+  });
+  sel.appendChild(g);
+});
+sel.addEventListener('change', () => {
+  const [div, i] = sel.value.split('|');
+  show(div, Number(i));
+});
+
 const btns = [...document.querySelectorAll('.views button')];
-function setView(v) {
+function setView(v){
   document.body.dataset.view = v;
   btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   try { localStorage.setItem('mi-board-view', v); } catch (e) {}
 }
 btns.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-let start = 'succinct';
-try { const v = localStorage.getItem('mi-board-view');
-       if (['dashboard','succinct','detail'].includes(v)) start = v; } catch (e) {}
-setView(start);
+
+let view = 'succinct', start = 'tech|2';
+try {
+  const v = localStorage.getItem('mi-board-view');
+  if (['dashboard','succinct','detail'].includes(v)) view = v;
+  const p = localStorage.getItem('mi-pack');
+  if (p && D.packs[p.split('|')[0]] && D.packs[p.split('|')[0]][Number(p.split('|')[1])]) start = p;
+} catch (e) {}
+setView(view);
+sel.value = start;
+show(start.split('|')[0], Number(start.split('|')[1]));
 </script>
 </body>
 </html>
