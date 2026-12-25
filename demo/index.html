@@ -3580,6 +3580,7 @@ function applyConfigFromHash(){
   const c = decodeConfig(m[1]);
   if (!c) return false;
   state.picked = new Set(c.keys);
+  state.packName = c.packName || null;
   state.dash.order = c.keys.slice();
   state.dash.name = c.plant;
   state.dash.scenario = null; state.dash.src = null;
@@ -3784,6 +3785,7 @@ function saveSpace(){
   state.spaces[spaceKey()] = {
     session: state.session, lib: state.lib, records: state.records,
     runs: state.runs, tags: state.tags, picked: state.picked,
+    packName: state.packName,
     dash: state.dash, cameFrom: state.cameFrom,
   };
 }
@@ -3809,6 +3811,7 @@ async function enterDivision(route){
     if (!s) return;
     state.session = s; state.records = s.records || {};
     state.runs = {}; state.picked = new Set(); state.dash = freshDash();
+    state.packName = null;
     await loadLibrary();
     state.tags = new Set(allTags());
   }
@@ -3995,6 +3998,7 @@ function renderBoard(){
     b.addEventListener("click", ev=>{
       ev.stopPropagation();
       const k = b.dataset.pick;
+      state.packName = null;
       if (state.picked.has(k)) state.picked.delete(k);
       else if (state.picked.size >= MAX_WINDOWS){
         /* a dashboard is a thing someone reads at a glance; past a
@@ -4121,6 +4125,7 @@ document.addEventListener("click", e=>{
     const p = packsFor()[Number(pk.dataset.pack)];
     if (p){
       state.picked = new Set(p.keys.slice(0, MAX_WINDOWS));
+      state.packName = p.name;
       state.dash.order = [...state.picked];
       renderBoard();
       openDash();
@@ -4573,8 +4578,9 @@ function openDash(){
   const spec = dashKeys();
   dashWording();
   $("#dash-eyebrow").textContent =
-    `${state.session.library_label} \u00b7 ${spec.length} window${
-      spec.length===1?"":"s"}`;
+    `${state.session.library_label}${
+      state.packName ? " \u00b7 " + state.packName : ""} \u00b7 ${
+      spec.length} window${spec.length===1?"":"s"}`;
   const def = arms().find(s=>s.key===state.dash.name);
   $("#scen-note").textContent = def ? def.note : "";
   relabelArms();
