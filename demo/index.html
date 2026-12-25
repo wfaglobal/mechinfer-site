@@ -165,8 +165,22 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
 
 
 /* dashboard */
-.dash-bar{display:flex;align-items:center;gap:.5rem .8rem;flex-wrap:wrap;
+.dash-bar{display:flex;align-items:center;gap:.6rem 1.5rem;flex-wrap:wrap;
   margin:0 0 1.4rem}
+/* Three kinds of control were one row of eight identical chips, so the
+   action that drives the plant looked exactly like the one that changes
+   a colour. Driving the plant, taking the result away, and how it is
+   shown are now three clusters, and the view cluster sits apart. */
+.grp{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.grp-view{margin-left:auto;gap:.6rem}
+/* two classes, because the generic .chip rule is defined further down and
+   would otherwise win on source order and flatten this back to an outline */
+.chip.chip-primary{background:var(--navy);border-color:var(--navy);
+  color:var(--paper);font-weight:500}
+.chip.chip-primary:hover{background:var(--ink);border-color:var(--ink)}
+.chip.chip-primary[aria-pressed=true]{background:var(--teal);
+  border-color:var(--teal);color:var(--paper)}
+@media (max-width:52rem){.grp-view{margin-left:0}}
 .dash-note{font-size:.84rem;color:var(--ink-soft)}
 .d-strip{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.6rem;
   padding:.9rem 1.1rem;border:1px solid var(--rule);border-radius:2px;
@@ -661,17 +675,23 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
       <p class="scen-note" id="scen-note"></p>
     </div>
     <div class="dash-bar">
-      <button class="chip" id="dash-live">&#9654; Run live</button>
-      <button class="chip" id="dash-step">Step once</button>
-      <button class="chip" id="dash-refresh">&#8635; Refresh</button>
-      <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
-      <span class="pal" id="pal">
-        <button class="chip" data-pal="" aria-pressed="true">Slate</button>
-        <button class="chip" data-pal="forest" aria-pressed="false">Forest</button>
-        <button class="chip" data-pal="amber" aria-pressed="false">Amber</button>
+      <span class="grp" role="group" aria-label="Drive the plant">
+        <button class="chip chip-primary" id="dash-live">&#9654; Run live</button>
+        <button class="chip" id="dash-step">Step once</button>
+        <button class="chip" id="dash-refresh">&#8635; Refresh</button>
       </span>
-      <button class="chip" id="dash-report">Produce the assessment &rarr;</button>
-      <button class="chip" id="dash-share">&#128279; Copy this pack</button>
+      <span class="grp grp-out" role="group" aria-label="Take it away">
+        <button class="chip" id="dash-report">Produce the assessment &rarr;</button>
+        <button class="chip" id="dash-share">&#128279; Copy this pack</button>
+      </span>
+      <span class="grp grp-view" role="group" aria-label="How it is shown">
+        <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
+        <span class="pal" id="pal">
+          <button class="chip" data-pal="" aria-pressed="true">Slate</button>
+          <button class="chip" data-pal="forest" aria-pressed="false">Forest</button>
+          <button class="chip" data-pal="amber" aria-pressed="false">Amber</button>
+        </span>
+      </span>
       <span class="dash-note" id="dash-progress"></span>
     </div>
     <div id="dash-body"></div>
@@ -2853,7 +2873,8 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
       The vertical scale is the mechanism's own uncertainty, not the
       spread of whatever happened to be sampled. Autoscaling makes
       instrument noise fill the box and look like a trend; against the
-      95% interval, movement smaller than the error bar reads flat --
+      interval -- 90% from the deterministic path, 95% from the sampler,
+      each reading carrying its own -- movement smaller than the bar reads flat --
       which is what it is. A sparkline that dramatises noise is worse
       than no sparkline.
     */
@@ -2947,7 +2968,8 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
           <div class="d-sub">${
             withheld
               ? "withheld: this record cannot carry it"
-              : (iv ? `95% ${esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
+              : (iv ? `${reading.coverage ? Math.round(reading.coverage * 100) : 90}% ${
+                        esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
           }</div>${
             sched ? `<div class="d-sched">${
               reading.realEverySecs
