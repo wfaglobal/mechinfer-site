@@ -190,6 +190,20 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
 .d-strip-n{font-family:var(--display);font-size:1.5rem;color:var(--ink);
   margin-right:.35rem}
 .d-strip-src{margin-left:auto;color:var(--ink-faint);font-size:.8rem}
+/* The board was reading inside the 62rem text column, so nine windows sat
+   in 944px of a 1600px screen with a third of the width unused. A board is
+   looked at across a room, not read like prose: it breaks out of the column
+   and takes the screen, to a limit, while everything else stays as set. The
+   negative margin is symmetric, so the page never scrolls sideways. */
+#v-dash{--dash-w:min(100vw - 48px, 110rem);
+  width:var(--dash-w);
+  margin-inline:calc((62rem - var(--dash-w)) / 2)}
+@media (max-width:66rem){#v-dash{width:auto;margin-inline:0}}
+/* Three columns, not as many as fit. The extra width goes into the cards
+   rather than into more of them: nine windows read as three rows of three,
+   and a figure meant to be read across a room gets bigger on a bigger
+   screen instead of smaller. Narrow screens still pack by what fits. */
+@media (min-width:66rem){#v-dash .d-grid{grid-template-columns:repeat(3,1fr)}}
 .d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));
   gap:1rem}
 .d-card{border:1px solid var(--rule);border-radius:2px;background:var(--card);
