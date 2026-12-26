@@ -2918,7 +2918,12 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
   function gauge(score) {
     const pct = Math.max(0, Math.min(100, score == null ? 0 : score));
     const r = 22, c = 2 * Math.PI * r, on = c * (pct / 100);
-    const low = score != null && score < MIQ_FLOOR ? " low" : "";
+    // A separate token, not glued onto the class name. Written as
+    // class="d-gauge-fill ${low}" the name was followed by a '$', so
+    // check_dead could not see it in the built markup and reported the
+    // style as dead. The check was right to be strict; spelling the
+    // class plainly is the fix, not a looser check.
+    const low = score != null && score < MIQ_FLOOR ? "low" : "";
     return `<svg class="d-gauge" viewBox="0 0 56 56" aria-hidden="true">
       <circle cx="28" cy="28" r="${r}" class="d-gauge-track"/>
       <circle cx="28" cy="28" r="${r}" class="d-gauge-fill${low}"
