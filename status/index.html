@@ -1,248 +1,95 @@
+<!--mi-gated-->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MechInfer &mdash; overview (confidential)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MechInfer</title>
 <style>
-@page{size:A4;margin:14mm 15mm}
+:root{--ink:#15202E;--soft:#4A586B;--rule:#DDE0E2;--paper:#FBFBFA;
+  --teal:#2E7D82;--stop:#a3271b}
+@media(prefers-color-scheme:dark){:root{--ink:#E6EAEF;--soft:#A5B2C2;
+  --rule:#26323F;--paper:#0E1620;--teal:#67B3B6;--stop:#ef8878;
+  color-scheme:dark}}
 *{box-sizing:border-box}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;
-  font-size:9.4pt;line-height:1.5;color:#15202E;background:#fff}
-.page{page-break-after:always;padding:0 0 4mm}
-.page:last-child{page-break-after:auto}
-.rule{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;
-  color:#56657A;display:flex;gap:.8em;border-bottom:1px solid #DDE0E2;
-  padding-bottom:5pt;margin-bottom:14pt}
-.rule b{color:#a3271b;font-weight:600;letter-spacing:.16em}
-.rule span:last-child{margin-left:auto}
-h1{font-family:"Spectral",Georgia,serif;font-weight:400;font-size:25pt;
-  margin:0 0 2pt;letter-spacing:-.01em}
-.sub{font-family:"Spectral",Georgia,serif;font-size:11.5pt;color:#2E7D82;
-  margin:0 0 10pt}
-.lede{font-size:10.4pt;color:#2B3A4D;margin:0 0 16pt;max-width:46em}
-h2{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;color:#2E7D82;
-  font-weight:600;margin:16pt 0 6pt;border-top:1px solid #DDE0E2;
-  padding-top:8pt}
-h2:first-of-type{margin-top:0}
-h3{font-size:9.6pt;margin:8pt 0 1pt;color:#15202E}
-h3 .tag{font-weight:400;font-size:8.4pt;color:#56657A}
-td.m{width:15em}
-/* Two columns: the one-liners are short enough that a full-width table
-   row wasted most of its line, and the list ran a page longer than it
-   needed to. break-inside keeps a name with its line. */
-.mods{column-count:2;column-gap:16pt;margin-bottom:4pt}
-.mod{break-inside:avoid;margin:0 0 5pt;padding-left:6pt;
-  border-left:1.2pt solid #E7F0F0}
-.mod b{color:#15202E;font-size:8.4pt}
-.mod p{margin:0;font-size:8pt;line-height:1.42;color:#34435A}
-p{margin:0 0 7pt;color:#34435A}
-.cols{display:flex;gap:14pt}
-.cols>div{flex:1}
-.step b,.card b{display:block;color:#15202E;font-size:9.6pt;margin-bottom:2pt}
-.step{border-left:2px solid #2E7D82;padding-left:8pt}
-.step i{font-style:normal;font-size:7pt;letter-spacing:.14em;
-  text-transform:uppercase;color:#56657A;display:block;margin-bottom:3pt}
-table{border-collapse:collapse;width:100%;margin:3pt 0 6pt;font-size:8pt}
-th,td{text-align:left;padding:1.9pt 5pt;border-bottom:.6pt solid #DDE0E2;
-  vertical-align:top}
-th{font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#56657A;
-  font-weight:600}
-td.m{color:#15202E;font-weight:600;white-space:nowrap}
-td.n{font-family:"IBM Plex Mono",monospace;font-size:8pt;white-space:nowrap}
-td.w{color:#34435A}
-.kind{font-family:"IBM Plex Mono",monospace;font-size:6.8pt;color:#56657A}
-.lights{margin:2pt 0 8pt}
-.lt{display:flex;gap:7pt;align-items:baseline;margin-bottom:5pt}
-.lt i{flex:none;width:7pt;height:7pt;border-radius:50%;background:#1b6e4f}
-.lt.a i{background:#9a6a00}.lt.r i{background:#a3271b}
-.lt.g i{background:#fff;box-shadow:inset 0 0 0 1pt #56657A}
-.lt b{color:#15202E}
-.box{border:.8pt solid #DDE0E2;border-left:2.4pt solid #a3271b;
-  padding:8pt 10pt;margin:8pt 0;background:#FBFBFA}
-.box b{color:#15202E}
-.note{border:.8pt solid #DDE0E2;border-left:2.4pt solid #8694A7;
-  padding:8pt 10pt;margin:8pt 0;background:#FBFBFA;font-size:8.4pt}
-.foot{position:fixed;bottom:4mm;left:0;right:0;font-size:7pt;color:#56657A;
-  display:flex;border-top:.6pt solid #DDE0E2;padding-top:4pt}
-.foot span:last-child{margin-left:auto}
-.board{border:.8pt solid #2E7D82;border-left:2.4pt solid #2E7D82;
-  padding:8pt 10pt;margin:0 0 14pt;background:#F3F8F8}
-.board b{color:#15202E}
-.board p{margin:2pt 0 0}
-.board a{color:#1F5F63;font-weight:600}
-
-@media screen{
-  body{background:#F2F3F2;font-size:11.5pt;padding:18px 0 60px}
-  .page{background:#fff;max-width:50rem;margin:0 auto 18px;
-    padding:30px 38px 34px;border:1px solid #DDE0E2;border-radius:2px;
-    page-break-after:auto}
-  h1{font-size:30pt}
-  table{font-size:9.6pt}
-  .mod p{font-size:9.4pt}
-  .kind,.rule,th,.step i{font-size:8.2pt}
-  .lt i{width:9pt;height:9pt}
+body{margin:0;min-height:100vh;display:flex;align-items:center;
+  justify-content:center;background:var(--paper);color:var(--ink);
+  font:16px/1.6 "IBM Plex Sans",system-ui,-apple-system,sans-serif;padding:24px}
+.box{width:100%;max-width:26rem}
+h1{font-family:Georgia,serif;font-weight:400;font-size:1.5rem;margin:0 0 .3rem}
+p{color:var(--soft);font-size:.9rem;margin:0 0 1.2rem}
+label{display:block;font-size:.78rem;color:var(--soft);margin-bottom:.35rem}
+input{width:100%;padding:.7rem .8rem;font:inherit;color:var(--ink);
+  background:transparent;border:1px solid var(--rule);border-radius:2px}
+input:focus{outline:none;border-color:var(--teal)}
+button{margin-top:.8rem;width:100%;padding:.7rem;font:inherit;cursor:pointer;
+  background:var(--teal);color:#fff;border:0;border-radius:2px}
+button[disabled]{opacity:.6;cursor:default}
+.msg{margin-top:.7rem;font-size:.82rem;color:var(--stop);min-height:1.2em}
+.note{margin-top:1.4rem;font-size:.74rem;color:var(--soft)}
+</style></head>
+<body>
+<div class="box" id="gate">
+  <h1>MechInfer &mdash; where it stands</h1>
+  <p>An overview of what the engine does and what it can currently determine. Confidential.</p>
+  <form id="f" autocomplete="off">
+    <label for="p">Passphrase</label>
+    <input id="p" type="password" autocomplete="off" spellcheck="false"
+           autocapitalize="none" autocorrect="off">
+    <button id="b" type="submit">Open</button>
+  </form>
+  <div class="msg" id="m"></div>
+  <div class="note">MechInfer &middot; confidential. This page is
+    encrypted: its contents are not in the file without the
+    passphrase.</div>
+</div>
+<script>
+const P = {"v": 1, "iter": 600000, "iv": "UYZTKY6DG0Kr/dY9", "body": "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", "slots": [{"salt": "w8bm9GQEpJxE7PxIsLqAhg==", "iv": "bRlU/m1ZjaObXeQY", "key": "xVS37CE6W1aErcqf+w+hqe+v8pfhzLdMUEte1kIGRLqRLv4NA0P/68JaMFcWkqRc"}, {"salt": "BAnL/ddSypf6LsitLCCbAQ==", "iv": "reACmt0zAXyVuQ5N", "key": "7Wzt1cfiQ8q9wg2yYvWEAC4wakZHdpQrbizD4dt5LJE0CMd53FGoHcd8x2BPZ6MI"}]};
+const d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const f = document.getElementById('f'), m = document.getElementById('m'),
+      b = document.getElementById('b');
+async function open_(phrase){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(phrase),
+      'PBKDF2', false, ['deriveKey']);
+  for (const s of P.slots){
+    try {
+      const wrap = await crypto.subtle.deriveKey(
+        {name:'PBKDF2', salt:d(s.salt), iterations:P.iter, hash:'SHA-256'},
+        base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const raw = await crypto.subtle.decrypt(
+        {name:'AES-GCM', iv:d(s.iv)}, wrap, d(s.key));
+      const key = await crypto.subtle.importKey('raw', raw,
+        {name:'AES-GCM'}, false, ['decrypt']);
+      const body = await crypto.subtle.decrypt(
+        {name:'AES-GCM', iv:d(P.iv)}, key, d(P.body));
+      return new TextDecoder().decode(body);
+    } catch (e) { /* wrong slot: try the next */ }
+  }
+  return null;
 }
-@media print{ .page{border:0;padding:0;margin:0} }
-/* An advisor opens a shared link on a phone. The sheet is laid out in
-   points against A4 -- three-across columns, a two-column module list,
-   a 15em first table column -- none of which survives a 390px window,
-   and the page scrolled sideways before this block existed. */
-@media screen and (max-width:640px){
-  body{padding:10px 0 40px}
-  .page{padding:20px 18px 24px;margin:0 8px 12px;max-width:none}
-  h1{font-size:23pt}
-  .cols{display:block}
-  .cols>div{margin-bottom:12pt}
-  .mods{column-count:1}
-  td.m{width:auto}
-  /* nowrap is right on A4 and wrong at 390px: it held the five-column
-     validation table at 447px and scrolled the whole document
-     sideways. An interval may wrap on a phone. */
-  td.n,td.m,th{white-space:normal}
-  table,.mod p,p{font-size:10.5pt}
-  table{font-size:9.6pt}
-  th,td{padding:3pt 4pt}
-  /* The validation table cannot shrink below about 390px without
-     breaking numbers across lines, which would be worse than
-     scrolling. So the table scrolls inside itself and the document
-     does not: no column is dropped and no figure is hidden. */
-  table{display:block;overflow-x:auto;max-width:100%}
-  .rule{flex-wrap:wrap;gap:.4em 1em}
-  .rule span:last-child{margin-left:0}
-}
-</style></head><body>
-<div class="page">
-  <div class="rule"><b>Confidential</b><span>mechinfer.com</span>
-    <span>Status as of DEC 2026</span></div>
-  <h1>MechInfer</h1>
-  <p class="sub">Mechanism-informed inference and assessment</p>
-  <p class="lede">Infer what you cannot measure from what you can, with the
-  mechanism in the loop, the uncertainty carried through, and a refusal
-  available when the record does not support an answer. Originated and built
-  by WFA Global Investments as a venture studio company.</p>
-
-  <div class="board"><b>The working board</b>
-      <p>Every mechanism below, computing live and against recorded plant:
-      <a href="/demo/board/">mechinfer.com/demo/board</a>. Unlisted and
-      ungated &mdash; anyone given the address can open it.</p></div>
-  <h2>What it does</h2>
-  <div class="cols"><div class="step"><i>01 &middot; input</i><b>Measurements you already have</b><p>Sparse plasma samples; sensors metered away from where the question is. The record a plant or an assay already produces.</p></div><div class="step"><i>02 &middot; constraint</i><b>The declared mechanism</b><p>The physics, chemistry or biology linking what was measured to what is needed. Declared before fitting, and identifiability settled before fitting rather than discovered after.</p></div><div class="step"><i>03 &middot; output</i><b>A verdict, not a number</b><p>An estimate with an interval, a bound, or a refusal &mdash; plus a quality score, a standing against what the quantity can be, and the action each supports.</p></div></div>
-
-  <h2>Three questions, which can disagree</h2>
-  <p>Every answer carries all three, because they come apart. A reading can
-  be a clean, well-evidenced estimate of an impossible number.</p>
-  <div class="cols">
-    <div class="step"><i>the value</i><b>What is it?</b>
-      <p>A figure and an interval, or a bound, or a refusal.</p></div>
-    <div class="step"><i>the evidence</i><b>How good is it?</b>
-      <p>The quality score, and which component limits it.</p></div>
-    <div class="step"><i>the standing</i><b>Is it reasonable?</b>
-      <p>The value against what the quantity can physically be.</p></div>
-  </div>
-
-  <h2>One core, many mechanisms</h2>
-  <p>A module contributes a mechanism and nothing else. Inference,
-  uncertainty, scoring, the plausibility bands and the refusals all live in
-  the core, so no module can emit a bare number, and a new domain is a
-  specification rather than a rewrite. The generality test was an unrelated
-  decay mechanism run through the same core with no change to the core.</p>
-  <p>Modules marked <span class="kind">direct</span> evaluate a declared
-  relation and propagate uncertainty through it; <span class="kind">sampled</span>
-  modules explore a posterior. Each is listed overleaf with the question it
-  answers.</p>
-</div>
-<div class="page">
-  <div class="rule"><b>Confidential</b><span>MechInfer</span>
-    <span>Status as of DEC 2026</span></div>
-  <h2>The mechanisms, by division</h2>
-  <h3>Bio <span class="tag">binding, dose, transport and the mechanisms behind them</span></h3><div class="mods"><div class="mod"><b>BindInfer — inhibition</b> <span class="kind">sampled</span><p>IC50 and the Hill slope, the second of which is usually fixed at 1 and should not be</p></div><div class="mod"><b>BindInfer — saturation binding</b> <span class="kind">sampled</span><p>dissociation constant, maximum binding and background, with their correlations</p></div><div class="mod"><b>BindInfer — the inhibition constant</b> <span class="kind">direct</span><p>the constant behind a displacement IC50</p></div><div class="mod"><b>ClearInfer — hepatic clearance, and whether the assay reached it</b> <span class="kind">direct</span><p>the clearance a liver can achieve from an intrinsic clearance measured in vitro</p></div><div class="mod"><b>DoseInfer — population pharmacokinetics</b> <span class="kind">sampled</span><p>clearance, volume of distribution and absorption rate, with between-subject variability</p></div><div class="mod"><b>EpiInfer — transmission</b> <span class="kind">sampled</span><p>transmission rate, the reduction an intervention achieved, and the effective population</p></div><div class="mod"><b>LayerInfer — what the target layer actually saw</b> <span class="kind">direct</span><p>how much of the applied concentration reaches the target cells in a stacked…</p></div><div class="mod"><b>TransInfer — barrier transport</b> <span class="kind">sampled</span><p>the transport rate and the plateau it approaches, separately</p></div></div><h3>Tech <span class="tag">thermal, hydraulic, electrical and water-chemistry mechanisms in working plant</span></h3><div class="mods"><div class="mod"><b>CoolantInfer — facility water corrosivity</b> <span class="kind">direct</span><p>the Larson-Skold ratio and which side of the protective and aggressive bands it falls</p></div><div class="mod"><b>CorrInfer — uniform corrosion rate</b> <span class="kind">direct</span><p>how fast metal is leaving the wall, from a polarisation measurement the loop already takes</p></div><div class="mod"><b>GeoInfer — ground heat exchanger thermal response</b> <span class="kind">sampled</span><p>ground thermal conductivity, and whether the test separates borehole resistance from…</p></div><div class="mod"><b>HydroInfer — loop hydraulics from a pressure-flow record</b> <span class="kind">sampled</span><p>the bore the loop is behaving as, and the viscosity of what is in it</p></div><div class="mod"><b>HydroInfer — measured line blockage</b> <span class="kind">direct</span><p>how much flow area a run has lost against its drawing</p></div><div class="mod"><b>PotInfer — particle fouling tendency</b> <span class="kind">direct</span><p>whether suspended solids will stay suspended or settle out onto a surface</p></div><div class="mod"><b>PowerInfer — cooling plant coefficient of performance</b> <span class="kind">direct</span><p>the coefficient of performance from the loop&#x27;s own heat balance</p></div><div class="mod"><b>RackInfer — rack inlet headroom</b> <span class="kind">direct</span><p>how much of a rack&#x27;s allowed inlet rise is already in use</p></div><div class="mod"><b>RackInfer — safe added load</b> <span class="kind">direct</span><p>the most IT load that could be added to a rack before its inlet reaches the declared limit</p></div><div class="mod"><b>RedoxInfer — biocidal control potential</b> <span class="kind">direct</span><p>the oxidising potential a biocide programme is controlled on</p></div><div class="mod"><b>ScaleInfer — facility water scaling tendency</b> <span class="kind">direct</span><p>the Langelier saturation index, whether its sign is determined</p></div><div class="mod"><b>SensorInfer — instrument closure on a metered loop</b> <span class="kind">direct</span><p>the energy-balance closure error as a temperature-equivalent offset</p></div><div class="mod"><b>StructInfer — pressure wall utilisation</b> <span class="kind">direct</span><p>how much of the allowable stress a measured wall is carrying</p></div><div class="mod"><b>ThermInfer — conductance at a flow not yet run</b> <span class="kind">sampled</span><p>how the conductance would behave at a flow the loop has not run</p></div><div class="mod"><b>ThermInfer — fouling against a clean baseline</b> <span class="kind">direct</span><p>how much of its clean duty an exchanger has lost</p></div><div class="mod"><b>ThermInfer — measured loop conductance</b> <span class="kind">direct</span><p>the overall conductance of a liquid-cooling exchanger at the flow it was running</p></div></div>
-</div>
-
-<div class="page">
-  <div class="rule"><b>Confidential</b><span>MechInfer</span>
-    <span>Status as of DEC 2026</span></div>
-
-  <h2>The quality score</h2>
-  <p>Scored out of a hundred, and the composite is the <b>lowest</b> of the
-  components rather than the average: one strong number cannot hide a weak
-  one. The component that produced the composite is named on every result.
-  A pack whose composite falls below 20 does not load at all.</p>
-  <table><tbody><tr><td class="m">Evidence</td><td class="w">how much the record determines the answer, rather than the answer being carried by what was assumed</td></tr><tr><td class="m">Envelope</td><td class="w">whether the condition asked about is inside the range the relation is declared to hold over</td></tr><tr><td class="m">Precision</td><td class="w">the reported interval against the width that would be worth acting on</td></tr><tr><td class="m">Fit</td><td class="w">whether the mechanism reproduces what was observed; unscored, never a pass, where no observations were supplied</td></tr><tr><td class="m">Freshness</td><td class="w">the age of the calibration against the policy for it</td></tr></tbody></table>
-
-  <h2>Whether the number is reasonable</h2>
-  <div class="box"><b>Why this exists.</b> A specific heat supplied in
-  kJ/(kg&nbsp;K) rather than J/(kg&nbsp;K) returned a coefficient of
-  performance of 5101, reported as a clean estimate. Every input sat inside
-  its declared range, the relation ran, and the interval was narrow. No
-  quality component could have caught it, because the evidence was sound and
-  the number was absurd.</div>
-  <p>Each quantity declares two ranges in its own units. The outer bound
-  follows from what the quantity <i>is</i> wherever such a bound exists
-  &mdash; a percentage of something lost cannot exceed all of it, a clearance
-  cannot exceed the blood flow delivering drug to the organ, no plant beats
-  Carnot. The usual range reuses the thresholds the module already declares
-  its actions against, so the band and the operator's agreed actions cannot
-  drift apart.</p>
-  <div class="lights"><div class="lt "><i></i><div><b>Green &mdash; inside the usual range</b> &mdash; A working example of this quantity is normally found here.</div></div><div class="lt a"><i></i><div><b>Amber &mdash; possible, but unusual</b> &mdash; The reading may well be real: a plant in trouble is still a plant, and the readings worth acting on are often the unusual ones.</div></div><div class="lt r"><i></i><div><b>Red &mdash; outside what the quantity can be</b> &mdash; The fault is in the measurement, the units or the relation. The number is not a finding about the plant at all.</div></div><div class="lt g"><i></i><div><b>Grey &mdash; no range to check against</b> &mdash; A raw instrument signal is of order a million counts on one reader and a thousand on another. The abstention is declared, with its reason, rather than a band being invented.</div></div></div>
-  <p style="font-size:8.4pt">Every quantity the engine reports declares one of the two: a range it is checked against, or a stated reason why no scale-free range exists. A build is refused if any quantity declares neither, and a check drives the engine and the browser over the same values to make sure both place a reading identically.</p>
-
-  <h2>A refusal is a result</h2>
-  <p>Where the record cannot answer, the engine says so instead of returning
-  a number. The action attached to a refusal is never &ldquo;do
-  nothing&rdquo;: it is the measurement that would support a decision, which
-  is a smaller and cheaper thing than the decision itself.</p>
-</div>
-
-<div class="page">
-  <div class="rule"><b>Confidential</b><span>MechInfer</span>
-    <span>Status as of DEC 2026</span></div>
-
-  <h2>Worked module &mdash; DoseInfer</h2>
-  <p>One-compartment population pharmacokinetics with first-order oral
-  absorption, on Theophylline (12 subjects, 132 observations).</p>
-  <table>
-  <thead><tr><th>Parameter</th><th>MechInfer</th><th>95% interval</th>
-  <th>Quoted</th><th>Between-subject CV</th></tr></thead>
-  <tbody><tr><td class="m">CL</td><td class="n">0.04018</td><td class="n">0.03332 to 0.0483</td><td class="n">0.0403</td><td class="n">30%</td></tr><tr><td class="m">V</td><td class="n">0.459</td><td class="n">0.4137 to 0.5097</td><td class="n">0.458</td><td class="n">14%</td></tr><tr><td class="m">Ka</td><td class="n">1.511</td><td class="n">1.007 to 2.342</td><td class="n">1.57</td><td class="n">82%</td></tr></tbody></table>
-  <div class="note"><b>On the quoted column.</b> Those figures are recorded
-  in the repository as <span class="kind">quoted_unverified</span>: taken
-  from the literature and not yet checked against a primary record. They are
-  shown for orientation and this is not presented as a validated agreement.
-  An earlier version of this overview printed a different set of figures
-  under the heading &ldquo;NONMEM &mdash; published reference
-  estimates&rdquo;, which neither matched the repository nor had been
-  verified. Verification against the primary source is an open item.</div>
-
-  <h2>Diagnostics</h2>
-  <div class="cols">
-    <div class="step"><i>convergence</i><b>R-hat 1.007</b>
-      <p>Minimum effective sample size 1006. Convergence passed.</p></div>
-    <div class="step"><i>posterior predictive</i><b>94.7% coverage</b>
-      <p>Of a nominal 95%. Root mean square error 0.638.</p></div>
-    <div class="step"><i>quality</i><b>MIQ 68.8</b>
-      <p>Limited by evidence. The score names its own weak point.</p></div>
-  </div>
-
-  <h2>Where it stands</h2>
-  <div class="cols">
-    <div class="step"><i>built</i><b>The core, and both divisions</b>
-      <p>Mechanisms across Life Sciences and Physical Sciences, each with
-      declared bands, actions and refusals. A demonstration board computes
-      them live and against recorded plant.</p></div>
-    <div class="step"><i>in progress</i><b>Deployment and verification</b>
-      <p>The engine onto its own instance behind sign-in and role-based
-      access. The quoted pharmacokinetic figures verified against a primary
-      record.</p></div>
-    <div class="step"><i>next</i><b>Licensed data, and KnowGence</b>
-      <p>TransInfer on licensed barrier-transport data. KnowGence shares the
-      document skeleton, not the inference engine.</p></div>
-  </div>
-
-  <div class="note">The quality score names its own weak points and the
-  standing flags its own impossible answers. That is the product: not that
-  the engine is always right, but that it says when it is not.</div>
-</div>
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  b.disabled = true; m.style.color = 'var(--soft)'; m.textContent = 'Opening\u2026';
+  let html = null;
+  try { html = await open_(document.getElementById('p').value); }
+  catch (err) { html = null; }
+  if (!html){
+    b.disabled = false; m.style.color = 'var(--stop)';
+    m.textContent = 'That passphrase does not open this page.';
+    return;
+  }
+  try { sessionStorage.setItem("mi-gate", document.getElementById('p').value); }
+  catch (e) {}
+  document.open(); document.write(html); document.close();
+});
+// Carried for the session only, so moving between pages in the same tier
+// does not ask again. Never localStorage: a shared machine would keep it.
+(async () => {
+  let saved = null;
+  try { saved = sessionStorage.getItem("mi-gate"); } catch (e) {}
+  if (!saved) return;
+  const html = await open_(saved);
+  if (html){ document.open(); document.write(html); document.close(); }
+})();
+</script>
 </body></html>
