@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MechInfer &mdash; overview (confidential)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+@page{size:A4;margin:14mm 15mm}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:9.4pt;line-height:1.5;color:#15202E;background:#fff}
+.page{page-break-after:always;padding:0 0 4mm}
+.page:last-child{page-break-after:auto}
+.rule{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;
+  color:#56657A;display:flex;gap:.8em;border-bottom:1px solid #DDE0E2;
+  padding-bottom:5pt;margin-bottom:14pt}
+.rule b{color:#a3271b;font-weight:600;letter-spacing:.16em}
+.rule span:last-child{margin-left:auto}
+h1{font-family:"Spectral",Georgia,serif;font-weight:400;font-size:25pt;
+  margin:0 0 2pt;letter-spacing:-.01em}
+.sub{font-family:"Spectral",Georgia,serif;font-size:11.5pt;color:#2E7D82;
+  margin:0 0 10pt}
+.lede{font-size:10.4pt;color:#2B3A4D;margin:0 0 16pt;max-width:46em}
+h2{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;color:#2E7D82;
+  font-weight:600;margin:16pt 0 6pt;border-top:1px solid #DDE0E2;
+  padding-top:8pt}
+h2:first-of-type{margin-top:0}
+h3{font-size:9.6pt;margin:8pt 0 1pt;color:#15202E}
+h3 .tag{font-weight:400;font-size:8.4pt;color:#56657A}
+td.m{width:15em}
+/* Two columns: the one-liners are short enough that a full-width table
+   row wasted most of its line, and the list ran a page longer than it
+   needed to. break-inside keeps a name with its line. */
+.mods{column-count:2;column-gap:16pt;margin-bottom:4pt}
+.mod{break-inside:avoid;margin:0 0 5pt;padding-left:6pt;
+  border-left:1.2pt solid #E7F0F0}
+.mod b{color:#15202E;font-size:8.4pt}
+.mod p{margin:0;font-size:8pt;line-height:1.42;color:#34435A}
+p{margin:0 0 7pt;color:#34435A}
+.cols{display:flex;gap:14pt}
+.cols>div{flex:1}
+.step b,.card b{display:block;color:#15202E;font-size:9.6pt;margin-bottom:2pt}
+.step{border-left:2px solid #2E7D82;padding-left:8pt}
+.step i{font-style:normal;font-size:7pt;letter-spacing:.14em;
+  text-transform:uppercase;color:#56657A;display:block;margin-bottom:3pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 6pt;font-size:8pt}
+th,td{text-align:left;padding:1.9pt 5pt;border-bottom:.6pt solid #DDE0E2;
+  vertical-align:top}
+th{font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#56657A;
+  font-weight:600}
+td.m{color:#15202E;font-weight:600;white-space:nowrap}
+td.n{font-family:"IBM Plex Mono",monospace;font-size:8pt;white-space:nowrap}
+td.w{color:#34435A}
+.kind{font-family:"IBM Plex Mono",monospace;font-size:6.8pt;color:#56657A}
+.lights{margin:2pt 0 8pt}
+.lt{display:flex;gap:7pt;align-items:baseline;margin-bottom:5pt}
+.lt i{flex:none;width:7pt;height:7pt;border-radius:50%;background:#1b6e4f}
+.lt.a i{background:#9a6a00}.lt.r i{background:#a3271b}
+.lt.g i{background:#fff;box-shadow:inset 0 0 0 1pt #56657A}
+.lt b{color:#15202E}
+.box{border:.8pt solid #DDE0E2;border-left:2.4pt solid #a3271b;
+  padding:8pt 10pt;margin:8pt 0;background:#FBFBFA}
+.box b{color:#15202E}
+.note{border:.8pt solid #DDE0E2;border-left:2.4pt solid #8694A7;
+  padding:8pt 10pt;margin:8pt 0;background:#FBFBFA;font-size:8.4pt}
+.foot{position:fixed;bottom:4mm;left:0;right:0;font-size:7pt;color:#56657A;
+  display:flex;border-top:.6pt solid #DDE0E2;padding-top:4pt}
+.foot span:last-child{margin-left:auto}
+
+@media screen{
+  body{background:#F2F3F2;font-size:11.5pt;padding:18px 0 60px}
+  .page{background:#fff;max-width:50rem;margin:0 auto 18px;
+    padding:30px 38px 34px;border:1px solid #DDE0E2;border-radius:2px;
+    page-break-after:auto}
+  h1{font-size:30pt}
+  table{font-size:9.6pt}
+  .mod p{font-size:9.4pt}
+  .kind,.rule,th,.step i{font-size:8.2pt}
+  .lt i{width:9pt;height:9pt}
+}
+@media print{ .page{border:0;padding:0;margin:0} }
+/* An advisor opens a shared link on a phone. The sheet is laid out in
+   points against A4 -- three-across columns, a two-column module list,
+   a 15em first table column -- none of which survives a 390px window,
+   and the page scrolled sideways before this block existed. */
+@media screen and (max-width:640px){
+  body{padding:10px 0 40px}
+  .page{padding:20px 18px 24px;margin:0 8px 12px;max-width:none}
+  h1{font-size:23pt}
+  .cols{display:block}
+  .cols>div{margin-bottom:12pt}
+  .mods{column-count:1}
+  td.m{width:auto}
+  /* nowrap is right on A4 and wrong at 390px: it held the five-column
+     validation table at 447px and scrolled the whole document
+     sideways. An interval may wrap on a phone. */
+  td.n,td.m,th{white-space:normal}
+  table,.mod p,p{font-size:10.5pt}
+  table{font-size:9.6pt}
+  th,td{padding:3pt 4pt}
+  /* The validation table cannot shrink below about 390px without
+     breaking numbers across lines, which would be worse than
+     scrolling. So the table scrolls inside itself and the document
+     does not: no column is dropped and no figure is hidden. */
+  table{display:block;overflow-x:auto;max-width:100%}
+  .rule{flex-wrap:wrap;gap:.4em 1em}
+  .rule span:last-child{margin-left:0}
+}
+</style></head><body>
+<div class="page">
+  <div class="rule"><b>Confidential</b><span>mechinfer.com</span>
+    <span>Status as of DEC 2026</span></div>
+  <h1>MechInfer</h1>
+  <p class="sub">Mechanism-informed inference and assessment</p>
+  <p class="lede">Infer what you cannot measure from what you can, with the
+  mechanism in the loop, the uncertainty carried through, and a refusal
+  available when the record does not support an answer. Originated and built
+  by WFA Global Investments as a venture studio company.</p>
+
+  <h2>What it does</h2>
+  <div class="cols"><div class="step"><i>01 &middot; input</i><b>Measurements you already have</b><p>Sparse plasma samples; sensors metered away from where the question is. The record a plant or an assay already produces.</p></div><div class="step"><i>02 &middot; constraint</i><b>The declared mechanism</b><p>The physics, chemistry or biology linking what was measured to what is needed. Declared before fitting, and identifiability settled before fitting rather than discovered after.</p></div><div class="step"><i>03 &middot; output</i><b>A verdict, not a number</b><p>An estimate with an interval, a bound, or a refusal &mdash; plus a quality score, a standing against what the quantity can be, and the action each supports.</p></div></div>
+
+  <h2>Three questions, which can disagree</h2>
+  <p>Every answer carries all three, because they come apart. A reading can
+  be a clean, well-evidenced estimate of an impossible number.</p>
+  <div class="cols">
+    <div class="step"><i>the value</i><b>What is it?</b>
+      <p>A figure and an interval, or a bound, or a refusal.</p></div>
+    <div class="step"><i>the evidence</i><b>How good is it?</b>
+      <p>The quality score, and which component limits it.</p></div>
+    <div class="step"><i>the standing</i><b>Is it reasonable?</b>
+      <p>The value against what the quantity can physically be.</p></div>
+  </div>
+
+  <h2>One core, many mechanisms</h2>
+  <p>A module contributes a mechanism and nothing else. Inference,
+  uncertainty, scoring, the plausibility bands and the refusals all live in
+  the core, so no module can emit a bare number, and a new domain is a
+  specification rather than a rewrite. The generality test was an unrelated
+  decay mechanism run through the same core with no change to the core.</p>
+  <p>Modules marked <span class="kind">direct</span> evaluate a declared
+  relation and propagate uncertainty through it; <span class="kind">sampled</span>
+  modules explore a posterior. Each is listed overleaf with the question it
+  answers.</p>
+</div>
+<div class="page">
+  <div class="rule"><b>Confidential</b><span>MechInfer</span>
+    <span>Status as of DEC 2026</span></div>
+  <h2>The mechanisms, by division</h2>
+  <h3>Bio <span class="tag">binding, dose, transport and the mechanisms behind them</span></h3><div class="mods"><div class="mod"><b>BindInfer — inhibition</b> <span class="kind">sampled</span><p>IC50 and the Hill slope, the second of which is usually fixed at 1 and should not be</p></div><div class="mod"><b>BindInfer — saturation binding</b> <span class="kind">sampled</span><p>dissociation constant, maximum binding and background, with their correlations</p></div><div class="mod"><b>BindInfer — the inhibition constant</b> <span class="kind">direct</span><p>the constant behind a displacement IC50</p></div><div class="mod"><b>ClearInfer — hepatic clearance, and whether the assay reached it</b> <span class="kind">direct</span><p>the clearance a liver can achieve from an intrinsic clearance measured in vitro</p></div><div class="mod"><b>DoseInfer — population pharmacokinetics</b> <span class="kind">sampled</span><p>clearance, volume of distribution and absorption rate, with between-subject variability</p></div><div class="mod"><b>EpiInfer — transmission</b> <span class="kind">sampled</span><p>transmission rate, the reduction an intervention achieved, and the effective population</p></div><div class="mod"><b>LayerInfer — what the target layer actually saw</b> <span class="kind">direct</span><p>how much of the applied concentration reaches the target cells in a stacked…</p></div><div class="mod"><b>TransInfer — barrier transport</b> <span class="kind">sampled</span><p>the transport rate and the plateau it approaches, separately</p></div></div><h3>Tech <span class="tag">thermal, hydraulic, electrical and water-chemistry mechanisms in working plant</span></h3><div class="mods"><div class="mod"><b>CoolantInfer — facility water corrosivity</b> <span class="kind">direct</span><p>the Larson-Skold ratio and which side of the protective and aggressive bands it falls</p></div><div class="mod"><b>CorrInfer — uniform corrosion rate</b> <span class="kind">direct</span><p>how fast metal is leaving the wall, from a polarisation measurement the loop already takes</p></div><div class="mod"><b>GeoInfer — ground heat exchanger thermal response</b> <span class="kind">sampled</span><p>ground thermal conductivity, and whether the test separates borehole resistance from…</p></div><div class="mod"><b>HydroInfer — loop hydraulics from a pressure-flow record</b> <span class="kind">sampled</span><p>the bore the loop is behaving as, and the viscosity of what is in it</p></div><div class="mod"><b>HydroInfer — measured line blockage</b> <span class="kind">direct</span><p>how much flow area a run has lost against its drawing</p></div><div class="mod"><b>PotInfer — particle fouling tendency</b> <span class="kind">direct</span><p>whether suspended solids will stay suspended or settle out onto a surface</p></div><div class="mod"><b>PowerInfer — cooling plant coefficient of performance</b> <span class="kind">direct</span><p>the coefficient of performance from the loop&#x27;s own heat balance</p></div><div class="mod"><b>RackInfer — rack inlet headroom</b> <span class="kind">direct</span><p>how much of a rack&#x27;s allowed inlet rise is already in use</p></div><div class="mod"><b>RackInfer — safe added load</b> <span class="kind">direct</span><p>the most IT load that could be added to a rack before its inlet reaches the declared limit</p></div><div class="mod"><b>RedoxInfer — biocidal control potential</b> <span class="kind">direct</span><p>the oxidising potential a biocide programme is controlled on</p></div><div class="mod"><b>ScaleInfer — facility water scaling tendency</b> <span class="kind">direct</span><p>the Langelier saturation index, whether its sign is determined</p></div><div class="mod"><b>SensorInfer — instrument closure on a metered loop</b> <span class="kind">direct</span><p>the energy-balance closure error as a temperature-equivalent offset</p></div><div class="mod"><b>StructInfer — pressure wall utilisation</b> <span class="kind">direct</span><p>how much of the allowable stress a measured wall is carrying</p></div><div class="mod"><b>ThermInfer — conductance at a flow not yet run</b> <span class="kind">sampled</span><p>how the conductance would behave at a flow the loop has not run</p></div><div class="mod"><b>ThermInfer — fouling against a clean baseline</b> <span class="kind">direct</span><p>how much of its clean duty an exchanger has lost</p></div><div class="mod"><b>ThermInfer — measured loop conductance</b> <span class="kind">direct</span><p>the overall conductance of a liquid-cooling exchanger at the flow it was running</p></div></div>
+</div>
+
+<div class="page">
+  <div class="rule"><b>Confidential</b><span>MechInfer</span>
+    <span>Status as of DEC 2026</span></div>
+
+  <h2>The quality score</h2>
+  <p>Scored out of a hundred, and the composite is the <b>lowest</b> of the
+  components rather than the average: one strong number cannot hide a weak
+  one. The component that produced the composite is named on every result.
+  A pack whose composite falls below 20 does not load at all.</p>
+  <table><tbody><tr><td class="m">Evidence</td><td class="w">how much the record determines the answer, rather than the answer being carried by what was assumed</td></tr><tr><td class="m">Envelope</td><td class="w">whether the condition asked about is inside the range the relation is declared to hold over</td></tr><tr><td class="m">Precision</td><td class="w">the reported interval against the width that would be worth acting on</td></tr><tr><td class="m">Fit</td><td class="w">whether the mechanism reproduces what was observed; unscored, never a pass, where no observations were supplied</td></tr><tr><td class="m">Freshness</td><td class="w">the age of the calibration against the policy for it</td></tr></tbody></table>
+
+  <h2>Whether the number is reasonable</h2>
+  <div class="box"><b>Why this exists.</b> A specific heat supplied in
+  kJ/(kg&nbsp;K) rather than J/(kg&nbsp;K) returned a coefficient of
+  performance of 5101, reported as a clean estimate. Every input sat inside
+  its declared range, the relation ran, and the interval was narrow. No
+  quality component could have caught it, because the evidence was sound and
+  the number was absurd.</div>
+  <p>Each quantity declares two ranges in its own units. The outer bound
+  follows from what the quantity <i>is</i> wherever such a bound exists
+  &mdash; a percentage of something lost cannot exceed all of it, a clearance
+  cannot exceed the blood flow delivering drug to the organ, no plant beats
+  Carnot. The usual range reuses the thresholds the module already declares
+  its actions against, so the band and the operator's agreed actions cannot
+  drift apart.</p>
+  <div class="lights"><div class="lt "><i></i><div><b>Green &mdash; inside the usual range</b> &mdash; A working example of this quantity is normally found here.</div></div><div class="lt a"><i></i><div><b>Amber &mdash; possible, but unusual</b> &mdash; The reading may well be real: a plant in trouble is still a plant, and the readings worth acting on are often the unusual ones.</div></div><div class="lt r"><i></i><div><b>Red &mdash; outside what the quantity can be</b> &mdash; The fault is in the measurement, the units or the relation. The number is not a finding about the plant at all.</div></div><div class="lt g"><i></i><div><b>Grey &mdash; no range to check against</b> &mdash; A raw instrument signal is of order a million counts on one reader and a thousand on another. The abstention is declared, with its reason, rather than a band being invented.</div></div></div>
+  <p style="font-size:8.4pt">Every quantity the engine reports declares one of the two: a range it is checked against, or a stated reason why no scale-free range exists. A build is refused if any quantity declares neither, and a check drives the engine and the browser over the same values to make sure both place a reading identically.</p>
+
+  <h2>A refusal is a result</h2>
+  <p>Where the record cannot answer, the engine says so instead of returning
+  a number. The action attached to a refusal is never &ldquo;do
+  nothing&rdquo;: it is the measurement that would support a decision, which
+  is a smaller and cheaper thing than the decision itself.</p>
+</div>
+
+<div class="page">
+  <div class="rule"><b>Confidential</b><span>MechInfer</span>
+    <span>Status as of DEC 2026</span></div>
+
+  <h2>Worked module &mdash; DoseInfer</h2>
+  <p>One-compartment population pharmacokinetics with first-order oral
+  absorption, on Theophylline (12 subjects, 132 observations).</p>
+  <table>
+  <thead><tr><th>Parameter</th><th>MechInfer</th><th>95% interval</th>
+  <th>Quoted</th><th>Between-subject CV</th></tr></thead>
+  <tbody><tr><td class="m">CL</td><td class="n">0.04018</td><td class="n">0.03332 to 0.0483</td><td class="n">0.0403</td><td class="n">30%</td></tr><tr><td class="m">V</td><td class="n">0.459</td><td class="n">0.4137 to 0.5097</td><td class="n">0.458</td><td class="n">14%</td></tr><tr><td class="m">Ka</td><td class="n">1.511</td><td class="n">1.007 to 2.342</td><td class="n">1.57</td><td class="n">82%</td></tr></tbody></table>
+  <div class="note"><b>On the quoted column.</b> Those figures are recorded
+  in the repository as <span class="kind">quoted_unverified</span>: taken
+  from the literature and not yet checked against a primary record. They are
+  shown for orientation and this is not presented as a validated agreement.
+  An earlier version of this overview printed a different set of figures
+  under the heading &ldquo;NONMEM &mdash; published reference
+  estimates&rdquo;, which neither matched the repository nor had been
+  verified. Verification against the primary source is an open item.</div>
+
+  <h2>Diagnostics</h2>
+  <div class="cols">
+    <div class="step"><i>convergence</i><b>R-hat 1.007</b>
+      <p>Minimum effective sample size 1006. Convergence passed.</p></div>
+    <div class="step"><i>posterior predictive</i><b>94.7% coverage</b>
+      <p>Of a nominal 95%. Root mean square error 0.638.</p></div>
+    <div class="step"><i>quality</i><b>MIQ 68.8</b>
+      <p>Limited by evidence. The score names its own weak point.</p></div>
+  </div>
+
+  <h2>Where it stands</h2>
+  <div class="cols">
+    <div class="step"><i>built</i><b>The core, and both divisions</b>
+      <p>Mechanisms across Life Sciences and Physical Sciences, each with
+      declared bands, actions and refusals. A gated demonstration board
+      computes them live and against recorded plant.</p></div>
+    <div class="step"><i>in progress</i><b>Deployment and verification</b>
+      <p>The engine onto its own instance behind sign-in and role-based
+      access. The quoted pharmacokinetic figures verified against a primary
+      record.</p></div>
+    <div class="step"><i>next</i><b>Licensed data, and KnowGence</b>
+      <p>TransInfer on licensed barrier-transport data. KnowGence shares the
+      document skeleton, not the inference engine.</p></div>
+  </div>
+
+  <div class="note">The quality score names its own weak points and the
+  standing flags its own impossible answers. That is the product: not that
+  the engine is always right, but that it says when it is not.</div>
+</div>
+</body></html>
