@@ -209,8 +209,11 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
   color:var(--ink-soft)}
 .d-pill[data-tone=good]{color:var(--v-good);border-color:var(--v-good)}
 .d-pill[data-tone=watch]{color:var(--v-watch);border-color:var(--v-faint)}
+/* Titles run to one line or two depending on the quantity's name, which
+   started every figure in a row at a different height. Two lines are
+   reserved whatever the title needs, so a row reads across. */
 .d-title{font-family:var(--display);font-weight:400;font-size:1.05rem;
-  margin:.5rem 0 .9rem;color:var(--ink);line-height:1.25}
+  margin:.5rem 0 .9rem;color:var(--ink);line-height:1.25;min-height:2.5em}
 .d-body{display:flex;align-items:center;gap:.9rem}
 .d-gauge{width:56px;height:56px;flex:none}
 .d-gauge-track{fill:none;stroke:var(--rule);stroke-width:4}
