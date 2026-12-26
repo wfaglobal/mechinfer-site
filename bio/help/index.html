@@ -162,6 +162,38 @@ the number is or whether it is reasonable.</p>
 <tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
 </tbody></table>
 
+<h2>What is behind each measure</h2>
+<p>A measure is cheap and a validated one is not. The relation, the
+range it is declared to hold over and the plausibility bands can all be
+written down from the literature; the conditions that make a measure
+refuse only harden on contact with real records. That is a reasonable
+way to build, but only while you can tell the two apart &mdash; so each
+measure says which it is, and says it on its own card as well as
+here.</p>
+<p><b>Measured</b> means a real record exists and the measure has been
+run against it, published and citable. <b>Synthetic</b> means the record
+was generated or written: it may be simulated from declared parameters
+by a script in this repository, or plausible numbers written to show the
+behaviour, and the note says which. No measurement stands behind either.
+<b>Relation only</b> means there is no bundled record at all &mdash; the
+mechanism is implemented and will run on a record you bring, but nothing
+here has been run through it.</p>
+<p>Where a record does not declare its own provenance, the grade given
+is the weaker one. Understating is the direction that error should
+run.</p>
+<table><tbody>
+<tr><td><span class="m">BindInfer — saturation binding</span></td><td class="w"><b>Measured</b> &mdash; run against real data. A saturation binding series read from a published figure. Digitised rather than obtained as data, which is why the record carries one measurement per point and no replicates.</td></tr>
+<tr><td><span class="m">DoseInfer — population pharmacokinetics</span></td><td class="w"><b>Measured</b> &mdash; run against real data. The Theophylline population pharmacokinetics dataset: 12 subjects, 132 observations, public and widely used as a teaching set. `app/demo_records/theoph.csv`.</td></tr>
+<tr><td><span class="m">ElimInfer — how much of the exposure was extrapolated</span></td><td class="w"><b>Measured</b> &mdash; run against real data. As eliminfer-halflife: the public theophylline profiles, reduced by `tools/make_pk_records.py`.</td></tr>
+<tr><td><span class="m">ElimInfer — terminal half-life, and whether the study saw it</span></td><td class="w"><b>Measured</b> &mdash; run against real data. The same public theophylline profiles, reduced to one row a subject by `tools/make_pk_records.py`, which performs the terminal regression. Real measurements; the reduction is ours and the script is in the repository.</td></tr>
+<tr><td><span class="m">TransInfer — barrier transport</span></td><td class="w"><b>Measured</b> &mdash; run against real data. Barrier transport from a published study, in which the signal had levelled off before the first sample -- which is the case the specification exists to refuse.</td></tr>
+<tr><td><span class="m">BindInfer — the inhibition constant</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Four plates of one compound, written to carry the tracer concentration and its Kd, which is what the Cheng-Prusoff correction needs and what most published IC50s omit.</td></tr>
+<tr><td><span class="m">ClearInfer — hepatic clearance, and whether the assay reached it</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Four scale-ups of one compound, generated at intermediate extraction -- the case where the assay still moves the answer. The generator is not in the repository.</td></tr>
+<tr><td><span class="m">LayerInfer — what the target layer actually saw</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Six replicate plates through a stacked gut-liver-target model, written.</td></tr>
+<tr><td><span class="m">BindInfer — inhibition</span></td><td class="w"><b>Relation only</b> &mdash; implemented, nothing run against it. No bundled record. Needs an inhibition series with the substrate concentration and its Km, or the IC50 it returns is a property of the assay.</td></tr>
+<tr><td><span class="m">EpiInfer — transmission</span></td><td class="w"><b>Relation only</b> &mdash; implemented, nothing run against it. No bundled record. Needs a case series with the intervention dated, and the specification sits outside the Life Sciences library&#x27;s own subject matter -- whether it belongs here at all is an open question.</td></tr>
+</tbody></table>
+
 <h2>When something is already correcting the measurement</h2>
 <p>On running plant, a control system acting on the very thing a measure
 infers makes the reading a statement about the controller rather than

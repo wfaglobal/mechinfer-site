@@ -178,6 +178,44 @@ the number is or whether it is reasonable.</p>
 <tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
 </tbody></table>
 
+<h2>What is behind each measure</h2>
+<p>A measure is cheap and a validated one is not. The relation, the
+range it is declared to hold over and the plausibility bands can all be
+written down from the literature; the conditions that make a measure
+refuse only harden on contact with real records. That is a reasonable
+way to build, but only while you can tell the two apart &mdash; so each
+measure says which it is, and says it on its own card as well as
+here.</p>
+<p><b>Measured</b> means a real record exists and the measure has been
+run against it, published and citable. <b>Synthetic</b> means the record
+was generated or written: it may be simulated from declared parameters
+by a script in this repository, or plausible numbers written to show the
+behaviour, and the note says which. No measurement stands behind either.
+<b>Relation only</b> means there is no bundled record at all &mdash; the
+mechanism is implemented and will run on a record you bring, but nothing
+here has been run through it.</p>
+<p>Where a record does not declare its own provenance, the grade given
+is the weaker one. Understating is the direction that error should
+run.</p>
+<table><tbody>
+<tr><td><span class="m">CoolantInfer — facility water corrosivity</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a year of chemistry from a loop running at high cycles of concentration.</td></tr>
+<tr><td><span class="m">CorrInfer — uniform corrosion rate</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a year of fortnightly polarisation readings on a treated loop with measured Tafel slopes.</td></tr>
+<tr><td><span class="m">HydroInfer — measured line blockage</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a day on one forty-metre run that has lost a fifth of its flow area.</td></tr>
+<tr><td><span class="m">PotInfer — particle fouling tendency</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a day of treated tower water on one flow element.</td></tr>
+<tr><td><span class="m">PowerInfer — cooling plant coefficient of performance</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: two days of a submetered chilled-water plant.</td></tr>
+<tr><td><span class="m">RackInfer — rack inlet headroom</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: two days of one rack&#x27;s inlet and supply air against a declared limit. The relation is a definition and the record is written, not measured, which is why evidence binds the quality score at 40. A hall export would move this to measured and is the single most valuable record the Physical Sciences library could acquire.</td></tr>
+<tr><td><span class="m">RackInfer — safe added load</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. The same written rack record, read for capacity. It inherits rack headroom&#x27;s standing exactly: no real data.</td></tr>
+<tr><td><span class="m">RedoxInfer — biocidal control potential</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: two days of a chlorinated tower held in its control band.</td></tr>
+<tr><td><span class="m">ScaleInfer — facility water scaling tendency</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a year of monthly cooling-tower chemistry, slightly scaling.</td></tr>
+<tr><td><span class="m">SensorInfer — instrument closure on a metered loop</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: two days of a fully metered loop carrying a 1.2 K offset on one sensor.</td></tr>
+<tr><td><span class="m">StructInfer — pressure wall utilisation</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a thickness survey of one chilled-water line at three points, 4-inch Sch40 at 16 bar.</td></tr>
+<tr><td><span class="m">ThermInfer — conductance at a flow not yet run</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a swept record, five pump speeds over two days, so the flow dependence is answerable as well as the conductance at one flow. The sweep is the point -- a single-flow record cannot separate them -- and it is written rather than measured.</td></tr>
+<tr><td><span class="m">ThermInfer — fouling against a clean baseline</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: a day on an exchanger that has lost about a fifth of its clean duty against a commissioning baseline.</td></tr>
+<tr><td><span class="m">ThermInfer — measured loop conductance</span></td><td class="w"><b>Synthetic</b> &mdash; generated or written, no measurement. Written: twelve hours of a liquid-cooling loop at its design point.</td></tr>
+<tr><td><span class="m">GeoInfer — ground heat exchanger thermal response</span></td><td class="w"><b>Relation only</b> &mdash; implemented, nothing run against it. No bundled record. Needs a thermal response test long enough to separate ground conductivity from borehole resistance.</td></tr>
+<tr><td><span class="m">HydroInfer — loop hydraulics from a pressure-flow record</span></td><td class="w"><b>Relation only</b> &mdash; implemented, nothing run against it. No bundled record for the sampled form. The deterministic blockage form has one; this one needs a record spanning enough flows to separate bore from viscosity.</td></tr>
+</tbody></table>
+
 <h2>When something is already correcting the plant</h2>
 <p>These readings are taken on running plant, and running plant has
 control systems on it. Where a controller is acting on the very thing a
