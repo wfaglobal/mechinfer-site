@@ -202,6 +202,18 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
    and a figure meant to be read across a room gets bigger on a bigger
    screen instead of smaller. Narrow screens still pack by what fits. */
 @media (min-width:66rem){#v-dash .d-grid{grid-template-columns:repeat(3,1fr)}}
+.views{display:inline-flex}
+.views .chip{border-radius:0;margin:0}
+.views .chip:first-child{border-radius:2px 0 0 2px}
+.views .chip:last-child{border-radius:0 2px 2px 0}
+.views .chip + .chip{border-left:0}
+.views .chip[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);
+  border-color:var(--teal)}
+body[data-dview=dashboard] .d-sub,
+body[data-dview=dashboard] .d-meta,
+body[data-dview=dashboard] .d-toggle{display:none}
+body[data-dview=dashboard] .d-value{font-size:2.6rem}
+body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
 .d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));
   gap:1rem}
 .d-card{border:1px solid var(--rule);border-radius:2px;background:var(--card);
@@ -725,7 +737,11 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
         <button class="chip" id="dash-share">&#128279; Copy this pack</button>
       </span>
       <span class="grp grp-view" role="group" aria-label="How it is shown">
-        <button class="chip" id="dash-why" aria-pressed="false">Show the reasoning</button>
+        <span class="views" id="dash-views" role="group" aria-label="How much to show">
+          <button class="chip" data-dview="dashboard" aria-pressed="false">Dashboard</button>
+          <button class="chip" data-dview="succinct" aria-pressed="true">Succinct</button>
+          <button class="chip" data-dview="detailed" aria-pressed="false">Detailed</button>
+        </span>
         <span class="pal" id="pal">
           <button class="chip" data-pal="" aria-pressed="true">Slate</button>
           <button class="chip" data-pal="forest" aria-pressed="false">Forest</button>
@@ -4820,14 +4836,41 @@ $("#dash-body").addEventListener("click", e=>{
   }
 });
 
-$("#dash-why").addEventListener("click", ()=>{
-  const keys = dashKeys();
-  const all = keys.every(k => state.dash.open.has(k));
-  state.dash.open = all ? new Set() : new Set(keys);
-  $("#dash-why").setAttribute("aria-pressed", String(!all));
-  $("#dash-why").textContent = all ? "Show the reasoning" : "Hide the reasoning";
+/*
+  Three readers, not three skins. Dashboard answers whether anything
+  needs attention and shows the verdict, the name and the figure.
+  Succinct adds the interval and the MIQ with what binds it. Detailed
+  opens the reasoning and the five components on every window.
+
+  What no level hides is a window that cannot answer: the verdict pill
+  and the refusal stay at every density, because the tightest view is
+  where printing a figure the evidence will not carry would be most
+  tempting and would cost the most.
+*/
+function setDashView(v){
+  state.dash.view = v;
+  document.body.dataset.dview = v;
+  state.dash.open = v === "detailed" ? new Set(dashKeys()) : new Set();
+  document.querySelectorAll("#dash-views [data-dview]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.dview === v)));
+  try { localStorage.setItem("mi-dview", v); } catch (e) {}
   tick();
-});
+}
+
+document.querySelectorAll("#dash-views [data-dview]").forEach(b =>
+  b.addEventListener("click", () => setDashView(b.dataset.dview)));
+
+(function(){
+  let v = "succinct";
+  try {
+    const saved = localStorage.getItem("mi-dview");
+    if (["dashboard","succinct","detailed"].includes(saved)) v = saved;
+  } catch (e) {}
+  state.dash.view = v;
+  document.body.dataset.dview = v;
+  document.querySelectorAll("#dash-views [data-dview]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.dview === v)));
+})();
 
 /* The palette is chrome. It is remembered per reader because changing
    it on every visit is worse than not offering it, and the storage is
