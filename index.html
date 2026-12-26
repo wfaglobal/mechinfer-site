@@ -174,6 +174,12 @@ h1 {
   border-left: 3px solid var(--teal); padding-left: 1.1rem;
   color: var(--ink); font-size: 1.1rem;
 }
+/* A supporting line under the lede: same voice, one notch down, so
+   it reads as detail rather than a second opening claim. */
+.lede-add {
+  font-size: 1.05rem; color: var(--ink-soft);
+  max-width: 40rem; margin: 1.1rem 0 0;
+}
 .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2.2rem; }
 .btn {
   display: inline-block; text-decoration: none;
@@ -556,6 +562,7 @@ footer .f-nav a { color: var(--ink-soft); }
         <span class="eyebrow">Mechanism-informed inference <span class="keep">and assessment</span></span>
         <h1>Inference tied to the mechanism being measured.</h1>
         <p class="lede">MechInfer tells you what your evidence supports, what it cannot settle, and what to measure next. The inference is Bayesian and tied to the mechanism. AI-assisted reasoning is how that mechanism is proposed, argued with and revised. Every conclusion can be checked and run again.</p>
+        <p class="lede-add">Built to run inside existing scientific, engineering and operational workflows &mdash; deployed in your environment, alongside your instrumentation rather than in place of it.</p>
         <div class="hero-actions">
           <a class="btn solid" href="#inquiries">Request a demo</a>
           <a class="btn line" href="/approach/">How it works</a>
@@ -743,6 +750,8 @@ footer .f-nav a { color: var(--ink-soft); }
             <option>An assessment of a decision we are facing</option>
             <option>A pilot</option>
             <option>Research or collaboration</option>
+          <option>Deploying the engine in our own environment</option>
+          <option>Licensing or a joint venture</option>
           </select>
         </div>
         <div class="field">

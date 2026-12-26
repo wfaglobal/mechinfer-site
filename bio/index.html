@@ -177,6 +177,12 @@ h1 {
   border-left: 3px solid var(--teal); padding-left: 1.1rem;
   color: var(--ink); font-size: 1.1rem;
 }
+/* A supporting line under the lede: same voice, one notch down, so
+   it reads as detail rather than a second opening claim. */
+.lede-add {
+  font-size: 1.05rem; color: var(--ink-soft);
+  max-width: 40rem; margin: 1.1rem 0 0;
+}
 .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2.2rem; }
 .btn {
   display: inline-block; text-decoration: none;
@@ -523,6 +529,7 @@ footer .f-nav a { color: var(--ink-soft); }
         <h1>What does your evidence actually support?</h1>
         <p class="lede">Independent evidence assessment, mechanistic modelling and experimental design for drug development and clinical translation. MechInfer identifies what the evidence supports, where uncertainties remain, and what to measure next.</p>
         <p class="lede ai">Every answer carries the mechanism it came from, the evidence behind it and the reason for its verdict, so it can be checked rather than believed.</p>
+        <p class="lede-add">MechInfer is designed to integrate with computational biology, drug development and experimental platforms, enabling mechanistic inference to be updated as new evidence becomes available.</p>
         <div class="hero-actions">
           <a class="btn solid" href="#inquiries">Request a demo</a>
           <a class="btn line" href="#benchmark">See the benchmark</a>
@@ -700,6 +707,8 @@ footer .f-nav a { color: var(--ink-soft); }
             <option>An assessment of a decision we are facing</option>
             <option>A pilot</option>
             <option>Research or collaboration</option>
+          <option>Deploying the engine in our own environment</option>
+          <option>Licensing or a joint venture</option>
           </select>
         </div>
         <div class="field">
