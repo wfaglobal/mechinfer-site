@@ -246,6 +246,7 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
 .d-title{font-family:var(--display);font-weight:400;font-size:1.05rem;
   margin:.5rem 0 .9rem;color:var(--ink);line-height:1.25;min-height:2.5em}
 .d-body{display:flex;align-items:center;gap:.9rem}
+.d-body .d-gauge{margin-top:.1rem;flex:none}
 .d-gauge{width:56px;height:56px;flex:none}
 .d-gauge-track{fill:none;stroke:var(--rule);stroke-width:4}
 /* The arc length is the MIQ; the colour used to be the "good" token on
@@ -369,7 +370,13 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
    Pooled at the foot it reads as a hole; given to the figure block it
    reads as a card with room in it. The figure centres in whatever is
    left over and the meta row stays with it. */
-.d-body{flex:1 1 auto;display:flex;align-items:center}
+/* flex:1 1 auto makes the body fill whatever the card has spare, so a
+   card with a longer description grew a taller body -- and align-items
+   centred the figure inside it. Two cards with identical contents then
+   put their values 70px apart, and a row could not be read across. The
+   figure starts at the top; the body still fills, so the rest of the
+   card keeps its place. */
+.d-body{flex:1 1 auto;display:flex;align-items:flex-start}
 .d-meta{margin-top:.6rem}
 .d-card>.d-sub,.d-card>.d-desc{flex:1 1 auto}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
