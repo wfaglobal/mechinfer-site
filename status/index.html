@@ -68,6 +68,11 @@ td.w{color:#34435A}
 .foot{position:fixed;bottom:4mm;left:0;right:0;font-size:7pt;color:#56657A;
   display:flex;border-top:.6pt solid #DDE0E2;padding-top:4pt}
 .foot span:last-child{margin-left:auto}
+.board{border:.8pt solid #2E7D82;border-left:2.4pt solid #2E7D82;
+  padding:8pt 10pt;margin:0 0 14pt;background:#F3F8F8}
+.board b{color:#15202E}
+.board p{margin:2pt 0 0}
+.board a{color:#1F5F63;font-weight:600}
 
 @media screen{
   body{background:#F2F3F2;font-size:11.5pt;padding:18px 0 60px}
@@ -119,6 +124,10 @@ td.w{color:#34435A}
   available when the record does not support an answer. Originated and built
   by WFA Global Investments as a venture studio company.</p>
 
+  <div class="board"><b>The working board</b>
+      <p>Every mechanism below, computing live and against recorded plant:
+      <a href="/demo/board/">mechinfer.com/demo/board</a>. Unlisted and
+      ungated &mdash; anyone given the address can open it.</p></div>
   <h2>What it does</h2>
   <div class="cols"><div class="step"><i>01 &middot; input</i><b>Measurements you already have</b><p>Sparse plasma samples; sensors metered away from where the question is. The record a plant or an assay already produces.</p></div><div class="step"><i>02 &middot; constraint</i><b>The declared mechanism</b><p>The physics, chemistry or biology linking what was measured to what is needed. Declared before fitting, and identifiability settled before fitting rather than discovered after.</p></div><div class="step"><i>03 &middot; output</i><b>A verdict, not a number</b><p>An estimate with an interval, a bound, or a refusal &mdash; plus a quality score, a standing against what the quantity can be, and the action each supports.</p></div></div>
 
@@ -221,8 +230,8 @@ td.w{color:#34435A}
   <div class="cols">
     <div class="step"><i>built</i><b>The core, and both divisions</b>
       <p>Mechanisms across Life Sciences and Physical Sciences, each with
-      declared bands, actions and refusals. A gated demonstration board
-      computes them live and against recorded plant.</p></div>
+      declared bands, actions and refusals. A demonstration board computes
+      them live and against recorded plant.</p></div>
     <div class="step"><i>in progress</i><b>Deployment and verification</b>
       <p>The engine onto its own instance behind sign-in and role-based
       access. The quoted pharmacokinetic figures verified against a primary
