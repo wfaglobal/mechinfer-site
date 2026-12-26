@@ -374,19 +374,32 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
    that row inherits its height. Two lines of reason instead of three,
    and the meta row pinned under the figure rather than drifting with
    the stretch, keeps the row close to the height of its contents. */
-/* A card inherits its row's height, so the slack has to go somewhere.
-   Pooled at the foot it reads as a hole; given to the figure block it
-   reads as a card with room in it. The figure centres in whatever is
-   left over and the meta row stays with it. */
-/* flex:1 1 auto makes the body fill whatever the card has spare, so a
-   card with a longer description grew a taller body -- and align-items
-   centred the figure inside it. Two cards with identical contents then
-   put their values 70px apart, and a row could not be read across. The
-   figure starts at the top; the body still fills, so the rest of the
-   card keeps its place. */
-.d-body{flex:1 1 auto;display:flex;align-items:flex-start}
+/* A card inherits its row's height, so the slack has to go somewhere,
+   and the only question is where. It used to be shared between the
+   body, the standfirst and the description, so which of the three a
+   card happened to have decided where its slack landed: on the Bio
+   board the three MIQ blocks sat at three different heights, because
+   the sampled window carries no dominant input and no variance split
+   and so had two rows fewer to push against.
+
+   There is one grower now, and it is the foot: .d-toggle takes the
+   slack through margin-top:auto. Every block above it therefore starts
+   at the same height on every card in the row, whatever that card
+   happens to carry, and the hole -- if there is one -- is at the
+   bottom where it reads as room rather than as a gap mid-card. */
+.d-body{flex:none;display:flex;align-items:flex-start}
 .d-meta{margin-top:.6rem}
-.d-card>.d-sub,.d-card>.d-desc{flex:1 1 auto}
+.d-card>.d-sub,.d-card>.d-desc{flex:none}
+/* Reserved whether or not this window is on a schedule, so that a
+   scheduled card and an unscheduled one put their figures and
+   everything under them on the same line. */
+/* The reserved line must be exactly as tall as a filled one, so the
+   line box is stated rather than inherited: min-height in em of a
+   .7rem font is shorter than the line the text actually draws, and
+   an unscheduled card sat 6px high against its neighbours. */
+.d-sched{line-height:1.4;min-height:1.4em}
+.d-na{color:var(--v-faint)}
+.d-bar.d-bar-off{background:none}
 .d-toggle{margin:.7rem 0 0;padding:.2rem .6rem;font:inherit;font-size:.74rem;
   background:none;border:1px solid var(--rule);border-radius:999px;
   color:var(--ink-faint);cursor:pointer}
@@ -2949,7 +2962,15 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
      sparkline of repeated runs; this is the same visual weight carrying
      something a reading of one record can honestly say. */
   function varianceBar(budget) {
-    if (!budget) return "";
+    // The row stays even with nothing to put in it. A sampled posterior
+    // has no per-input variance split -- the decomposition belongs to
+    // the deterministic propagation -- and dropping the row silently
+    // moved everything below it, so one card in a row of three sat two
+    // rows lower than its neighbours. Saying so costs a line and keeps
+    // the row readable across.
+    if (!budget) return `<div class="d-var"><span class="b-lab">Uncertainty</span>
+      <span class="d-bar d-bar-off"></span><span></span>
+      <div class="d-varkey d-na">a posterior carries no per-input split</div></div>`;
     const rows = Object.keys(budget)
       .map(k => [k, Number(budget[k]) || 0])
       .filter(r => r[1] > 0)
@@ -3085,8 +3106,12 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
               : (iv ? `${reading.coverage ? Math.round(reading.coverage * 100) : 90}% ${
                         esc(sig(iv[0]))} to ${esc(sig(iv[1]))}` : "")
           }</div>${
-            sched ? `<div class="d-sched">${
-              reading.realEverySecs
+            /* The element is always written, empty when this window is
+               not on a schedule, so that a scheduled card and an
+               unscheduled one put their figures -- and every block
+               below them -- on the same line. */
+            `<div class="d-sched">${
+              !sched ? "" : reading.realEverySecs
                 ? (reading.working
                     ? `<span class="d-work">${reading.method === "deterministic"
                         ? "re-running the relation&hellip;"
@@ -3096,15 +3121,17 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
                 : `ran ${reading.ranAtHours ? esc(dur(reading.ranAtHours)) + " in"
                                             : "at the start of"} this record
                    &middot; next in ${esc(dur(reading.dueInHours))}`
-            }</div>` : ""
+            }</div>`
           }
         </div>
       </div>
       <dl class="d-meta">
         <div><dt>MIQ</dt><dd>${miq.composite == null ? "—" : esc(sig(miq.composite, 3))}${
           miq.binding ? ` &middot; ${esc(miq.binding)} binds` : ""}</dd></div>
-        ${reading.dominant && open
-          ? `<div><dt>Dominant input</dt><dd>${esc(reading.dominant)}</dd></div>` : ""}
+        ${open ? `<div><dt>Dominant input</dt><dd>${
+          reading.dominant ? esc(reading.dominant)
+            : `<span class="d-na">not decomposed for a sampled run</span>`
+        }</dd></div>` : ""}
       </dl>
       ${open && miq.composite != null ? miqBars(miq) : ""}
       ${withheld ? reason : ""}
