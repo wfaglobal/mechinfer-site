@@ -212,10 +212,33 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
 .d-body{display:flex;align-items:center;gap:.9rem}
 .d-gauge{width:56px;height:56px;flex:none}
 .d-gauge-track{fill:none;stroke:var(--rule);stroke-width:4}
-.d-gauge-fill{fill:none;stroke:var(--v-good);stroke-width:4;stroke-linecap:butt}
+/* The arc length is the MIQ; the colour used to be the "good" token on
+   every window that returned an estimate, so MIQ 28.8 and MIQ 51.1 were
+   painted identically and the colour repeated what the pill already said
+   in words. The accent is neutral now, and the one thing colour marks is
+   the engine's own floor -- miq_composite 20 in app/packs.py, not a
+   threshold invented for the display. */
+.d-gauge-fill{fill:none;stroke:var(--teal);stroke-width:4;stroke-linecap:butt}
+.d-gauge-fill.low{stroke:var(--v-watch)}
+.d-bars{display:grid;gap:.22rem;margin:.6rem 0 0}
+.b-row{display:grid;grid-template-columns:5.2rem 1fr 3.4rem;gap:.5rem;
+  align-items:center;font-size:.72rem;color:var(--ink-faint)}
+.b-lab{text-transform:capitalize}
+.b-track{height:4px;background:var(--rule);overflow:hidden}
+.b-track i{display:block;height:100%;background:var(--teal)}
+.b-val{font-family:var(--data);font-size:.7rem;color:var(--ink-soft);
+  text-align:right;font-variant-numeric:tabular-nums}
+.b-bind .b-lab,.b-bind .b-val{color:var(--v-watch);font-weight:600}
+.b-bind .b-track i{background:var(--v-watch)}
+.b-na{font-size:.66rem;color:var(--ink-faint)}
 .d-card[data-tone=none] .d-gauge-fill{stroke:var(--v-faint)}
 .d-value{font-family:var(--display);font-size:1.9rem;color:var(--ink)}
-.d-unit{font-size:.8rem;color:var(--ink-soft);margin-left:.25rem}
+/* The unit sat beside the value and wrapped where it happened to run out
+   of room, so "% of flow area lost" broke after "area" and pushed the
+   interval down a line: the card's shape changed with the wording of its
+   units. It is its own line now, the same shape whatever the unit says. */
+.d-unit{display:block;font-size:.8rem;color:var(--ink-soft);margin:.15rem 0 0;
+  line-height:1.3;min-height:1.05rem}
 .d-sub{font-family:var(--data);font-size:.74rem;color:var(--ink-soft);
   margin-top:.15rem}
 .d-meta{margin:.9rem 0 0;font-size:.78rem}
@@ -2824,12 +2847,39 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
 
   /* An arc that fills with the MIQ. It reads as a gauge because that is
      what it is: how much of the answer the evidence actually carries. */
+  //: app/packs.py ENGINE_FLOOR.miq_composite -- the engine's own floor,
+  //: below which a pack does not load. The only thing the dial's colour
+  //: marks, so that colour on this card means one thing and not two.
+  const MIQ_FLOOR = 20;
+
+  /* The five components behind the composite, shown where the reader has
+     already asked for the reasoning. The composite is a minimum, so the
+     bar that binds is the whole answer and the other four are context:
+     it is named rather than left to be spotted. A component the run did
+     not score is said to be unscored, never drawn as a full bar -- fit
+     at 100 on a deterministic relation would mean "no residual to test"
+     and read as "tested and perfect", which are opposite claims. */
+  function miqBars(miq) {
+    const names = ["evidence", "envelope", "precision", "fit", "freshness"];
+    const rows = names.map(n => {
+      const v = miq[n];
+      const bind = miq.binding === n ? " b-bind" : "";
+      if (v == null) return `<div class="b-row"><span class="b-lab">${n}</span>
+        <span class="b-track"></span><span class="b-val b-na">unscored</span></div>`;
+      return `<div class="b-row${bind}"><span class="b-lab">${n}</span>
+        <span class="b-track"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span>
+        <span class="b-val">${Math.round(v)}</span></div>`;
+    }).join("");
+    return `<div class="d-bars">${rows}</div>`;
+  }
+
   function gauge(score) {
     const pct = Math.max(0, Math.min(100, score == null ? 0 : score));
     const r = 22, c = 2 * Math.PI * r, on = c * (pct / 100);
+    const low = score != null && score < MIQ_FLOOR ? " low" : "";
     return `<svg class="d-gauge" viewBox="0 0 56 56" aria-hidden="true">
       <circle cx="28" cy="28" r="${r}" class="d-gauge-track"/>
-      <circle cx="28" cy="28" r="${r}" class="d-gauge-fill"
+      <circle cx="28" cy="28" r="${r}" class="d-gauge-fill${low}"
         stroke-dasharray="${on.toFixed(1)} ${(c - on).toFixed(1)}"
         transform="rotate(-90 28 28)"/>
     </svg>`;
@@ -2992,6 +3042,7 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
         ${reading.dominant && open
           ? `<div><dt>Dominant input</dt><dd>${esc(reading.dominant)}</dd></div>` : ""}
       </dl>
+      ${open && miq.composite != null ? miqBars(miq) : ""}
       ${withheld ? reason : ""}
       ${prose ? `<button class="d-toggle" data-why="${esc(reading.key)}"
           aria-expanded="${open}">${open ? "Less" : "Why"}</button>` : ""}
