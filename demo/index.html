@@ -202,6 +202,11 @@ html[data-palette=amber]{--teal:#A8601A;--teal-soft:#F7EDE2;
    and a figure meant to be read across a room gets bigger on a bigger
    screen instead of smaller. Narrow screens still pack by what fits. */
 @media (min-width:66rem){#v-dash .d-grid{grid-template-columns:repeat(3,1fr)}}
+/* Two unlabelled groups of identical grey chips sat side by side, so
+   the density control was indistinguishable from the palette and a
+   reader looking for it did not find it. Each group is named. */
+.ctl-lab{font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:600;margin-right:-.15rem}
 .views{display:inline-flex}
 .views .chip{border-radius:0;margin:0}
 .views .chip:first-child{border-radius:2px 0 0 2px}
@@ -737,11 +742,13 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
         <button class="chip" id="dash-share">&#128279; Copy this pack</button>
       </span>
       <span class="grp grp-view" role="group" aria-label="How it is shown">
+        <span class="ctl-lab">View</span>
         <span class="views" id="dash-views" role="group" aria-label="How much to show">
           <button class="chip" data-dview="dashboard" aria-pressed="false">Dashboard</button>
           <button class="chip" data-dview="succinct" aria-pressed="true">Succinct</button>
           <button class="chip" data-dview="detailed" aria-pressed="false">Detailed</button>
         </span>
+        <span class="ctl-lab">Theme</span>
         <span class="pal" id="pal">
           <button class="chip" data-pal="" aria-pressed="true">Slate</button>
           <button class="chip" data-pal="forest" aria-pressed="false">Forest</button>
