@@ -157,6 +157,23 @@ the number is or whether it is reasonable.</p>
 <tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
 </tbody></table>
 
+<h2>When something is already correcting the measurement</h2>
+<p>On running plant, a control system acting on the very thing a measure
+infers makes the reading a statement about the controller rather than
+about the plant. Nothing in this library is exposed to that: these
+measures come off bench and plate work, where concentrations and flows
+are set by the experimenter and reported, and nothing adjusts itself in
+response to the quantity being inferred. Each one is listed below with
+the reason, so that the silence means someone looked rather than that
+nobody did.</p><table><tbody>
+
+</tbody></table>
+<table><tbody>
+<tr><td><span class="m">BindInfer — the inhibition constant</span></td><td class="w">A displacement IC50 comes off a plate. Concentrations are set by the dilution series, and nothing in the assay responds to the inhibition constant being inferred. The real hazards for this module are depletion and strain-to-strain pooling, which its guards already cover.</td></tr>
+<tr><td><span class="m">ClearInfer — hepatic clearance, and whether the assay reached it</span></td><td class="w">Hepatic clearance is inferred from an intrinsic clearance and a delivering blood flow. In a perfusion the flow is set by the experimenter and reported, not held to a target against a disturbance, and nothing adjusts itself in response to the clearance. The flow being an input the module requires is the opposite of the hazard here: it is declared rather than hidden.</td></tr>
+<tr><td><span class="m">LayerInfer — what the target layer actually saw</span></td><td class="w">Upstream transmission is measured across a static barrier at an applied concentration the experimenter sets. There is no loop and nothing corrects toward a target transmission.</td></tr>
+</tbody></table>
+
 <footer>Generated from the engine at build time: the units, the ranges
 and the floor on this page are read out of the running code, not
 maintained alongside it.</footer>

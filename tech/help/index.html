@@ -177,6 +177,46 @@ the number is or whether it is reasonable.</p>
 <tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
 </tbody></table>
 
+<h2>When something is already correcting the plant</h2>
+<p>These readings are taken on running plant, and running plant has
+control systems on it. Where a controller is acting on the very thing a
+measure infers, the number tells you <i>where the controller is holding
+it</i> &mdash; not where the plant would sit without it. A comfortable
+value can mean a healthy loop, or a controller working at the end of its
+range to make the loop look healthy. Those two are the same number and
+very different situations.</p>
+<p>This is not measurement error, and more data does not fix it. The
+instrument is right; the question being asked of it is the wrong one. Nor
+does it make the reading useless &mdash; a controlled value is exactly
+what you want when you are asking whether the plant is inside its limits
+today. It misleads only when read as a statement about the plant's own
+condition, which is how words like <i>fouling</i> and <i>headroom</i>
+invite it to be read.</p>
+<p>What would settle it is the control action over the same window:
+valve position, pump duty, dose rate, fan speed. One contract has a
+column for it and it is optional, and the check that reads it is not yet
+correct, so the engine cannot presently tell a closed loop from an open
+one. Until it can, the exposure is declared rather than enforced, and
+nothing here refuses a record for it.</p><table><tbody>
+<tr><td><span class="m">CoolantInfer — facility water corrosivity</span></td><td class="w"><b>Controlled &mdash; blowdown and inhibitor dosing.</b> Chloride, sulphate and alkalinity are all set by how hard the loop is blown down and what is dosed into it, so the ratio is substantially a recipe. It says where the water is being held, not where it would go. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">CorrInfer — uniform corrosion rate</span></td><td class="w"><b>Inside a controlled loop &mdash; the inhibitor and biocide programme.</b> A polarisation measurement reads the rate the metal is losing material *under the current treatment*, not the water&#x27;s aggressiveness toward it. A low rate on a dosed loop is a statement about the programme, and it will not survive the programme being interrupted. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">HydroInfer — measured line blockage</span></td><td class="w"><b>Inside a controlled loop &mdash; pump speed or throttling holding the flow.</b> Lost flow area is inferred from pressure drop at a flow, and where a pump is speed-controlled to hold that flow it will mask a developing restriction by working harder. The blockage is real when it shows; its absence is weaker evidence than it looks. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">PotInfer — particle fouling tendency</span></td><td class="w"><b>Inside a controlled loop &mdash; coagulant dosing.</b> Zeta potential is what coagulant dosing is there to move, so on a dosed stream the reading reflects the dose at the time of sampling. It answers whether solids will settle now; it does not describe the raw stream. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">PowerInfer — cooling plant coefficient of performance</span></td><td class="w"><b>Controlled &mdash; chiller staging and the chilled-water setpoint.</b> COP is what the staging logic is currently achieving at the setpoint it is holding, which is not the plant&#x27;s capability and not its efficiency at another setpoint. A fall can be a fouling machine or a setpoint someone moved. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">RackInfer — safe added load</span></td><td class="w"><b>Controlled &mdash; fan and CRAH control holding the inlet temperature.</b> The headroom this converts into an addable load is itself being held by the air-side control, so the capacity inherits that exposure and overstates what can be added where the control is already working hard to keep the inlet where it is. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">RackInfer — rack inlet headroom</span></td><td class="w"><b>Controlled &mdash; fan and CRAH control holding the inlet temperature.</b> The allowed inlet rise is exactly what the air-side control exists to hold. Where it is holding, the utilisation reads the control&#x27;s success, and fans near the top of their range produce the same comfortable number as a rack with real margin. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">RedoxInfer — biocidal control potential</span></td><td class="w"><b>Controlled &mdash; the biocide dosing programme.</b> The oxidising potential is what the dosing controller is holding, so on a controlled loop this reads the programme rather than the water. A steady potential is consistent with a stable demand and with a rising demand being met by a pump that is nearly flat out. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">ScaleInfer — facility water scaling tendency</span></td><td class="w"><b>Controlled &mdash; pH and alkalinity dosing, and the blowdown rate.</b> The saturation index moves with pH and alkalinity, and both are dosed. Where they are, the index reports the dosing setpoint and not the make-up water&#x27;s own tendency, and a change in the index can be a change in the water or a change in the recipe. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">SensorInfer — instrument closure on a metered loop</span></td><td class="w"><b>Inside a controlled loop &mdash; whatever control is acting on the loop being closed.</b> An energy-balance closure error is computed from measurements taken while control was acting, so a drifting closure can be an instrument drifting or the operating point moving under it. The offset is still the right thing to chase; what it is evidence about depends on whether the duty held still. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">ThermInfer — measured loop conductance</span></td><td class="w"><b>Inside a controlled loop &mdash; flow and temperature control on the loop.</b> The conductance is a property of the exchanger, but it is evaluated at the flows the loop happened to be running, and those are controlled. A conductance that moves between records can be the exchanger or the duty the control chose. This is the one contract with a column for the control signal, but it is optional and the guard that reads it currently tests the wrong hazard, so supplying it does not yet settle the question. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+<tr><td><span class="m">ThermInfer — fouling against a clean baseline</span></td><td class="w"><b>Inside a controlled loop &mdash; flow and temperature control on the loop.</b> Fouling is measured against a clean baseline at a stated duty, and control moves the duty. Part of an apparent loss can be the loop running somewhere else on its curve rather than deposit on the plate. The `command` column is what would separate the two; it is optional, and the guard reading it is not yet correct. Read it with the control action over the same window: the reading and the effort it took to get there are different facts.</td></tr>
+</tbody></table>
+<h3>Considered and not exposed</h3>
+<p>Listed so that a silence on this page means someone looked.</p>
+<table><tbody>
+<tr><td><span class="m">StructInfer — pressure wall utilisation</span></td><td class="w">Wall stress against its allowable is a mechanical fact about the wall and the pressure it holds. No control loop acts on the utilisation, and nothing a controller does changes what fraction of the allowable a measured thickness is carrying. The pressure itself may be controlled, but the module takes the pressure as given and reports the margin at it.</td></tr>
+</tbody></table>
+
 <footer>Generated from the engine at build time: the units, the ranges
 and the floor on this page are read out of the running code, not
 maintained alongside it.</footer>
