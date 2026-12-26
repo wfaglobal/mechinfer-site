@@ -262,6 +262,12 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
   align-items:center;font-size:.72rem;color:var(--ink-faint)}
 .b-lab{text-transform:capitalize}
 .b-track{height:4px;background:var(--rule);overflow:hidden}
+/* Nothing was scored, so nothing is drawn: a full-width empty
+   track reads as a complete bar, which on Fit is the claim we
+   are at pains not to make. The row keeps its place in the
+   column so the five labels still line up. */
+.b-track.b-off{background:none}
+.b-none .b-lab{color:var(--v-faint)}
 .b-track i{display:block;height:100%;background:var(--teal)}
 .b-val{font-family:var(--data);font-size:.7rem;color:var(--ink-soft);
   text-align:right;font-variant-numeric:tabular-nums}
@@ -283,7 +289,9 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
   border-top:1px solid var(--rule)}
 .d-meta dt{color:var(--ink-faint);min-width:7.5rem}
 .d-meta dd{margin:0;color:var(--ink-soft)}
-.d-var{margin-top:.8rem}
+.d-var{margin-top:.8rem;display:grid;grid-template-columns:5.2rem 1fr 3.4rem;
+  gap:.5rem;align-items:center;font-size:.72rem;color:var(--ink-faint)}
+.d-var .d-varkey{grid-column:2/4}
 .d-bar{display:flex;height:5px;border-radius:2px;overflow:hidden;
   background:var(--rule)}
 .d-seg{display:block;height:100%}
@@ -291,7 +299,7 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
 .d-seg[data-i="1"]{background:var(--ink-faint)}
 .d-seg[data-i="2"]{background:var(--rule)}
 .d-seg[data-i="3"]{background:var(--ink-soft)}
-.d-varkey{font-size:.74rem;color:var(--ink-faint);margin-top:.35rem}
+.d-varkey{font-size:.74rem;color:var(--ink-faint);margin-top:.1rem}
 .d-act{font-size:.82rem;color:var(--ink-soft);margin:.8rem 0 0;
   padding-top:.7rem;border-top:1px solid var(--rule)}
 .d-spark{width:100%;height:24px;display:block;margin:.5rem 0 0;overflow:visible}
@@ -2906,8 +2914,12 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     const rows = names.map(n => {
       const v = miq[n];
       const bind = miq.binding === n ? " b-bind" : "";
-      if (v == null) return `<div class="b-row"><span class="b-lab">${n}</span>
-        <span class="b-track"></span><span class="b-val b-na">unscored</span></div>`;
+      // No track when nothing was scored. An empty track is still a
+      // full-width bar to the eye, and on a row labelled Fit that reads
+      // as a mechanism checked and passed -- the exact claim the null is
+      // there to avoid making.
+      if (v == null) return `<div class="b-row b-none"><span class="b-lab">${n}</span>
+        <span class="b-track b-off"></span><span class="b-val b-na">unscored</span></div>`;
       return `<div class="b-row${bind}"><span class="b-lab">${n}</span>
         <span class="b-track"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></span>
         <span class="b-val">${Math.round(v)}</span></div>`;
@@ -2947,7 +2959,12 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     const seg = rows.map((r, i) => `<span class="d-seg" data-i="${i % 4}"
         style="flex:${(r[1] / total).toFixed(4)}"
         title="${esc(r[0])}: ${(100 * r[1] / total).toFixed(0)}% of the variance"></span>`).join("");
-    return `<div class="d-var"><div class="d-bar">${seg}</div>
+    // Same three-column grid as the MIQ rows above it. It used to span
+    // the whole card, so the one bar that was not a 0-100 score was also
+    // the one bar that did not line up with the others, and the card
+    // looked like two designs stacked.
+    return `<div class="d-var"><span class="b-lab">Uncertainty</span>
+      <div class="d-bar">${seg}</div><span></span>
       <div class="d-varkey">${esc(rows[0][0])} carries ${
         (100 * rows[0][1] / total).toFixed(0)}% of the uncertainty</div></div>`;
   }
@@ -3091,9 +3108,9 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
       </dl>
       ${open && miq.composite != null ? miqBars(miq) : ""}
       ${withheld ? reason : ""}
+      <div class="d-more">${prose}</div>
       ${prose ? `<button class="d-toggle" data-why="${esc(reading.key)}"
           aria-expanded="${open}">${open ? "Less" : "Why"}</button>` : ""}
-      <div class="d-more">${prose}</div>
     </article>`;
   }
 
