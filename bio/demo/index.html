@@ -3751,142 +3751,117 @@ function applyConfigFromHash(){
 const PACKS = {
   tech: [
     {name: "Semiconductor fab",
-     why: "a fab\u0027s process cooling is a data hall\u0027s, at tighter "
-        + "tolerance and far higher consequence: the chiller plant, the "
-        + "exchanger behind it, whether the run has lost flow area, "
-        + "whether particles in the loop will stay suspended or report "
-        + "to a surface, the two indices that say which way the water is "
-        + "turning, how fast metal is leaving the wall, what the "
-        + "distribution pressure wall has left, and whether the "
-        + "instruments agree. Every relation here is the one already in "
-        + "the library \u2014 nothing was added for this",
+     why: "A fab\u0027s process cooling read end to end: how "
+       + "efficiently the plant makes cold, what the exchanger is "
+       + "doing, whether the run has lost flow area, what the water "
+       + "is doing to the metal, and whether the instruments behind "
+       + "all of it agree. Same mechanisms as a data hall, at "
+       + "tighter tolerance.",
      keys: ["powerinfer", "therminfer-conductance", "hydroinfer-blockage",
             "potinfer", "scaleinfer", "coolantinfer", "corrinfer",
             "structinfer", "sensorinfer"]},
     {name: "Hydrogen plant, warm side",
-     why: "the cooling and feed-water side of an electrolyser plant, "
-        + "which is in range, and not the electrolyte, which is not. "
-        + "Stack cooling and its fouling against a clean baseline, flow "
-        + "area, plant efficiency, feed-water scaling and corrosivity, "
-        + "the rate metal is leaving the cooling circuit, and the "
-        + "pressure wall. Two things are deliberately absent: the "
-        + "biocidal control potential, whose pH range stops at 11 where "
-        + "alkaline electrolyte sits near 14, and any reading of "
-        + "hydrogen embrittlement \u2014 the pressure wall here is "
-        + "scored against a declared allowable stress, and embrittlement "
-        + "is what changes that allowable",
+     why: "The cooling and feed-water side of an electrolyser plant: "
+       + "stack cooling and its fouling, flow area, plant "
+       + "efficiency, water chemistry and the instruments. The "
+       + "electrolyte loop is outside what these mechanisms cover "
+       + "and is deliberately not read here.",
      keys: ["powerinfer", "therminfer-conductance", "therminfer-fouling",
             "hydroinfer-blockage", "scaleinfer", "coolantinfer",
             "corrinfer", "structinfer", "sensorinfer"]},
     {name: "DCIM core",
-     why: "what a data hall actually asks: how efficiently the plant is "
-        + "making cold, what the exchanger is doing, whether the run has "
-        + "lost flow area, how much of each rack\u0027s allowance is gone "
-        + "and how much load that leaves, how fast the water is taking "
-        + "metal off the wall, both ways the water can turn on the metal, "
-        + "and whether the instruments producing all of it can be trusted",
+     why: "What a data hall asks of the export it already has: how "
+       + "efficiently the plant is making cold, what the exchanger "
+       + "is doing, whether the run has lost flow area, and how much "
+       + "of each rack\u0027s allowance is gone.",
      keys: ["powerinfer", "therminfer-conductance", "hydroinfer-blockage",
             "rackinfer-headroom", "rackinfer-capacity", "corrinfer",
             "scaleinfer", "coolantinfer", "sensorinfer"]},
     {name: "Water, and what it is doing",
-     why: "the electrochemistry of the loop in one place: the potential "
-        + "the biocide programme is controlled on, whether suspended "
-        + "solids will stay suspended, how fast metal is actually leaving "
-        + "the wall, the two indices that say which way the water is "
-        + "turning, what the pressure wall has left, and whether the "
-        + "instruments producing all of it agree with each other",
+     why: "The loop water read as electrochemistry: the potential the "
+       + "biocide programme is controlled on, whether suspended "
+       + "solids will settle, how fast metal is leaving the wall, "
+       + "and whether the water scales or corrodes.",
      keys: ["redoxinfer", "potinfer", "corrinfer", "scaleinfer",
             "coolantinfer", "structinfer", "sensorinfer"]},
     {name: "Liquid-cooled hall",
-     why: "the direct-liquid case, where the heat leaves in water and the "
-        + "things that go wrong are hydraulic as much as thermal: what the "
-        + "plant and the exchanger are doing, whether the run has lost "
-        + "flow area, how fast the water is taking metal off the wall and "
-        + "what the wall has left, the potential the biocide programme is "
-        + "held on, what the rack has left, and whether the instruments "
-        + "agree. Every window here runs on an instrument a hall already "
-        + "has",
+     why: "Direct liquid cooling, where what goes wrong is hydraulic "
+       + "as much as thermal: the plant and the exchanger, flow "
+       + "area, the water, the rack and the instruments. Every "
+       + "window runs on an instrument a hall already has.",
      keys: ["powerinfer", "therminfer-conductance", "hydroinfer-blockage",
             "corrinfer", "redoxinfer", "structinfer", "rackinfer-headroom",
             "rackinfer-capacity", "sensorinfer"]},
     {name: "Data hall cooling",
-     why: "what a DCIM historian already exports: the plant's efficiency, "
-        + "the exchanger behind it, and whether the instruments producing "
-        + "both can be trusted",
+     why: "What a DCIM historian already exports: the plant\u0027s "
+       + "efficiency, the exchanger behind it, and whether the "
+       + "instruments producing both can be trusted.",
      keys: ["sensorinfer", "powerinfer", "therminfer-conductance"]},
     {name: "Data hall, end to end",
-     why: "every registered specification a DCIM export can feed: "
-        + "efficiency, the exchanger, the water on both of its failure "
-        + "modes, the instruments, and the rack itself on both of its "
-        + "questions \u2014 as many as a board holds",
+     why: "Every specification a DCIM export can feed, on one board: "
+       + "efficiency, the exchanger, the water on both of its "
+       + "failure modes, the instruments, and the rack on both of "
+       + "its questions.",
      keys: ["sensorinfer", "powerinfer", "therminfer-conductance",
             "therminfer", "scaleinfer", "coolantinfer",
             "rackinfer-headroom", "rackinfer-capacity"]},
     {name: "Rack headroom",
-     why: "one rack read twice from the same three temperatures: how much "
-        + "of its allowed inlet rise is gone, and how much load that "
-        + "leaves. The second is a ceiling whose error runs optimistic, "
-        + "which is why it is never read without the first",
+     why: "One rack read twice from the same three temperatures: how "
+       + "much of its allowed inlet rise is already gone, and how "
+       + "much load that leaves. The second is a ceiling, not a "
+       + "plan, and its error runs optimistic \u2014 which is why it "
+       + "is never read without the first.",
      keys: ["rackinfer-headroom", "rackinfer-capacity"]},
     {name: "Condenser water",
-     why: "a monthly tower chemistry panel, read for both failure modes at "
-        + "once: scaling and corrosivity move together and from one cause",
+     why: "A monthly tower chemistry panel, read for both failure "
+       + "modes at once: scaling and corrosivity move together and "
+       + "from one cause.",
      keys: ["scaleinfer", "coolantinfer"]},
     {name: "Commissioning a loop",
-     why: "one record, three answers \u2014 the conductance as measured, "
-        + "how it would behave at a flow the loop has not run, and whether "
-        + "the sensors that produced both close the energy balance. The "
-        + "middle one is the only inference of the three, and it refuses "
-        + "unless the record varied the flow",
+     why: "One commissioning record, three answers: the conductance "
+       + "as measured, how the loop would behave at a flow it has "
+       + "not run, and whether the sensors that produced both close "
+       + "the energy balance. The middle one refuses unless the "
+       + "record varied the flow.",
      keys: ["therminfer-conductance", "therminfer", "sensorinfer"]},
   ],
   bio: [
     {name: "From the incubation to the clinic",
-     why: "the in vitro to in vivo step, read for how much of it the "
-        + "assay determined: the clearance a liver can achieve from a "
-        + "measured intrinsic clearance, the exposure a population "
-        + "actually saw, and how much of an applied dose reaches the "
-        + "target at all. Sensitivity to the incubation is one minus the "
-        + "extraction ratio, so a compound cleared near blood flow "
-        + "returns much the same prediction however careful the assay",
+     why: "The step from a bench assay to a prediction in a patient: "
+       + "the clearance a liver can achieve from a measured "
+       + "intrinsic clearance, the exposure a population actually "
+       + "saw, and how much of an applied dose reaches the target at "
+       + "all.",
      keys: ["clearinfer", "doseinfer", "layerinfer"]},
     {name: "Will a better assay help?",
-     why: "two specifications that answer the same question about an "
-        + "experiment rather than about a compound \u2014 whether "
-        + "repeating it would move the answer. A clearance at high "
-        + "extraction is blood flow with a correction; an IC50 without "
-        + "the tracer concentration is not a constant no matter how many "
-        + "times it is measured. Neither is fixed by more replicates",
+     why: "Two cases where repeating the experiment will not move the "
+       + "answer: a clearance already limited by blood flow, and an "
+       + "IC50 missing what it needs to be a constant. Neither is "
+       + "fixed by more replicates.",
      keys: ["clearinfer", "bindinfer-displacement"]},
     {name: "Compound screening",
-     why: "the three binding specifications side by side, reading "
-        + "different assays and returning different verdicts on the same "
-        + "chemistry \u2014 including whether the number being compared "
-        + "across papers is a constant at all",
+     why: "The binding specifications side by side, reading different "
+       + "assays and returning different verdicts on the same "
+       + "chemistry \u2014 including whether the number being "
+       + "compared across papers is a constant at all.",
      keys: ["bindinfer-inhibition", "bindinfer-saturation",
             "bindinfer-displacement"]},
     {name: "Is that number a constant?",
-     why: "a displacement IC50 is a property of the compound, the target "
-        + "AND the assay it was run in: change the tracer concentration "
-        + "and it moves, by design. The constant behind it needs the "
-        + "tracer concentration and the tracer\u0027s own Kd, both known "
-        + "at the bench and almost never carried into the reported "
-        + "figure. Beside it, the saturation experiment that measures "
-        + "that Kd in the first place",
+     why: "A displacement IC50 moves with the tracer concentration, "
+       + "by design, so it is not a property of the compound alone. "
+       + "What it takes to recover the constant underneath, beside "
+       + "the experiment that measures it.",
      keys: ["bindinfer-displacement", "bindinfer-saturation"]},
     {name: "Dose selection",
-     why: "exposure from the population fit, the barrier transport that "
-        + "governs what reaches the target, and how much of a dose "
-        + "applied to a stacked model reaches the target cells at all",
+     why: "Exposure from the population fit, the barrier transport "
+       + "that governs what reaches the target, and how much of a "
+       + "dose applied to a stacked model arrives at the cells.",
      keys: ["doseinfer", "transinfer", "layerinfer"]},
     {name: "Reading a stacked model",
-     why: "a gut-liver-target model reports one IC50 against the "
-        + "concentration applied at the top, and it is read as the "
-        + "potency against the cells at the bottom. It is not: the "
-        + "potency and the upstream attenuation enter the record only "
-        + "as their ratio, and the arm that separates them is the one "
-        + "such models already run to show where the metabolites came "
-        + "from",
+     why: "A gut-liver-target model reports one IC50 against the "
+       + "concentration applied at the top, and it is read as the "
+       + "potency at the bottom. It is not: the potency and the "
+       + "upstream attenuation have to be separated.",
      keys: ["layerinfer", "transinfer", "bindinfer-inhibition"]},
   ],
 };
