@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mechinfer.com/bio/help/">
+<title>MechInfer Bio &mdash; reading a window</title>
+<meta name="description" content="What each measure is, the range it is checked against, and what the green, amber and red lights mean.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#15202E;--ink-soft:#4A586B;--ink-faint:#8694A7;--paper:#FBFBFA;
+  --panel:#F2F3F2;--card:#FFFFFF;--rule:#DDE0E2;--navy:#0D1B3E;--teal:#2E7D82;
+  --teal-soft:#E7F0F0;
+  --s-ok:#1b6e4f;--s-warn:#9a6a00;--s-stop:#a3271b;
+  --display:"Spectral",Georgia,serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --data:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#E6EAEF;--ink-soft:#A5B2C2;--ink-faint:#6D7C8E;--paper:#0E1620;
+  --panel:#121C27;--card:#16202C;--rule:#26323F;--navy:#C9D6EA;--teal:#67B3B6;
+  --teal-soft:#15282B;
+  --s-ok:#5fbd8d;--s-warn:#e0b154;--s-stop:#ef8878;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:52rem;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--rule);padding:1rem 0;margin-bottom:2.5rem}
+header .wrap{display:flex;align-items:baseline;gap:1rem}
+.brand{font-family:var(--display);font-size:1.3rem;color:var(--ink);
+  text-decoration:none}
+.brand span{color:var(--teal)}
+header nav{margin-left:auto;font-size:.85rem}
+header nav a{color:var(--ink-soft);text-decoration:none;margin-left:1.1rem}
+header nav a:hover{color:var(--teal)}
+h1{font-family:var(--display);font-weight:400;font-size:2.4rem;
+  line-height:1.15;margin:0 0 .6rem}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;
+  margin:3rem 0 .4rem;padding-top:1.6rem;border-top:1px solid var(--rule)}
+h3{font-size:.95rem;margin:1.8rem 0 .3rem}
+p{margin:.7rem 0;color:var(--ink-soft)}
+.lede{font-size:1.05rem;color:var(--ink-soft);margin-bottom:0}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--teal);font-weight:600}
+.light{display:flex;gap:.8rem;align-items:flex-start;margin:1.1rem 0}
+.light i{flex:none;width:.7rem;height:.7rem;border-radius:50%;
+  margin-top:.45rem;background:var(--s-ok)}
+.light.amber i{background:var(--s-warn)}
+.light.red i{background:var(--s-stop)}
+.light.grey i{background:none;box-shadow:inset 0 0 0 1px var(--ink-faint)}
+.light b{display:block;color:var(--ink);font-size:.95rem}
+.light p{margin:.15rem 0 0;font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.85rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--rule);
+  vertical-align:top}
+th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:600;white-space:nowrap}
+td.n{font-family:var(--data);font-size:.78rem;white-space:nowrap}
+td.w{color:var(--ink-faint);font-size:.78rem;line-height:1.45}
+.m{font-weight:600;color:var(--ink)}
+.u{font-family:var(--data);font-size:.75rem;color:var(--ink-faint);
+  display:block;font-weight:400}
+footer{margin:4rem 0 3rem;padding-top:1.4rem;border-top:1px solid var(--rule);
+  font-size:.8rem;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/">Mech<span>Infer</span></a>
+  <nav><a href="/approach/">Approach</a><a href="/bio/demo/">Demonstration</a></nav>
+</div></header>
+
+<main class="wrap">
+<span class="eyebrow">Bio &middot; reading a window</span>
+<h1>What the number means, and whether to believe it.</h1>
+<p class="lede">Every window answers three separate questions, and they
+can disagree. <b>What is the value?</b> &mdash; the figure and its
+interval. <b>How good is the evidence?</b> &mdash; the quality score.
+<b>Is the number reasonable?</b> &mdash; the light. A reading can be a
+clean, well-evidenced estimate of an impossible number, which is the
+case the light exists for.</p>
+
+<h2>The light</h2>
+<p>The light places the value against what the quantity can be. It is
+not a judgement about the plant: a bad plant can return a perfectly
+ordinary number, and a healthy one can sit outside the usual range for
+a good reason.</p>
+<div class="light "><i></i><div><b>Inside the usual range</b><p>A working example of this quantity is normally found here. The light says the number is ordinary; it does not say the plant is healthy, and it is not a substitute for the verdict or the quality score.</p></div></div>
+<div class="light amber"><i></i><div><b>Possible, but unusual</b><p>Outside the usual range and inside what the quantity can be. The reading may well be real: a plant in trouble is still a plant, and the readings worth acting on are often the unusual ones. Amber is a note that the value is not where most examples sit, not a complaint about it.</p></div></div>
+<div class="light red"><i></i><div><b>Outside what the quantity can be</b><p>The quantity cannot take this value whatever the plant is doing, so the fault is in the measurement, the units or the relation. The number is not a finding about the plant at all. Check the units first: that is what this was built to catch.</p></div></div>
+<div class="light grey"><i></i><div><b>No range to check against</b><p>The quantity has no scale-free range, and says so rather than inventing one. A raw instrument signal is of order a million counts on one reader and a thousand on another, so a band on it would be a number written to fill a field.</p></div></div>
+
+<h2>Why the ranges are declared and not calculated</h2>
+<p>The obvious way to bound an answer is to push the declared input
+ranges through the relation and see what comes out. That gives a true
+bound and a useless one: the chiller module's own input ranges admit a
+coefficient of performance from about minus four hundred thousand to
+seven hundred thousand, because the box has corners where a denominator
+approaches zero. Only two of the mechanisms came out tight enough to be
+worth anything.</p>
+<p>So each range is stated by a person and has to be defended. The outer
+bound follows from what the quantity <i>is</i> wherever that is
+available &mdash; a percentage of something lost cannot exceed all of
+it, a clearance cannot exceed the blood flow delivering drug to the
+organ, no plant beats Carnot. Those hold for everybody's plant. Where no
+such bound exists the outer range is loose on purpose, because a tight
+one is a plausibility claim wearing an impossibility label, and the cost
+of getting it wrong is refusing a real reading. The usual range is a
+claim about a sample and is allowed to be; wherever the mechanism
+already declares the thresholds an operator acts on, those are the ones
+used, so the range and the actions cannot drift apart.</p>
+
+<h2>The measures</h2>
+<p>Every mechanism in Bio the engine computes directly &mdash;
+binding, dose, transport and the mechanisms behind them &mdash; what it infers, and the two ranges its readings are checked against. Figures in the quantity's
+own units.</p>
+<table>
+<thead><tr><th>Measure</th><th>What it infers</th><th>Usual</th>
+<th>Cannot be outside</th></tr></thead>
+<tbody>
+<tr><td><span class="m">BindInfer — the inhibition constant</span><span class="u">nM</span></td><td class="w">the constant behind a displacement IC50, and whether the record carries what a constant requires at all — an IC50 without the tracer concentration and its Kd is a property of the assay as much as of the compound</td><td class="n">0.01 to 10000</td><td class="n">1e-06 to 1e+09</td></tr>
+<tr><td><span class="m">ClearInfer — hepatic clearance, and whether the assay reached it</span><span class="u">mL/min/kg</span></td><td class="w">the clearance a liver can achieve from an intrinsic clearance measured in vitro, and how much of that answer the measurement actually determined rather than blood flow</td><td class="n">0 to 25</td><td class="n">0 to 100</td></tr>
+<tr><td><span class="m">LayerInfer — what the target layer actually saw</span><span class="u">% of applied</span></td><td class="w">how much of the applied concentration reaches the target cells in a stacked gut-liver-target model, and therefore whether a composite IC50 may be read as a potency at all</td><td class="n">1 to 100</td><td class="n">0 to 100</td></tr>
+</tbody></table>
+
+<h2>Where each range came from</h2>
+<table><tbody>
+<tr><td><span class="m">BindInfer — the inhibition constant</span></td><td class="w">A dissociation constant is strictly positive. 1e9 nM is molar, past any binding an assay could call real. The usual range runs from the tightest binders measurable to the weakest worth reporting.</td></tr>
+<tr><td><span class="m">ClearInfer — hepatic clearance, and whether the assay reached it</span></td><td class="w">Hepatic clearance cannot exceed the blood flow delivering drug to the liver. That flow is about 20.7 mL/min/kg in man and 90 in mouse, the highest of the species a record like this is collected in, so 100 is a ceiling from physiology. The usual range is human hepatic blood flow with headroom.</td></tr>
+<tr><td><span class="m">LayerInfer — what the target layer actually saw</span></td><td class="w">A percentage of the applied concentration arriving at the target: it cannot exceed what was applied, and a figure above 100 means the transmission model has been inverted or the arms swapped. The usual range stops short of nothing arriving at all.</td></tr>
+</tbody></table>
+
+<h2>The quality score</h2>
+<p>Five components, scored out of a hundred. The composite is the
+<i>lowest</i> of them, not the average, because a chain is as good as
+its weakest link and an average would let a strong component hide a
+fatal one. The component that produced the composite is named on the
+card as the one that binds. A pack whose composite falls below 20
+does not load at all.</p>
+<table><tbody>
+<tr><td><span class="m">Evidence</span></td><td class="w">How much the record actually determines the answer, as against how much the answer is carried by what was assumed.</td></tr>
+<tr><td><span class="m">Envelope</span></td><td class="w">Whether the condition the answer is for sits inside the range the relation is declared to hold over. Outside it, an extrapolation is wearing an interval.</td></tr>
+<tr><td><span class="m">Precision</span></td><td class="w">The width of the reported interval against the width that would be worth acting on. A narrow answer to the wrong question still scores badly elsewhere.</td></tr>
+<tr><td><span class="m">Fit</span></td><td class="w">Whether the mechanism reproduces what was observed. Unscored where no observations were supplied -- which is reported as unscored, never as a pass.</td></tr>
+<tr><td><span class="m">Freshness</span></td><td class="w">How old the calibration is against the policy for it. A one-off assessment has no age to have gone stale and scores 100 as a fact.</td></tr>
+</tbody></table>
+
+<h2>The verdict</h2>
+<p>What the record supports, which is a separate question from how good
+the number is or whether it is reasonable.</p>
+<table><tbody>
+<tr><td><span class="m">estimate</span></td><td class="w">A number and an interval the record supports.</td></tr>
+<tr><td><span class="m">bound</span></td><td class="w">The record supports a limit but not a figure. Read the band, not its midpoint.</td></tr>
+<tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
+</tbody></table>
+
+<footer>Generated from the engine at build time: the units, the ranges
+and the floor on this page are read out of the running code, not
+maintained alongside it.</footer>
+</main>
+</body>
+</html>

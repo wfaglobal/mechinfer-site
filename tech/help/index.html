@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mechinfer.com/tech/help/">
+<title>MechInfer Tech &mdash; reading a window</title>
+<meta name="description" content="What each measure is, the range it is checked against, and what the green, amber and red lights mean.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#15202E;--ink-soft:#4A586B;--ink-faint:#8694A7;--paper:#FBFBFA;
+  --panel:#F2F3F2;--card:#FFFFFF;--rule:#DDE0E2;--navy:#0D1B3E;--teal:#2E7D82;
+  --teal-soft:#E7F0F0;
+  --s-ok:#1b6e4f;--s-warn:#9a6a00;--s-stop:#a3271b;
+  --display:"Spectral",Georgia,serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --data:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#E6EAEF;--ink-soft:#A5B2C2;--ink-faint:#6D7C8E;--paper:#0E1620;
+  --panel:#121C27;--card:#16202C;--rule:#26323F;--navy:#C9D6EA;--teal:#67B3B6;
+  --teal-soft:#15282B;
+  --s-ok:#5fbd8d;--s-warn:#e0b154;--s-stop:#ef8878;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:52rem;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--rule);padding:1rem 0;margin-bottom:2.5rem}
+header .wrap{display:flex;align-items:baseline;gap:1rem}
+.brand{font-family:var(--display);font-size:1.3rem;color:var(--ink);
+  text-decoration:none}
+.brand span{color:var(--teal)}
+header nav{margin-left:auto;font-size:.85rem}
+header nav a{color:var(--ink-soft);text-decoration:none;margin-left:1.1rem}
+header nav a:hover{color:var(--teal)}
+h1{font-family:var(--display);font-weight:400;font-size:2.4rem;
+  line-height:1.15;margin:0 0 .6rem}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;
+  margin:3rem 0 .4rem;padding-top:1.6rem;border-top:1px solid var(--rule)}
+h3{font-size:.95rem;margin:1.8rem 0 .3rem}
+p{margin:.7rem 0;color:var(--ink-soft)}
+.lede{font-size:1.05rem;color:var(--ink-soft);margin-bottom:0}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--teal);font-weight:600}
+.light{display:flex;gap:.8rem;align-items:flex-start;margin:1.1rem 0}
+.light i{flex:none;width:.7rem;height:.7rem;border-radius:50%;
+  margin-top:.45rem;background:var(--s-ok)}
+.light.amber i{background:var(--s-warn)}
+.light.red i{background:var(--s-stop)}
+.light.grey i{background:none;box-shadow:inset 0 0 0 1px var(--ink-faint)}
+.light b{display:block;color:var(--ink);font-size:.95rem}
+.light p{margin:.15rem 0 0;font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.85rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--rule);
+  vertical-align:top}
+th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:600;white-space:nowrap}
+td.n{font-family:var(--data);font-size:.78rem;white-space:nowrap}
+td.w{color:var(--ink-faint);font-size:.78rem;line-height:1.45}
+.m{font-weight:600;color:var(--ink)}
+.u{font-family:var(--data);font-size:.75rem;color:var(--ink-faint);
+  display:block;font-weight:400}
+footer{margin:4rem 0 3rem;padding-top:1.4rem;border-top:1px solid var(--rule);
+  font-size:.8rem;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/">Mech<span>Infer</span></a>
+  <nav><a href="/approach/">Approach</a><a href="/tech/demo/">Demonstration</a></nav>
+</div></header>
+
+<main class="wrap">
+<span class="eyebrow">Tech &middot; reading a window</span>
+<h1>What the number means, and whether to believe it.</h1>
+<p class="lede">Every window answers three separate questions, and they
+can disagree. <b>What is the value?</b> &mdash; the figure and its
+interval. <b>How good is the evidence?</b> &mdash; the quality score.
+<b>Is the number reasonable?</b> &mdash; the light. A reading can be a
+clean, well-evidenced estimate of an impossible number, which is the
+case the light exists for.</p>
+
+<h2>The light</h2>
+<p>The light places the value against what the quantity can be. It is
+not a judgement about the plant: a bad plant can return a perfectly
+ordinary number, and a healthy one can sit outside the usual range for
+a good reason.</p>
+<div class="light "><i></i><div><b>Inside the usual range</b><p>A working example of this quantity is normally found here. The light says the number is ordinary; it does not say the plant is healthy, and it is not a substitute for the verdict or the quality score.</p></div></div>
+<div class="light amber"><i></i><div><b>Possible, but unusual</b><p>Outside the usual range and inside what the quantity can be. The reading may well be real: a plant in trouble is still a plant, and the readings worth acting on are often the unusual ones. Amber is a note that the value is not where most examples sit, not a complaint about it.</p></div></div>
+<div class="light red"><i></i><div><b>Outside what the quantity can be</b><p>The quantity cannot take this value whatever the plant is doing, so the fault is in the measurement, the units or the relation. The number is not a finding about the plant at all. Check the units first: that is what this was built to catch.</p></div></div>
+<div class="light grey"><i></i><div><b>No range to check against</b><p>The quantity has no scale-free range, and says so rather than inventing one. A raw instrument signal is of order a million counts on one reader and a thousand on another, so a band on it would be a number written to fill a field.</p></div></div>
+
+<h2>Why the ranges are declared and not calculated</h2>
+<p>The obvious way to bound an answer is to push the declared input
+ranges through the relation and see what comes out. That gives a true
+bound and a useless one: the chiller module's own input ranges admit a
+coefficient of performance from about minus four hundred thousand to
+seven hundred thousand, because the box has corners where a denominator
+approaches zero. Only two of the mechanisms came out tight enough to be
+worth anything.</p>
+<p>So each range is stated by a person and has to be defended. The outer
+bound follows from what the quantity <i>is</i> wherever that is
+available &mdash; a percentage of something lost cannot exceed all of
+it, a clearance cannot exceed the blood flow delivering drug to the
+organ, no plant beats Carnot. Those hold for everybody's plant. Where no
+such bound exists the outer range is loose on purpose, because a tight
+one is a plausibility claim wearing an impossibility label, and the cost
+of getting it wrong is refusing a real reading. The usual range is a
+claim about a sample and is allowed to be; wherever the mechanism
+already declares the thresholds an operator acts on, those are the ones
+used, so the range and the actions cannot drift apart.</p>
+
+<h2>The measures</h2>
+<p>Every mechanism in Tech the engine computes directly &mdash;
+thermal, hydraulic, electrical and water-chemistry mechanisms in working plant &mdash; what it infers, and the two ranges its readings are checked against. Figures in the quantity's
+own units.</p>
+<table>
+<thead><tr><th>Measure</th><th>What it infers</th><th>Usual</th>
+<th>Cannot be outside</th></tr></thead>
+<tbody>
+<tr><td><span class="m">CoolantInfer — facility water corrosivity</span><span class="u">ratio</span></td><td class="w">the Larson-Skold ratio and which side of the protective and aggressive bands it falls, and what it would take to obtain a rate, which these inputs cannot give</td><td class="n">0.05 to 10</td><td class="n">0 to 1000</td></tr>
+<tr><td><span class="m">CorrInfer — uniform corrosion rate</span><span class="u">mm/yr</span></td><td class="w">how fast metal is leaving the wall, from a polarisation measurement the loop already takes, and whether a uniform rate is still the answer</td><td class="n">0 to 2</td><td class="n">0 to 100</td></tr>
+<tr><td><span class="m">HydroInfer — measured line blockage</span><span class="u">% of flow area lost</span></td><td class="w">how much flow area a run has lost against its drawing, from a pressure drop and a flow the loop already meters</td><td class="n">0 to 60</td><td class="n">-100 to 100</td></tr>
+<tr><td><span class="m">PotInfer — particle fouling tendency</span><span class="u">mV</span></td><td class="w">whether suspended solids will stay suspended or settle out onto a surface, from the electrokinetic potential a streaming measurement implies, at the bulk conductivity the record ran and at no other. Needs an in-line streaming-potential cell, which a data hall does not normally have: the usual route to this quantity is a laboratory instrument on a grab sample</td><td class="n">-80 to 80</td><td class="n">-200 to 200</td></tr>
+<tr><td><span class="m">PowerInfer — cooling plant coefficient of performance</span><span class="u">dimensionless</span></td><td class="w">the coefficient of performance from the loop&#x27;s own heat balance, and what fraction of the thermodynamically available performance it reaches</td><td class="n">2 to 9</td><td class="n">0 to 60</td></tr>
+<tr><td><span class="m">RackInfer — safe added load</span><span class="u">kW</span></td><td class="w">the most IT load that could be added to a rack before its inlet reaches the declared limit, if recirculation held while it was added — a ceiling whose error runs optimistic, not a plan</td><td class="n">-50 to 100</td><td class="n">-500 to 500</td></tr>
+<tr><td><span class="m">RackInfer — rack inlet headroom</span><span class="u">fraction of allowed inlet rise</span></td><td class="w">how much of a rack&#x27;s allowed inlet rise is already in use, against a limit the operator declares rather than one this infers</td><td class="n">0 to 1.5</td><td class="n">-2 to 10</td></tr>
+<tr><td><span class="m">RedoxInfer — biocidal control potential</span><span class="u">mV vs SHE at pH 7</span></td><td class="w">the oxidising potential a biocide programme is controlled on, referenced to SHE and compensated to pH 7 so that two loops can be compared — and not a chlorine concentration, which this measurement cannot give</td><td class="n">200 to 1000</td><td class="n">-1000 to 2000</td></tr>
+<tr><td><span class="m">ScaleInfer — facility water scaling tendency</span><span class="u">index</span></td><td class="w">the Langelier saturation index, whether its sign is determined, and how much of the answer is the gap between the sample point and the exchanger surface</td><td class="n">-3 to 3</td><td class="n">-14 to 14</td></tr>
+<tr><td><span class="m">SensorInfer — instrument closure on a metered loop</span><span class="u">K</span></td><td class="w">the energy-balance closure error as a temperature-equivalent offset, and the sensors it is consistent with — a loop, never a named sensor</td><td class="n">-3 to 3</td><td class="n">-100 to 100</td></tr>
+<tr><td><span class="m">StructInfer — pressure wall utilisation</span><span class="u">fraction of allowable</span></td><td class="w">how much of the allowable stress a measured wall is carrying, and what that does not say: a single survey gives a state, never a corrosion rate or a remaining life</td><td class="n">0 to 1.5</td><td class="n">0 to 20</td></tr>
+<tr><td><span class="m">ThermInfer — measured loop conductance</span><span class="u">W/K</span></td><td class="w">the overall conductance of a liquid-cooling exchanger at the flow it was running, from both sides directly rather than from a fit</td><td class="n">100 to 1e+06</td><td class="n">0 to 1e+08</td></tr>
+<tr><td><span class="m">ThermInfer — fouling against a clean baseline</span><span class="u">% of clean duty lost</span></td><td class="w">how much of its clean duty an exchanger has lost, with the baseline corrected to the flow running now — and not a handbook fouling factor, which is quoted per unit area this record does not carry</td><td class="n">0 to 50</td><td class="n">-100 to 100</td></tr>
+</tbody></table>
+
+<h2>Where each range came from</h2>
+<table><tbody>
+<tr><td><span class="m">CoolantInfer — facility water corrosivity</span></td><td class="w">A ratio of chloride and sulphate equivalents to bicarbonate and carbonate equivalents: non-negative by construction, and unbounded above as alkalinity approaches zero, so the ceiling is loose on purpose. The usual range brackets this module&#x27;s own thresholds at 0.8 and 1.2.</td></tr>
+<tr><td><span class="m">CorrInfer — uniform corrosion rate</span></td><td class="w">Metal leaving a wall cannot be negative. 100 mm/yr would take a 10 mm wall out in five weeks, which is not a corrosion rate but a measurement fault. The usual range sits well above the 0.025 mm/yr this module&#x27;s own action text calls excellent.</td></tr>
+<tr><td><span class="m">HydroInfer — measured line blockage</span></td><td class="w">A percentage of the drawing&#x27;s flow area lost cannot exceed all of it; negative means the run measures larger than its drawing, which is a drawing problem.</td></tr>
+<tr><td><span class="m">PotInfer — particle fouling tendency</span></td><td class="w">Zeta potentials outside plus or minus 150 mV are not observed in aqueous suspensions, the diffuse layer collapsing before they are reached. The usual range covers stable and unstable suspensions alike.</td></tr>
+<tr><td><span class="m">PowerInfer — cooling plant coefficient of performance</span></td><td class="w">No vapour-compression plant beats Carnot, and Carnot at the smallest lift a chiller is run at -- 5 K, evaporator near 15 C -- is 57.6, so 60 is a ceiling from the cycle rather than from a sample. The usual range is the one this module&#x27;s own actions are already written against, at 4.0 and 6.0.</td></tr>
+<tr><td><span class="m">RackInfer — safe added load</span></td><td class="w">Load that could be added to a single rack, negative meaning load has to come off. The bound is the range a rack can be built to at all; the usual range covers the densities a hall is actually populated at.</td></tr>
+<tr><td><span class="m">RackInfer — rack inlet headroom</span></td><td class="w">A fraction of the allowed inlet rise. Negative means the rack inlet is below the supply air, which happens with bypass and is worth seeing rather than refusing. The usual range runs just past this module&#x27;s own thresholds at 0.85 and 1.0.</td></tr>
+<tr><td><span class="m">RedoxInfer — biocidal control potential</span></td><td class="w">A mixed potential read at a noble electrode in aqueous solution. The bound is the range such an electrode can physically sit at, not the thermodynamic water window, because a probe in a chlorinated loop routinely reads above that window and those readings are real.</td></tr>
+<tr><td><span class="m">ScaleInfer — facility water scaling tendency</span></td><td class="w">The index is pH minus saturation pH, a difference of two quantities each on the 0-14 scale, so it cannot fall outside that difference. The usual range is six times this module&#x27;s own action threshold of 0.5.</td></tr>
+<tr><td><span class="m">SensorInfer — instrument closure on a metered loop</span></td><td class="w">An energy-balance closure error expressed as a temperature. Beyond the working temperature range of the loop itself it is not a closure error but a metering fault. The usual range is ten times this module&#x27;s own action threshold of 0.3 K.</td></tr>
+<tr><td><span class="m">StructInfer — pressure wall utilisation</span></td><td class="w">A stress divided by an allowable stress, non-negative by construction. The usual range runs just past this module&#x27;s own action thresholds at 0.9 and 1.0, a line over its allowable being an ordinary finding rather than an impossible one.</td></tr>
+<tr><td><span class="m">ThermInfer — measured loop conductance</span></td><td class="w">A conductance is positive by definition; the upper bound is deliberately loose, there being no definitional ceiling on one. The usual range spans a small plate exchanger to the largest in a hall.</td></tr>
+<tr><td><span class="m">ThermInfer — fouling against a clean baseline</span></td><td class="w">A percentage of the clean duty lost cannot exceed all of it. Negative is allowed and means the exchanger is outperforming the baseline it was given, which is a statement about the baseline. The usual range stops where an exchanger would have been cleaned.</td></tr>
+</tbody></table>
+
+<h2>The quality score</h2>
+<p>Five components, scored out of a hundred. The composite is the
+<i>lowest</i> of them, not the average, because a chain is as good as
+its weakest link and an average would let a strong component hide a
+fatal one. The component that produced the composite is named on the
+card as the one that binds. A pack whose composite falls below 20
+does not load at all.</p>
+<table><tbody>
+<tr><td><span class="m">Evidence</span></td><td class="w">How much the record actually determines the answer, as against how much the answer is carried by what was assumed.</td></tr>
+<tr><td><span class="m">Envelope</span></td><td class="w">Whether the condition the answer is for sits inside the range the relation is declared to hold over. Outside it, an extrapolation is wearing an interval.</td></tr>
+<tr><td><span class="m">Precision</span></td><td class="w">The width of the reported interval against the width that would be worth acting on. A narrow answer to the wrong question still scores badly elsewhere.</td></tr>
+<tr><td><span class="m">Fit</span></td><td class="w">Whether the mechanism reproduces what was observed. Unscored where no observations were supplied -- which is reported as unscored, never as a pass.</td></tr>
+<tr><td><span class="m">Freshness</span></td><td class="w">How old the calibration is against the policy for it. A one-off assessment has no age to have gone stale and scores 100 as a fact.</td></tr>
+</tbody></table>
+
+<h2>The verdict</h2>
+<p>What the record supports, which is a separate question from how good
+the number is or whether it is reasonable.</p>
+<table><tbody>
+<tr><td><span class="m">estimate</span></td><td class="w">A number and an interval the record supports.</td></tr>
+<tr><td><span class="m">bound</span></td><td class="w">The record supports a limit but not a figure. Read the band, not its midpoint.</td></tr>
+<tr><td><span class="m">not estimable</span></td><td class="w">The record cannot answer this, and the engine says so rather than returning a number. The action attached to a refusal is never &#x27;do nothing&#x27;: it is the measurement that would support a decision.</td></tr>
+</tbody></table>
+
+<footer>Generated from the engine at build time: the units, the ranges
+and the floor on this page are read out of the running code, not
+maintained alongside it.</footer>
+</main>
+</body>
+</html>

@@ -28,6 +28,15 @@
   --teal-soft:#E7F0F0;--chip:#F1EFEA;
   /* the console's verdict language, unchanged */
   --est:#1b6e4f;--bound:#8a6410;--none:#8c2f20;
+  /* Standing: whether the NUMBER is reasonable. Deliberately not the
+     verdict colours above, close though they look. A "bound" verdict is
+     a statement about the evidence and is not bad news about the plant,
+     which is why the note below forbids a palette repainting it; an
+     amber standing IS a remark about the value. Sharing one set of
+     tokens would say the two mean the same thing, and they do not: a
+     reading can be a clean estimate of an impossible number, which is
+     exactly the case this was built for. */
+  --s-ok:#1b6e4f;--s-warn:#9a6a00;--s-stop:#a3271b;
   /* Verdict colour is NOT the accent. A palette may repaint the chrome;
      it must not repaint these, because an estimate rendered in a
      palette's orange reads as a warning, and "bound" is a statement
@@ -43,7 +52,8 @@
   --panel:#121C27;--card:#16202C;--rule:#26323F;--navy:#C9D6EA;--teal:#67B3B6;
   --teal-soft:#15282B;--chip:#23262A;
   --est:#5fbd8d;--bound:#d6a52a;--none:#e0705c;
-  --v-good:#67B3B6;--v-watch:#E6EAEF;--v-faint:#6D7C8E;color-scheme:dark;}}
+  --v-good:#67B3B6;--v-watch:#E6EAEF;--v-faint:#6D7C8E;
+  --s-ok:#5fbd8d;--s-warn:#e0b154;--s-stop:#ef8878;color-scheme:dark;}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
   font-size:16px;line-height:1.6}
@@ -273,6 +283,29 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
    column so the five labels still line up. */
 .b-track.b-off{background:none}
 .b-none .b-lab{color:var(--v-faint)}
+/* The standing light. A dot and a phrase, directly under the interval,
+   because it is a remark about the number and belongs beside it. The
+   dot alone never carries the meaning -- the phrase says it in words,
+   so the card survives being read by someone who cannot separate the
+   three colours. */
+.back{display:flex;align-items:baseline;gap:1rem}
+.helplink{margin-left:auto;font-size:.8rem;color:var(--ink-faint);
+  text-decoration:none}
+.helplink:hover{color:var(--teal)}
+.d-stand{display:flex;align-items:baseline;gap:.4rem;margin-top:.35rem;
+  font-size:.72rem;color:var(--ink-faint);line-height:1.4;
+  /* Two lines reserved. The sentence names the range and its units, so
+     it wraps at one line for a COP and two for a clearance in
+     mL/min/kg, and an unreserved row put the MIQ block of neighbouring
+     cards at different heights. */
+  min-height:2.8em}
+.d-stand i{flex:none;width:.5rem;height:.5rem;border-radius:50%;
+  background:var(--s-ok);transform:translateY(-.08rem)}
+.d-stand[data-s=amber] i{background:var(--s-warn)}
+.d-stand[data-s=red] i{background:var(--s-stop)}
+.d-stand[data-s=unbanded] i{background:none;box-shadow:inset 0 0 0 1px var(--v-faint)}
+.d-stand[data-s=amber]{color:var(--s-warn)}
+.d-stand[data-s=red]{color:var(--s-stop);font-weight:600}
 .b-track i{display:block;height:100%;background:var(--teal)}
 .b-val{font-family:var(--data);font-size:.7rem;color:var(--ink-soft);
   text-align:right;font-variant-numeric:tabular-nums}
@@ -438,6 +471,14 @@ body[data-dview=dashboard] .d-title{min-height:0;margin-bottom:.6rem}
    and the first card, so the list folds and the count -- which is what
    anyone actually reads from it -- stays on the head. */
 .packs{margin:0 0 1rem}
+/* A heading per segment, so the row says which axis the reader is
+   choosing on. The packs mixed plant types with subsystems in one
+   flat row, and nothing told them apart. */
+.packseg{margin-top:1rem}
+.packseg:first-of-type{margin-top:.5rem}
+.packseg-h{display:block;font-size:.72rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-faint);font-weight:600;
+  margin:0 0 .45rem}
 .packrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));
   gap:.6rem;margin-top:.5rem}
 .pack{display:flex;flex-direction:column;gap:.3rem;text-align:left;
@@ -746,7 +787,9 @@ footer{border-top:1px solid var(--rule);padding:1.4rem 0 3rem;font-size:.8rem;
 
   <!-- 1d. every mechanism in the installation, in one pass -->
   <section id="v-dash" class="hidden">
-    <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button></div>
+    <div class="back"><button class="ghost" id="dash-back">&larr; Back to the board</button>
+      <a class="helplink" id="dash-help" href="/tech/help/" target="_blank"
+         rel="noopener">How to read a window &rarr;</a></div>
     <span class="eyebrow" id="dash-eyebrow">Pack</span>
     <p class="dash-pack" id="dash-pack"></p>
     <h1 id="dash-h1">The plant, while it runs.</h1>
@@ -2928,7 +2971,71 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
      not score is said to be unscored, never drawn as a full bar -- fit
      at 100 on a deterministic relation would mean "no residual to test"
      and read as "tested and perfect", which are opposite claims. */
-  function miqBars(miq) {
+  // Python's "%.4g", reproduced. The two surfaces print the same bounds
+// in the same words or check_bands fails them, so this is not free
+// styling: toPrecision(4) alone renders 1e6 as "1.000e+6" where the
+// engine writes "1e+06", and a reader comparing the board against a
+// report should not have to wonder whether those are the same number.
+function numShort(x) {
+  x = Number(x);
+  if (x === Math.round(x) && Math.abs(x) < 1e6) return String(Math.round(x));
+  const a = Math.abs(x);
+  if (a !== 0 && (a < 1e-4 || a >= 1e6)) {
+    const parts = x.toExponential(3).split("e");
+    const mant = String(Number(parts[0]));
+    const sign = parts[1][0] === "-" ? "-" : "+";
+    const exp = String(Math.abs(Number(parts[1]))).padStart(2, "0");
+    return mant + "e" + sign + exp;
+  }
+  return String(Number(x.toPrecision(4)));
+}
+
+/*
+  Where this reading sits against what the quantity can be.
+
+  The engine attaches a standing to everything it computes, and that is
+  always preferred. The board computes the deterministic relations in
+  the page, though, so those arrive with none and are placed here from
+  the injected BANDS table. The thresholds and the wording follow
+  core/standing.py; check_bands.py runs both over the same values and
+  fails if they disagree, which is what stops this copy drifting.
+*/
+function standingOf(reading) {
+  if (reading.standing) return reading.standing;
+  const b = (typeof BANDS === "object" && BANDS) ? BANDS[reading.key] : null;
+  if (!b) return {level: "unbanded", says: "no range has been declared for this measure"};
+  if (b.none) return {level: "unbanded", says: b.why, why: b.why};
+  const v = reading.value;
+  if (v == null) return {level: "novalue", says: "", why: b.why};
+  const u = reading.units ? " " + reading.units : "";
+  if (v < b.possible[0] || v > b.possible[1])
+    return {level: "red", why: b.why,
+            says: `outside what this quantity can be (${numShort(b.possible[0])} to ${
+              numShort(b.possible[1])}${u}): check the units and the inputs `
+              + `before reading it as a finding`};
+  if (v < b.plausible[0] || v > b.plausible[1])
+    return {level: "amber", why: b.why,
+            says: `outside the usual range (${numShort(b.plausible[0])} to ${
+              numShort(b.plausible[1])}${u}) but not impossible: unusual, `
+              + `not necessarily wrong`};
+  return {level: "green", why: b.why,
+          says: `inside the usual range (${numShort(b.plausible[0])} to ${
+            numShort(b.plausible[1])}${u})`};
+}
+
+// The sentence only. Where the range came from is reference material
+// and lives on /help, not on the card: it runs to forty words, it
+// differs in length for every mechanism, and putting it here pushed the
+// MIQ block of three cards in a row to three different heights -- the
+// exact fault that was fixed two commits ago.
+function standRow(reading) {
+  const st = standingOf(reading);
+  if (st.level === "novalue") return "";
+  return `<div class="d-stand" data-s="${st.level}"><i></i><span>${
+    esc(st.says)}</span></div>`;
+}
+
+function miqBars(miq) {
     const names = ["evidence", "envelope", "precision", "fit", "freshness"];
     const rows = names.map(n => {
       const v = miq[n];
@@ -3129,6 +3236,7 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
                    &middot; next in ${esc(dur(reading.dueInHours))}`
             }</div>`
           }
+          ${withheld ? "" : standRow(reading)}
         </div>
       </div>
       <dl class="d-meta">
@@ -3153,8 +3261,13 @@ if (typeof module !== "undefined") module.exports = {VOCAB};
     the earlier one-shot path and had no consumer left.
   */
 
+  // standingOf is exported so tools/checks/check_bands.py can drive it
+  // against the engine's own core/standing.py over the same values.
+  // Two implementations of one rule is a thing to check, not a thing to
+  // hope about: the last time a display rule was implemented twice, one
+  // copy was fixed and every live window showed the wrong interval.
   const Dashboard = {RecordedSource, LiveSource, ScenarioSource,
-                     card, sparkline, VERDICTS};
+                     card, sparkline, standingOf, VERDICTS};
   if (typeof window !== "undefined") window.Dashboard = Dashboard;
   if (typeof module !== "undefined") module.exports = Dashboard;
 })();
@@ -3748,9 +3861,30 @@ function applyConfigFromHash(){
   Each pack lists only specifications this build actually holds, so a
   pack cannot promise something the library does not have.
 */
+/*
+  The segments a library is read in, in the order they are shown.
+
+  Stated here rather than falling out of the order the packs happen to
+  be declared in, so that adding a pack cannot silently reorder the
+  headings above it. A segment with no packs left after the session's
+  own licence filter is not drawn at all.
+
+  "Any plant" is the honest one in Tech: those packs run on utilities
+  every one of the other segments also has, which is the platform
+  argument made visible instead of asserted. A segment holding a single
+  pack is left standing rather than folded away -- it shows where the
+  library is thin, which is a fact about the library and not a
+  presentational problem.
+*/
+const SEGMENTS = {
+  tech: ["Data centre", "Semiconductor", "Hydrogen", "Any plant"],
+  bio:  ["Discovery", "Translation"],
+};
+
 const PACKS = {
   tech: [
     {name: "Semiconductor fab",
+     segment: "Semiconductor",
      why: "A fab\u0027s process cooling read end to end: how "
        + "efficiently the plant makes cold, what the exchanger is "
        + "doing, whether the run has lost flow area, what the water "
@@ -3761,6 +3895,7 @@ const PACKS = {
             "potinfer", "scaleinfer", "coolantinfer", "corrinfer",
             "structinfer", "sensorinfer"]},
     {name: "Hydrogen plant, warm side",
+     segment: "Hydrogen",
      why: "The cooling and feed-water side of an electrolyser plant: "
        + "stack cooling and its fouling, flow area, plant "
        + "efficiency, water chemistry and the instruments. The "
@@ -3770,6 +3905,7 @@ const PACKS = {
             "hydroinfer-blockage", "scaleinfer", "coolantinfer",
             "corrinfer", "structinfer", "sensorinfer"]},
     {name: "DCIM core",
+     segment: "Data centre",
      why: "What a data hall asks of the export it already has: how "
        + "efficiently the plant is making cold, what the exchanger "
        + "is doing, whether the run has lost flow area, and how much "
@@ -3778,6 +3914,7 @@ const PACKS = {
             "rackinfer-headroom", "rackinfer-capacity", "corrinfer",
             "scaleinfer", "coolantinfer", "sensorinfer"]},
     {name: "Water, and what it is doing",
+     segment: "Any plant",
      why: "The loop water read as electrochemistry: the potential the "
        + "biocide programme is controlled on, whether suspended "
        + "solids will settle, how fast metal is leaving the wall, "
@@ -3785,6 +3922,7 @@ const PACKS = {
      keys: ["redoxinfer", "potinfer", "corrinfer", "scaleinfer",
             "coolantinfer", "structinfer", "sensorinfer"]},
     {name: "Liquid-cooled hall",
+     segment: "Data centre",
      why: "Direct liquid cooling, where what goes wrong is hydraulic "
        + "as much as thermal: the plant and the exchanger, flow "
        + "area, the water, the rack and the instruments. Every "
@@ -3793,11 +3931,13 @@ const PACKS = {
             "corrinfer", "redoxinfer", "structinfer", "rackinfer-headroom",
             "rackinfer-capacity", "sensorinfer"]},
     {name: "Data hall cooling",
+     segment: "Data centre",
      why: "What a DCIM historian already exports: the plant\u0027s "
        + "efficiency, the exchanger behind it, and whether the "
        + "instruments producing both can be trusted.",
      keys: ["sensorinfer", "powerinfer", "therminfer-conductance"]},
     {name: "Data hall, end to end",
+     segment: "Data centre",
      why: "Every specification a DCIM export can feed, on one board: "
        + "efficiency, the exchanger, the water on both of its "
        + "failure modes, the instruments, and the rack on both of "
@@ -3806,6 +3946,7 @@ const PACKS = {
             "therminfer", "scaleinfer", "coolantinfer",
             "rackinfer-headroom", "rackinfer-capacity"]},
     {name: "Rack headroom",
+     segment: "Data centre",
      why: "One rack read twice from the same three temperatures: how "
        + "much of its allowed inlet rise is already gone, and how "
        + "much load that leaves. The second is a ceiling, not a "
@@ -3813,11 +3954,13 @@ const PACKS = {
        + "is never read without the first.",
      keys: ["rackinfer-headroom", "rackinfer-capacity"]},
     {name: "Condenser water",
+     segment: "Any plant",
      why: "A monthly tower chemistry panel, read for both failure "
        + "modes at once: scaling and corrosivity move together and "
        + "from one cause.",
      keys: ["scaleinfer", "coolantinfer"]},
     {name: "Commissioning a loop",
+     segment: "Any plant",
      why: "One commissioning record, three answers: the conductance "
        + "as measured, how the loop would behave at a flow it has "
        + "not run, and whether the sensors that produced both close "
@@ -3827,6 +3970,7 @@ const PACKS = {
   ],
   bio: [
     {name: "From the incubation to the clinic",
+     segment: "Translation",
      why: "The step from a bench assay to a prediction in a patient: "
        + "the clearance a liver can achieve from a measured "
        + "intrinsic clearance, the exposure a population actually "
@@ -3834,12 +3978,14 @@ const PACKS = {
        + "all.",
      keys: ["clearinfer", "doseinfer", "layerinfer"]},
     {name: "Will a better assay help?",
+     segment: "Discovery",
      why: "Two cases where repeating the experiment will not move the "
        + "answer: a clearance already limited by blood flow, and an "
        + "IC50 missing what it needs to be a constant. Neither is "
        + "fixed by more replicates.",
      keys: ["clearinfer", "bindinfer-displacement"]},
     {name: "Compound screening",
+     segment: "Discovery",
      why: "The binding specifications side by side, reading different "
        + "assays and returning different verdicts on the same "
        + "chemistry \u2014 including whether the number being "
@@ -3847,17 +3993,20 @@ const PACKS = {
      keys: ["bindinfer-inhibition", "bindinfer-saturation",
             "bindinfer-displacement"]},
     {name: "Is that number a constant?",
+     segment: "Discovery",
      why: "A displacement IC50 moves with the tracer concentration, "
        + "by design, so it is not a property of the compound alone. "
        + "What it takes to recover the constant underneath, beside "
        + "the experiment that measures it.",
      keys: ["bindinfer-displacement", "bindinfer-saturation"]},
     {name: "Dose selection",
+     segment: "Translation",
      why: "Exposure from the population fit, the barrier transport "
        + "that governs what reaches the target, and how much of a "
        + "dose applied to a stacked model arrives at the cells.",
      keys: ["doseinfer", "transinfer", "layerinfer"]},
     {name: "Reading a stacked model",
+     segment: "Translation",
      why: "A gut-liver-target model reports one IC50 against the "
        + "concentration applied at the top, and it is read as the "
        + "potency at the bottom. It is not: the potency and the "
@@ -3878,13 +4027,33 @@ function renderPacks(){
   if (!el) return;
   const packs = packsFor();
   el.classList.toggle("hidden", !packs.length);
-  el.innerHTML = packs.length ? `<span class="k">Start from</span>
-    <div class="packrow">${packs.map((p,i)=>
-      `<button class="pack" data-pack="${i}">
-         <b>${esc(p.name)}</b>
-         <span>${esc(p.why)}</span>
-         <span class="packn">${p.keys.length} specifications</span>
-       </button>`).join("")}</div>` : "";
+  if (!packs.length) { el.innerHTML = ""; return; }
+  // data-pack is a position in the array packsFor() just returned, and
+  // the click handler reads it as one. Grouping therefore decides where
+  // a card is drawn and never renumbers it: the index travels with the
+  // pack into its segment.
+  const card = (p, i) =>
+    `<button class="pack" data-pack="${i}">
+       <b>${esc(p.name)}</b>
+       <span>${esc(p.why)}</span>
+       <span class="packn">${p.keys.length} specifications</span>
+     </button>`;
+  const named = SEGMENTS[state.route] || [];
+  const groups = named
+    .map(seg => ({seg, items: packs
+        .map((p, i) => ({p, i}))
+        .filter(x => x.p.segment === seg)}))
+    .filter(g => g.items.length);
+  // Anything whose segment is not in the list still has to appear, or a
+  // pack could be registered and silently never shown.
+  const loose = packs.map((p, i) => ({p, i}))
+    .filter(x => !named.includes(x.p.segment));
+  if (loose.length) groups.push({seg: "", items: loose});
+  el.innerHTML = `<span class="k">Start from</span>` + groups.map(g =>
+    `<div class="packseg">${
+       g.seg ? `<span class="packseg-h">${esc(g.seg)}</span>` : ""}
+       <div class="packrow">${g.items.map(x => card(x.p, x.i)).join("")}</div>
+     </div>`).join("");
 }
 
 /*
@@ -3970,6 +4139,19 @@ const PASSPHRASE = "MechInfer2026";
 const FIELD = {bio: "life_sciences", tech: "physical_sciences"};
 const DLABEL = {"life_sciences": "Bio", "physical_sciences": "Tech"};
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/*
+  What each quantity can be, and what it usually is, keyed by module.
+
+  Generated from app/bands.py and injected by BOTH surfaces -- the live
+  route in app/service.py and tools/build_static_demo.py -- because the
+  board computes the deterministic relations here in the page and so has
+  to place its own values. Declaring them twice would let the demo and
+  the engine disagree, which the register records happening once
+  already. The empty default below is what the raw file carries: no
+  band, every window grey, nothing claimed.
+*/
+const BANDS = {"therminfer-fouling": {"possible": [-100.0, 100.0], "plausible": [0.0, 50.0], "why": "A percentage of the clean duty lost cannot exceed all of it. Negative is allowed and means the exchanger is outperforming the baseline it was given, which is a statement about the baseline. The usual range stops where an exchanger would have been cleaned."}, "redoxinfer": {"possible": [-1000.0, 2000.0], "plausible": [200.0, 1000.0], "why": "A mixed potential read at a noble electrode in aqueous solution. The bound is the range such an electrode can physically sit at, not the thermodynamic water window, because a probe in a chlorinated loop routinely reads above that window and those readings are real."}, "hydroinfer-blockage": {"possible": [-100.0, 100.0], "plausible": [0.0, 60.0], "why": "A percentage of the drawing's flow area lost cannot exceed all of it; negative means the run measures larger than its drawing, which is a drawing problem."}, "clearinfer": {"possible": [0.0, 100.0], "plausible": [0.0, 25.0], "why": "Hepatic clearance cannot exceed the blood flow delivering drug to the liver. That flow is about 20.7 mL/min/kg in man and 90 in mouse, the highest of the species a record like this is collected in, so 100 is a ceiling from physiology. The usual range is human hepatic blood flow with headroom."}, "bindinfer-displacement": {"possible": [1e-06, 1000000000.0], "plausible": [0.01, 10000.0], "why": "A dissociation constant is strictly positive. 1e9 nM is molar, past any binding an assay could call real. The usual range runs from the tightest binders measurable to the weakest worth reporting."}, "layerinfer": {"possible": [0.0, 100.0], "plausible": [1.0, 100.0], "why": "A percentage of the applied concentration arriving at the target: it cannot exceed what was applied, and a figure above 100 means the transmission model has been inverted or the arms swapped. The usual range stops short of nothing arriving at all."}, "corrinfer": {"possible": [0.0, 100.0], "plausible": [0.0, 2.0], "why": "Metal leaving a wall cannot be negative. 100 mm/yr would take a 10 mm wall out in five weeks, which is not a corrosion rate but a measurement fault. The usual range sits well above the 0.025 mm/yr this module's own action text calls excellent."}, "potinfer": {"possible": [-200.0, 200.0], "plausible": [-80.0, 80.0], "why": "Zeta potentials outside plus or minus 150 mV are not observed in aqueous suspensions, the diffuse layer collapsing before they are reached. The usual range covers stable and unstable suspensions alike."}, "therminfer-conductance": {"possible": [0.0, 100000000.0], "plausible": [100.0, 1000000.0], "why": "A conductance is positive by definition; the upper bound is deliberately loose, there being no definitional ceiling on one. The usual range spans a small plate exchanger to the largest in a hall."}, "rackinfer-headroom": {"possible": [-2.0, 10.0], "plausible": [0.0, 1.5], "why": "A fraction of the allowed inlet rise. Negative means the rack inlet is below the supply air, which happens with bypass and is worth seeing rather than refusing. The usual range runs just past this module's own thresholds at 0.85 and 1.0."}, "rackinfer-capacity": {"possible": [-500.0, 500.0], "plausible": [-50.0, 100.0], "why": "Load that could be added to a single rack, negative meaning load has to come off. The bound is the range a rack can be built to at all; the usual range covers the densities a hall is actually populated at."}, "structinfer": {"possible": [0.0, 20.0], "plausible": [0.0, 1.5], "why": "A stress divided by an allowable stress, non-negative by construction. The usual range runs just past this module's own action thresholds at 0.9 and 1.0, a line over its allowable being an ordinary finding rather than an impossible one."}, "sensorinfer": {"possible": [-100.0, 100.0], "plausible": [-3.0, 3.0], "why": "An energy-balance closure error expressed as a temperature. Beyond the working temperature range of the loop itself it is not a closure error but a metering fault. The usual range is ten times this module's own action threshold of 0.3 K."}, "coolantinfer": {"possible": [0.0, 1000.0], "plausible": [0.05, 10.0], "why": "A ratio of chloride and sulphate equivalents to bicarbonate and carbonate equivalents: non-negative by construction, and unbounded above as alkalinity approaches zero, so the ceiling is loose on purpose. The usual range brackets this module's own thresholds at 0.8 and 1.2."}, "powerinfer": {"possible": [0.0, 60.0], "plausible": [2.0, 9.0], "why": "No vapour-compression plant beats Carnot, and Carnot at the smallest lift a chiller is run at -- 5 K, evaporator near 15 C -- is 57.6, so 60 is a ceiling from the cycle rather than from a sample. The usual range is the one this module's own actions are already written against, at 4.0 and 6.0."}, "scaleinfer": {"possible": [-14.0, 14.0], "plausible": [-3.0, 3.0], "why": "The index is pH minus saturation pH, a difference of two quantities each on the 0-14 scale, so it cannot fall outside that difference. The usual range is six times this module's own action threshold of 0.5."}};
 
 /* Every section whose id begins v-, found rather than listed. A fixed
    list meant that adding a view silently did nothing: the assessment
@@ -4708,6 +4890,10 @@ function openDash(){
   $("#dash-eyebrow").textContent =
     `${state.session.library_label} \u00b7 ${
       spec.length} window${spec.length===1?"":"s"}`;
+  // Bio and Tech stay apart the whole way: the help reached from a Bio
+  // board has no chillers in it.
+  const helpEl = $("#dash-help");
+  if (helpEl) helpEl.href = "/" + state.route + "/help/";
   const packEl = $("#dash-pack");
   packEl.textContent = state.packName || "";
   packEl.classList.toggle("hidden", !state.packName);
