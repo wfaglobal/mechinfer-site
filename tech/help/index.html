@@ -343,16 +343,24 @@ part."></textarea>
   /* The gate adds its own Lock control at right:14px bottom:14px with
      the maximum z-index, and it was there first. It is appended after
      the decrypted document is written, so it does not exist while this
-     runs -- hence the retries rather than one look. Measured rather
-     than hard-coded: a guessed offset is wrong the moment that button
-     changes size, and on a page with no gate there is nothing to clear
-     and the rail stays where it is. */
+     runs -- hence the retries rather than one look. It now sits top
+     right and is out of the way, so this usually does nothing; it is
+     kept because it is the thing that will notice if either control
+     moves back. */
   var rail = document.querySelector('.mif-rail');
   function clearLock(){
     var lock = document.getElementById('mi-lock');
     if (!lock || !rail) return;
-    var h = Math.round(lock.getBoundingClientRect().height);
-    if (h > 0) rail.style.bottom = (h + 22) + 'px';
+    /* Only step aside if that button is actually in the way. It moved
+       to the top on 2026-12-27, and an offset applied regardless would
+       push the rail up by the height of something no longer near it --
+       a correction outliving the thing it corrected. Measured both
+       times, so neither position needs a number written here. */
+    rail.style.bottom = '';
+    var a = lock.getBoundingClientRect(), b = rail.getBoundingClientRect();
+    var hits = !(a.right < b.left || a.left > b.right ||
+                 a.bottom < b.top || a.top > b.bottom);
+    if (hits && a.height > 0) rail.style.bottom = (a.height + 22) + 'px';
   }
   clearLock();
   [250, 900, 2000].forEach(function(ms){ setTimeout(clearLock, ms); });
