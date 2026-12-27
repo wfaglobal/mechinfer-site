@@ -297,6 +297,24 @@ part."></textarea>
 <script>
 (function(){
   var CONTACT = "";
+  /* The gate adds its own Lock control at right:14px bottom:14px with
+     the maximum z-index, and it was there first. It is appended after
+     the decrypted document is written, so it does not exist while this
+     runs -- hence the retries rather than one look. Measured rather
+     than hard-coded: a guessed offset is wrong the moment that button
+     changes size, and on a page with no gate there is nothing to clear
+     and the rail stays where it is. */
+  var rail = document.querySelector('.mif-rail');
+  function clearLock(){
+    var lock = document.getElementById('mi-lock');
+    if (!lock || !rail) return;
+    var h = Math.round(lock.getBoundingClientRect().height);
+    if (h > 0) rail.style.bottom = (h + 22) + 'px';
+  }
+  clearLock();
+  [250, 900, 2000].forEach(function(ms){ setTimeout(clearLock, ms); });
+  window.addEventListener('resize', clearLock);
+
   var up = document.getElementById('mif-up');
   var onScroll = function(){
     if (window.scrollY > 400) up.classList.add('on');
