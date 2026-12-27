@@ -66,6 +66,47 @@ td.w{color:var(--ink-faint);font-size:.78rem;line-height:1.45}
 footer{margin:4rem 0 3rem;padding-top:1.4rem;border-top:1px solid var(--rule);
   font-size:.8rem;color:var(--ink-faint)}
 </style>
+<!--mi-furniture-css-->
+<style>
+.mif-rail{position:fixed;right:max(.9rem,env(safe-area-inset-right));
+  bottom:max(.9rem,env(safe-area-inset-bottom));display:flex;
+  flex-direction:column;gap:.45rem;z-index:40}
+.mif-btn{appearance:none;border:1px solid currentColor;border-radius:999px;
+  background:rgba(14,17,20,.86);color:#9fb3bf;font:inherit;font-size:.74rem;
+  letter-spacing:.06em;text-transform:uppercase;padding:.44rem .7rem;
+  cursor:pointer;backdrop-filter:blur(6px);line-height:1;
+  text-decoration:none;display:inline-flex;align-items:center;gap:.35rem}
+.mif-btn:hover{color:#1D9E75}
+.mif-btn:focus-visible{outline:2px solid #1D9E75;outline-offset:2px}
+.mif-up{justify-content:center;font-size:.9rem;padding:.44rem .62rem;
+  opacity:0;pointer-events:none;transition:opacity .18s}
+.mif-up.on{opacity:1;pointer-events:auto}
+@media print{.mif-rail{display:none}}
+
+.mif-veil{position:fixed;inset:0;background:rgba(6,8,10,.72);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:1rem}
+.mif-veil.on{display:flex}
+.mif-box{background:#11161a;border:1px solid #2a343b;border-radius:12px;
+  width:min(40rem,100%);max-height:88vh;overflow:auto;padding:1.1rem 1.15rem;
+  color:#d8e2e8;font-size:.92rem}
+.mif-box h2{margin:0 0 .2rem;font-size:1.02rem;font-weight:600}
+.mif-sub{margin:0 0 .8rem;color:#8a9199;font-size:.82rem;line-height:1.5}
+.mif-about{margin:0 0 .7rem;padding:.5rem .6rem;border:1px dashed #2a343b;
+  border-radius:8px;color:#9fb3bf;font-size:.78rem;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word}
+.mif-box label{display:block;font-size:.74rem;letter-spacing:.06em;
+  text-transform:uppercase;color:#8a9199;margin:.6rem 0 .25rem}
+.mif-box textarea,.mif-box input{width:100%;box-sizing:border-box;
+  background:#0c1114;color:#d8e2e8;border:1px solid #2a343b;border-radius:8px;
+  padding:.5rem .6rem;font:inherit;font-size:.9rem}
+.mif-box textarea{min-height:7.5rem;resize:vertical;line-height:1.5}
+.mif-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem;
+  align-items:center}
+.mif-go{background:#1D9E75;border-color:#1D9E75;color:#06120d;font-weight:600}
+.mif-said{color:#1D9E75;font-size:.8rem}
+.mif-x{margin-left:auto;color:#8a9199}
+.mif-only{color:#8a9199;font-size:.78rem;line-height:1.5;margin:.6rem 0 0}
+</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -225,5 +266,134 @@ nobody did.</p><table><tbody>
 and the floor on this page are read out of the running code, not
 maintained alongside it.</footer>
 </main>
+<!--mi-furniture-->
+<div class="mif-rail">
+  <button class="mif-btn mif-up" id="mif-up" title="Back to the top"
+          aria-label="Back to the top">&uarr;</button>
+  <button class="mif-btn" id="mif-fb">Feedback</button>
+</div>
+<div class="mif-veil" id="mif-veil" role="dialog" aria-modal="true"
+     aria-labelledby="mif-h">
+  <div class="mif-box">
+    <h2 id="mif-h">Leave a note</h2>
+    <p class="mif-sub">Nothing is stored and nothing is sent from this
+      page. Your note is composed here, and you copy it or hand it to
+      your own mail client.</p>
+    <div class="mif-about" id="mif-about"></div>
+    <label for="mif-note">What is wrong, or what is missing</label>
+    <textarea id="mif-note" placeholder="Short is fine. If a scope
+condition or a piece of wording is wrong, saying why is the useful
+part."></textarea>
+    <label for="mif-who">Your name, if you want a reply</label>
+    <input id="mif-who" autocomplete="name">
+    <div class="mif-row">
+      <button class="mif-btn mif-go" id="mif-copy">Copy the note</button>
+      <span class="mif-only">Copy the note and send it however you like &mdash; this page carries no address.</span>
+      <span class="mif-said" id="mif-said"></span>
+      <button class="mif-btn mif-x" id="mif-close">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var CONTACT = "";
+  var up = document.getElementById('mif-up');
+  var onScroll = function(){
+    if (window.scrollY > 400) up.classList.add('on');
+    else up.classList.remove('on');
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  up.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  var veil = document.getElementById('mif-veil');
+  var about = document.getElementById('mif-about');
+  var note = document.getElementById('mif-note');
+  var who = document.getElementById('mif-who');
+  var said = document.getElementById('mif-said');
+  var ctx = {};
+
+  /* The build stamp is whatever the page already knows. Read rather
+     than passed in, so a page that gains one later needs no change
+     here and a page without one simply omits the line. */
+  function stamp(){
+    try {
+      if (typeof D === 'object' && D && D.captured) return String(D.captured);
+      if (typeof CAPTURED === 'object' && CAPTURED && CAPTURED.captured)
+        return String(CAPTURED.captured);
+    } catch (e) {}
+    var m = document.querySelector('meta[name="mi-build"]');
+    return m ? m.content : '';
+  }
+
+  function lines(){
+    var out = ['page: ' + location.pathname];
+    var b = stamp();
+    if (b) out.push('build: ' + b);
+    Object.keys(ctx).forEach(function(k){
+      if (ctx[k]) out.push(k + ': ' + ctx[k]);
+    });
+    return out;
+  }
+
+  function body(){
+    var w = who.value.trim();
+    return lines().join('\n')
+         + (w ? '\nfrom: ' + w : '')
+         + '\n\n' + note.value.trim() + '\n';
+  }
+
+  function refresh(){
+    about.textContent = lines().join('\n');
+    var link = document.getElementById('mif-mail');
+    if (!link) return;   /* open pages carry no address: see below */
+    var subj = 'MechInfer \u2014 ' + (ctx.item || location.pathname);
+    link.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent(subj)
+              + '&body=' + encodeURIComponent(body());
+  }
+
+  /* Called by a card with whatever identifies the thing being
+     commented on. Called with nothing from the Feedback control, which
+     is a note about the page rather than about one item. */
+  window.miNote = function(context){
+    ctx = context || {};
+    note.value = ''; said.textContent = '';
+    refresh();
+    veil.classList.add('on');
+    note.focus();
+  };
+
+  note.addEventListener('input', refresh);
+  who.addEventListener('input', refresh);
+  document.getElementById('mif-fb').addEventListener('click', function(){
+    window.miNote({});
+  });
+  function close(){ veil.classList.remove('on'); }
+  document.getElementById('mif-close').addEventListener('click', close);
+  veil.addEventListener('click', function(ev){ if (ev.target === veil) close(); });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && veil.classList.contains('on')) close();
+  });
+
+  document.getElementById('mif-copy').addEventListener('click', function(){
+    var text = body();
+    var done = function(){ said.textContent = 'copied'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){
+        /* Clipboard access is refused in a few contexts and throws in
+           others. Selecting the text is worse than copying it and far
+           better than a button that silently does nothing. */
+        note.focus(); note.select();
+        said.textContent = 'press copy on your keyboard';
+      });
+    } else {
+      note.focus(); note.select();
+      said.textContent = 'press copy on your keyboard';
+    }
+  });
+})();
+</script>
 </body>
 </html>
