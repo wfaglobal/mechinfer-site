@@ -70,7 +70,14 @@ a { color: inherit; }
 .nav { display: flex; align-items: center; gap: 2rem; }
 .nav a { text-decoration: none; font-size: 0.9rem; font-weight: 500; color: var(--ink-soft); }
 .nav a:hover { color: var(--teal); }
-@media (max-width: 62rem) { .nav { gap: 1.1rem; } }
+@media (max-width: 62rem) {
+  .nav a:not(.cta):not(.page) { display: none; }
+  .nav { gap: 1.1rem; flex-wrap: wrap; justify-content: flex-end; row-gap: 0.45rem; }
+  .nav a.page { font-size: 0.82rem; }
+  .topbar .wrap { gap: 1rem; min-height: 4.6rem; }
+  .mark svg { width: 56px; height: 41px; }
+  .mark-type b { font-size: 1.6rem; }
+}
 
 /* ---- the paper ---- */
 .paper { max-width: 44rem; margin: 0 auto; padding: 4.5rem 0 2rem; }
@@ -130,7 +137,13 @@ tbody th { font-weight: 500; white-space: nowrap; }
 td.n { font-family: var(--data); text-align: right; white-space: nowrap; }
 td.ci { font-family: var(--data); color: var(--ink-faint); font-size: 0.82rem; white-space: nowrap; }
 tr.std th, tr.std td { background: var(--teal-soft); }
-.tablewrap { overflow-x: auto; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+figure.tbl { margin: 1.6rem 0 0.6rem; }
+figure.tbl figcaption {
+  font-size: 0.8rem; color: var(--ink-faint); padding-top: 0.9rem;
+  line-height: 1.5;
+}
+thead th .u { text-transform: none; }
 code {
   font-family: var(--data); font-size: 0.88em;
   background: var(--panel); padding: 0.12em 0.38em;
@@ -197,9 +210,9 @@ footer a { color: var(--ink-soft); text-decoration: none; }
       <span class="mark-type"><b>Mech<i>Infer</i></b></span>
     </a>
     <nav class="nav" aria-label="Sections">
-      <a href="/approach/">Approach</a>
-      <a href="/bio/">Bio</a>
-      <a href="/tech/">Tech</a>
+      <a class="page" href="/approach/">Approach</a>
+      <a class="page" href="/bio/">Bio</a>
+      <a class="page" href="/tech/">Tech</a>
     </nav>
   </div>
 </header>
@@ -297,16 +310,12 @@ on.<sup class="c"><a href="#fda2014">11</a></sup><sup class="c"><a href="#bajaj2
 Intervals are 95% and carry the stated uncertainty in clearance, in the
 half-maximal concentration, and in the assumed occupancy plateau.</p>
 
+<figure class="tbl">
 <div class="tablewrap">
 <table>
-<caption>Table 1. Exposure and occupancy by regimen. The approved
-regimen is shaded. Across an 18-fold difference in exposure
-between 20&nbsp;mg every three weeks and the approved regimen,
-occupancy differs by 0.022 &mdash; about 2.2 percentage
-points. Monte Carlo, 200,000 draws.</caption>
 <thead>
 <tr><th scope="col">Regimen</th>
-    <th scope="col" colspan="2">Exposure, &micro;g/mL</th>
+    <th scope="col" colspan="2">Exposure, <span class="u">&micro;g/mL</span></th>
     <th scope="col" colspan="2">Occupancy</th></tr>
 <tr><th scope="col"></th><th scope="col">median</th><th scope="col">95%</th>
     <th scope="col">median</th><th scope="col">95%</th></tr>
@@ -321,6 +330,12 @@ points. Monte Carlo, 200,000 draws.</caption>
 </tbody>
 </table>
 </div>
+<figcaption>Table 1. Exposure and occupancy by regimen. The approved
+regimen is shaded. Across an 18-fold difference in exposure
+between 20&nbsp;mg every three weeks and the approved regimen,
+occupancy differs by 0.022 &mdash; about 2.2 percentage
+points. Monte Carlo, 200,000 draws.</figcaption>
+</figure>
 
 <p>Exposure rises roughly two orders of magnitude across these
 regimens. Occupancy moves by 2.2 percentage points between
@@ -387,18 +402,9 @@ detected at 80% power against a null of 1 would be. The figures below
 use the published rounded interval endpoints and a rounded target of
 1.015, so that each can be checked on a calculator.</p>
 
+<figure class="tbl">
 <div class="tablewrap">
 <table>
-<caption>Table 2. What each pooled estimate could have detected. The
-rightmost column is how many patients would be needed to resolve a
-hazard ratio of 1.015 at 80% power, holding precision per
-patient fixed. The patient column is the number contributing the
-overall-survival estimate, not the size of the review: Schwengber
-et&nbsp;al. report it, Wu et&nbsp;al. pool overall survival from seven
-of fourteen studies without saying how many patients those seven
-contribute, so no figure is given rather than a wrong one. The
-detectable hazard ratio does not depend on the denominator and is
-given for both.</caption>
 <thead>
 <tr><th scope="col">Pooled estimate</th><th scope="col">Patients</th>
     <th scope="col" colspan="2">Reported HR</th>
@@ -410,6 +416,17 @@ given for both.</caption>
 </tbody>
 </table>
 </div>
+<figcaption>Table 2. What each pooled estimate could have detected. The
+rightmost column is how many patients would be needed to resolve a
+hazard ratio of 1.015 at 80% power, holding precision per
+patient fixed. The patient column is the number contributing the
+overall-survival estimate, not the size of the review: Schwengber
+et&nbsp;al. report it, Wu et&nbsp;al. pool overall survival from seven
+of fourteen studies without saying how many patients those seven
+contribute, so no figure is given rather than a wrong one. The
+detectable hazard ratio does not depend on the denominator and is
+given for both.</figcaption>
+</figure>
 
 <p>The larger and better-designed of the two is the
 non&ndash;small-cell lung cancer analysis, which makes the comparison
