@@ -13,10 +13,10 @@
 <meta property="og:site_name" content="MechInfer">
 <meta property="og:title" content="What the evidence on reduced-dose checkpoint inhibition can and cannot settle">
 <meta property="og:url" content="https://mechinfer.com/research/">
-<meta property="og:description" content="Receptor occupancy cannot identify dose, and the pooled evidence could not have detected the difference the saturation argument predicts. Every figure is reproducible from published inputs.">
+<meta property="og:description" content="Near saturation, occupancy barely discriminates between the reduced and approved dose, and the pooled comparisons answer a different question from the one asked of them. Every figure is reproducible from published inputs.">
 <meta name="twitter:card" content="summary_large_image">
 <title>MechInfer &mdash; research</title>
-<meta name="description" content="Receptor occupancy cannot identify dose, and the pooled reduced-dose evidence could not have detected the effect the saturation argument predicts. With a runnable reproduction.">
+<meta name="description" content="Why peripheral receptor occupancy cannot settle the ultra-low-dose nivolumab question, and what the pooled clinical comparisons do and do not establish. With a runnable reproduction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
@@ -212,12 +212,12 @@ footer a { color: var(--ink-soft); text-decoration: none; }
 <h1>What the evidence on reduced-dose checkpoint inhibition can and cannot settle</h1>
 
 <p class="standfirst">Receptor occupancy is being used to argue that a
-twelfth of the approved nivolumab dose is enough. Occupancy cannot carry
-that argument, because it barely moves across the range in dispute. And
-the pooled clinical evidence could not have detected the difference the
-argument predicts, by a factor of about 277. Neither point
-depends on the other, and both can be checked by running the script
-below.</p>
+twelfth of the approved nivolumab dose is enough. Occupancy is a poor
+instrument for that argument, because it barely moves across the range
+in dispute. And the pooled clinical comparisons answer a different
+question from the one being asked of them. Neither point says reduced
+dosing is unsafe; both say the question is still open, and both can be
+checked by running the script below.</p>
 
 <p class="byline">
   <span>Ravi S. Bhagavatula, PhD, CFA &middot; MechInfer</span>
@@ -282,7 +282,7 @@ carried to mean. The commentary quoted above does not note it.</p>
   being asked to stand in for one.</p>
 </div>
 
-<h2>Finding 1 &mdash; occupancy cannot identify the dose</h2>
+<h2>Finding 1 &mdash; occupancy barely discriminates the doses</h2>
 
 <p>The occupancy argument is self-limiting, and the reason is the shape
 of the binding curve it rests on. Saturable binding means occupancy
@@ -322,12 +322,22 @@ points. Monte Carlo, 200,000 draws.</caption>
 </table>
 </div>
 
-<p>Exposure rises roughly two orders of magnitude across this range.
-Occupancy moves by 2.2 percentage points. A measurement of
-occupancy, however precise, therefore cannot tell you which dose
-produced it &mdash; the quantity is not identifiable from the
-observation. This is not a limitation of any particular assay; it is a
-property of the curve.</p>
+<p>Exposure rises roughly two orders of magnitude across these
+regimens. Occupancy moves by 2.2 percentage points between
+20&nbsp;mg every three weeks and the approved regimen, and by
+1.5 points between 20&nbsp;mg and 240&nbsp;mg on the same
+fortnightly schedule &mdash; the pair the rest of this note compares.</p>
+
+<p>It is worth being precise about what that does and does not mean.
+The binding curve is strictly increasing, so dose is not in principle
+unrecoverable from occupancy: with the binding parameters known exactly
+and occupancy measured exactly, the inverse exists. What fails is
+practical identifiability. Near saturation the inverse is
+ill-conditioned, so a small error in measured occupancy, or in the
+assumed ceiling, implies a large error in the inferred concentration.
+With the binding parameters themselves uncertain &mdash; and here they
+are &mdash; occupancy on its own stops being able to tell the regimens
+apart.</p>
 
 <p>The clinical literature says the same thing in measured form. The
 original phase&nbsp;I study reported a sustained mean occupancy of 70%
@@ -338,14 +348,16 @@ dose</i>&nbsp;&mdash; across 0.3 to 10&nbsp;mg/kg, a
 
 <div class="finding">
   <span class="lab">Finding 1</span>
-  <p>Receptor occupancy is consistent with the low dose and with the
-  approved dose alike. It cannot discriminate between them, so it
-  cannot be the evidence that nothing is lost by reducing the dose. An
-  argument that the plateau has been reached is an argument that the
-  measurement has stopped being informative.</p>
+  <p>Near saturation, peripheral occupancy barely discriminates between
+  the reduced and the approved dose, so it cannot by itself be the
+  evidence that nothing is lost by reducing the dose. An argument that
+  the plateau has been reached is an argument that the measurement has
+  largely stopped being informative &mdash; which cuts both ways, since
+  saturation is equally consistent with residual dose-dependent
+  efficacy through mechanisms this measurement does not capture.</p>
 </div>
 
-<h2>Finding 2 &mdash; the pooled evidence could not have detected the difference</h2>
+<h2>Finding 2 &mdash; the pooled comparisons answer a different question</h2>
 
 <p>Suppose the occupancy difference is real and matters. How large an
 effect would it produce, and could the published comparisons have seen
@@ -361,10 +373,19 @@ It yields a predicted hazard ratio for 20&nbsp;mg against 240&nbsp;mg,
 both fortnightly, of 1.015 (95% credible interval 1.002 to
 1.126).</p>
 
+<p>Because that link is assumed rather than estimated, the mapping is
+worth varying. Holding the inputs at their central values, the
+occupancy ratio is 1.0146; exponents of 0, 0.25, 1, 4 and 16
+give hazard ratios of 1.000, 1.004, 1.015, 1.060, 1.261. A threshold model in which both regimens
+clear the required occupancy gives exactly 1. Occupancy data alone do
+not say which of these is right.</p>
+
 <p>For the second part we take the reported interval of each pooled
-reduced-against-standard-dose estimate, recover its standard error, and
-ask what the smallest hazard ratio it could have detected at 80% power
-was.</p>
+reduced-against-standard-dose estimate, recover a normal-equivalent
+standard error, and ask what the smallest hazard ratio it could have
+detected at 80% power against a null of 1 would be. The figures below
+use the published rounded interval endpoints and a rounded target of
+1.015, so that each can be checked on a calculator.</p>
 
 <div class="tablewrap">
 <table>
@@ -378,8 +399,8 @@ patient fixed.</caption>
     <th scope="col">Detectable HR</th><th scope="col">Patients needed</th></tr>
 </thead>
 <tbody>
-<tr><th scope="row">Schwengber 2026 (NSCLC, 7 studies)</th><td class="n">3,337</td><td class="n">0.86</td><td class="ci">0.72&ndash;1.01</td><td class="n">1.27</td><td class="n">924,505</td></tr>
-<tr><th scope="row">Wu 2026 (six agents, 22 tumour types)</th><td class="n">1,084</td><td class="n">1.19</td><td class="ci">0.97&ndash;1.47</td><td class="n">1.35</td><td class="n">453,093</td></tr>
+<tr><th scope="row">Schwengber 2026 (NSCLC, 7 studies)</th><td class="n">3,337</td><td class="n">0.86</td><td class="ci">0.72&ndash;1.01</td><td class="n">1.27</td><td class="n">~881,000</td></tr>
+<tr><th scope="row">Wu 2026 (six agents, 22 tumour types)</th><td class="n">1,084</td><td class="n">1.19</td><td class="ci">0.97&ndash;1.47</td><td class="n">1.35</td><td class="n">~432,000</td></tr>
 </tbody>
 </table>
 </div>
@@ -397,22 +418,26 @@ predicts 1.015.</p>
 
 <div class="finding">
   <span class="lab">Finding 2</span>
-  <p>Detecting the effect the saturation argument predicts would take
-  on the order of 924,505 patients. The largest pooled comparison
-  has 3,337. The absence of a detected difference between
-  reduced and standard dose is therefore uninformative about whether
-  one exists: these studies were never in a position to find it. That
-  cuts both ways &mdash; it is not evidence that the doses differ
-  either.</p>
+  <p>At the precision of the largest pooled comparison, resolving an
+  effect the size the saturation argument implies would correspond to
+  on the order of 881,000 patients against the 3,337 it
+  pooled. But a power benchmark and an observed interval answer
+  different questions, and the distinction matters here: that
+  analysis's own interval runs to 1.01, which already sits below
+  1.015. What it has not established is the causal contrast for
+  this specific regimen, from retrospective non-randomised cohorts.</p>
 </div>
 
-<p>What the intervals do permit is worth stating plainly. Neither
-excludes a hazard ratio above 1. The lung-cancer analysis is
-consistent with anything up to 1.01, and the broader
-one<sup class="c"><a href="#wu2026">3</a></sup> with up to 1.47 &mdash;
-a 47% increase in hazard from reducing the dose remains compatible with
-the data. Equivalence has not been shown; it has not been tested at a
-resolution that could show it.</p>
+<p>The two differ more than a shared conclusion suggests. The
+lung-cancer interval runs to 1.01 and is genuinely reassuring about the
+association it estimates. The broader
+one<sup class="c"><a href="#wu2026">3</a></sup> runs to 1.47 &mdash; a
+47% increase in hazard from reducing the dose remains compatible with
+it. Neither, though, is a randomised comparison of the reduced dose
+against the approved one, which is the contrast at issue. Equivalence
+has not been shown, and what would show it is a trial designed around a
+clinically justified non-inferiority margin, not a larger pool of
+retrospective cohorts.</p>
 
 <h2>What this does not establish</h2>
 

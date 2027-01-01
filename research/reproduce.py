@@ -83,6 +83,22 @@ METAS = [
 ]
 ALPHA, POWER = 0.05, 0.80
 
+# The hazard ratio the information-equivalent sample sizes are computed
+# at. The Monte Carlo median is 1.0146; this is it rounded, and the
+# rounded value is used on purpose, together with the published rounded
+# interval endpoints, so that a reader can reproduce every N* below on
+# a calculator from figures that appear in print. The two conventions
+# differ by about 5%, which is far inside the precision this scaling
+# deserves.
+TARGET_HR = 1.015
+
+#: Exponents for the sensitivity of the occupancy-to-hazard mapping.
+#: beta = 0 is no relationship, 1 is strict proportionality.
+BETAS = (0.0, 0.25, 1.0, 4.0, 16.0)
+
+#: Target hazard ratios for the resolution curve.
+TARGETS = (1.05, 1.10, 1.20)
+
 # The regulator's own simulated exposure for the approved regimen, used
 # below as a check on the one-compartment approximation rather than as
 # an input to it.
@@ -159,7 +175,7 @@ def figures():
     for name, hr, lo, hi, n in METAS:
         se = (np.log(hi) - np.log(lo)) / (2.0 * za)
         mde = float(np.exp((za + zb) * se))
-        need = int(round(n * (np.log(mde) / np.log(np.median(predicted))) ** 2))
+        need = int(round(n * (np.log(mde) / np.log(TARGET_HR)) ** 2))
         pooled.append({
             "name": name, "hr": hr, "lo": lo, "hi": hi, "patients": n,
             "se_log_hr": float(se), "mde": mde,
@@ -167,14 +183,38 @@ def figures():
             "needed": need,
             "needed_at_upper": int(round(n * (np.log(mde) / np.log(phi)) ** 2)),
             "shortfall": need / n,
+            "curve": [(h, int(round(n * (np.log(mde) / np.log(h)) ** 2)))
+                      for h in TARGETS],
+            # Whether the reported interval itself already excludes the
+            # target. This is a different question from what the study
+            # was powered to detect, and conflating the two was the
+            # error this column exists to prevent.
+            "interval_excludes_target": hi < TARGET_HR,
         })
 
     q3w = [r for r in rows if r["regimen"] == "20 mg q3w"][0]
+    low = [r for r in rows if r["regimen"] == "20 mg q2w"][0]
     std = [r for r in rows if r["regimen"] == "240 mg q2w"][0]
+    first = rows[0]
+
+    # The sensitivity series is computed from central inputs rather than
+    # from the draws, so that it isolates the effect of the exponent
+    # instead of mixing it with parameter uncertainty.
+    def occ_central(dose, tau):
+        c = dose / (CL_MEDIAN * tau)
+        return RO_MAX_MEDIAN * c / (EC50_MEDIAN + c)
+
+    central_ratio = occ_central(240, 14) / occ_central(20, 14)
 
     return {
         "draws": N,
         "rows": rows,
+        "target_hr": TARGET_HR,
+        "central_ratio": float(central_ratio),
+        "beta_series": [(b, float(central_ratio ** b)) for b in BETAS],
+        "span_fold": std["c_avg"] / first["c_avg"],
+        "pair_fold": std["c_avg"] / low["c_avg"],
+        "pair_gap": std["occupancy"] - low["occupancy"],
         "pooled": pooled,
         "predicted_hr": float(np.median(predicted)),
         "predicted_lo": float(plo), "predicted_hi": float(phi),
@@ -228,3 +268,85 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def make_figures(outdir="."):
+    """
+    Draw the two figures the manuscript carries.
+
+    They live here rather than in a separate plotting script so that
+    every number and every curve in the paper comes out of one file.
+    """
+    import os
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    f = figures()
+    INK, TEAL, FAINT = "#15202E", "#2E7D82", "#8694A7"
+
+    # --- Figure 1: the saturating response -------------------------
+    # The two 20 mg regimens sit close together on a log axis, so the
+    # labels are placed by hand rather than all above the point.
+    OFFSET = {"1 mg q3w": (0, 11), "5 mg q3w": (0, 11),
+              "20 mg q3w": (-14, -20), "80 mg q3w": (4, 12),
+              "20 mg q2w": (16, 10), "240 mg q2w": (0, 12)}
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200)
+    c = np.logspace(np.log10(0.05), np.log10(400), 400)
+    ax.plot(c, RO_MAX_MEDIAN * c / (EC50_MEDIAN + c), color=INK, lw=1.6,
+            zorder=2, label="central binding parameters")
+    for r in f["rows"]:
+        hi = r["regimen"] in ("20 mg q2w", "240 mg q2w")
+        ax.errorbar(r["c_avg"], r["occupancy"],
+                    xerr=[[r["c_avg"] - r["c_lo"]], [r["c_hi"] - r["c_avg"]]],
+                    yerr=[[r["occupancy"] - r["occ_lo"]],
+                          [r["occ_hi"] - r["occupancy"]]],
+                    fmt="o", ms=5.5 if hi else 4,
+                    color=TEAL if hi else FAINT,
+                    ecolor=TEAL if hi else FAINT,
+                    elinewidth=1.0, capsize=2.5, zorder=3)
+        ax.annotate(r["regimen"], (r["c_avg"], r["occupancy"]),
+                    textcoords="offset points",
+                    xytext=OFFSET.get(r["regimen"], (0, 11)),
+                    ha="center", fontsize=7,
+                    color=TEAL if hi else FAINT)
+    ax.set_xscale("log")
+    ax.set_xlabel("average steady-state concentration (\u00b5g/mL, log scale)",
+                  fontsize=8.5)
+    ax.set_ylabel("peripheral PD-1 occupancy", fontsize=8.5)
+    ax.set_ylim(0, 1.0)
+    ax.tick_params(labelsize=8)
+    ax.grid(alpha=0.18, lw=0.6)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(outdir, "figure1.png"))
+    plt.close(fig)
+
+    # --- Figure 2: resolution against target effect size -----------
+    fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200)
+    h = np.linspace(1.004, 1.40, 500)
+    colours = [TEAL, "#B07A2A"]
+    for (p, col) in zip(f["pooled"], colours):
+        short = p["name"].split(" (")[0]
+        ax.plot(h, p["patients"] * ((np.log(p["mde"]) / np.log(h)) ** 2),
+                color=col, lw=1.6, label=short, zorder=3)
+        ax.axhline(p["patients"], color=col, ls=":", lw=1.0, alpha=0.8, zorder=2)
+        ax.plot([p["mde"]], [p["patients"]], marker="s", ms=5, color=col, zorder=4)
+    ax.axvline(f["target_hr"], color=INK, ls="--", lw=1.0, alpha=0.75, zorder=2)
+    ax.annotate("illustrative HR %.3f" % f["target_hr"],
+                (f["target_hr"], 3.2e6), textcoords="offset points",
+                xytext=(6, 0), fontsize=7.5, color=INK)
+    ax.set_yscale("log")
+    ax.set_xlabel("target hazard ratio", fontsize=8.5)
+    ax.set_ylabel("information-equivalent patients (log scale)", fontsize=8.5)
+    ax.tick_params(labelsize=8)
+    ax.grid(alpha=0.18, lw=0.6)
+    ax.legend(fontsize=7.5, frameon=False, loc="upper right")
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(outdir, "figure2.png"))
+    plt.close(fig)
+    return ["figure1.png", "figure2.png"]
