@@ -77,9 +77,23 @@ REGIMENS = [("1 mg q3w", 1, 21), ("5 mg q3w", 5, 21), ("20 mg q3w", 20, 21),
 # and it is open access. It is the headline input. Wu et al. is kept
 # because the October 2026 note was written against it and the
 # conclusion should be seen not to depend on which one is used.
+# The last field is the number of patients contributing the OVERALL
+# SURVIVAL estimate, which is not the size of the review. Schwengber
+# reports it directly: seven studies, n = 3,337, for OS. Wu does not.
+# Wu's review covers 1,084 patients across fourteen studies, but the OS
+# estimate is pooled from seven of them and the paper does not say
+# which seven or how many patients they contribute; Table 1 lists eight
+# studies with OS as an outcome, totalling 888. Using 1,084 there, as
+# earlier versions of this script did, silently inflates the
+# denominator by at least a fifth.
+#
+# So it is left as None, and no information-equivalent sample size is
+# reported for Wu. HR80 does not depend on the denominator and is still
+# reported. Declining to state a quantity that the source does not
+# determine is the same discipline the paper is arguing for.
 METAS = [
-    ("Schwengber 2026 (NSCLC, 7 studies)", 0.86, 0.72, 1.01, 3337),
-    ("Wu 2026 (six agents, 22 tumour types)", 1.19, 0.97, 1.47, 1084),
+    ("Schwengber 2026 (NSCLC)", 0.86, 0.72, 1.01, 3337),
+    ("Wu 2026 (six agents, 22 tumour types)", 1.19, 0.97, 1.47, None),
 ]
 ALPHA, POWER = 0.05, 0.80
 
@@ -175,21 +189,26 @@ def figures():
     for name, hr, lo, hi, n in METAS:
         se = (np.log(hi) - np.log(lo)) / (2.0 * za)
         mde = float(np.exp((za + zb) * se))
-        need = int(round(n * (np.log(mde) / np.log(TARGET_HR)) ** 2))
+        scale = (np.log(mde) / np.log(TARGET_HR)) ** 2
+        known = n is not None
         pooled.append({
             "name": name, "hr": hr, "lo": lo, "hi": hi, "patients": n,
             "se_log_hr": float(se), "mde": mde,
             "in_reach": float(np.mean(predicted >= mde)),
-            "needed": need,
-            "needed_at_upper": int(round(n * (np.log(mde) / np.log(phi)) ** 2)),
-            "shortfall": need / n,
-            "curve": [(h, int(round(n * (np.log(mde) / np.log(h)) ** 2)))
-                      for h in TARGETS],
+            "needed": int(round(n * scale)) if known else None,
+            "needed_at_upper": (int(round(n * (np.log(mde) / np.log(phi)) ** 2))
+                                if known else None),
+            "shortfall": (n * scale) / n if known else None,
+            "curve": ([(h, int(round(n * (np.log(mde) / np.log(h)) ** 2)))
+                       for h in TARGETS] if known else None),
             # Whether the reported interval itself already excludes the
             # target. This is a different question from what the study
             # was powered to detect, and conflating the two was the
             # error this column exists to prevent.
             "interval_excludes_target": hi < TARGET_HR,
+            # Whether the source reports a denominator for its OS
+            # estimate at all. Where it does not, no N* is given.
+            "os_denominator_reported": known,
         })
 
     q3w = [r for r in rows if r["regimen"] == "20 mg q3w"][0]
@@ -206,11 +225,28 @@ def figures():
 
     central_ratio = occ_central(240, 14) / occ_central(20, 14)
 
+    # The occupancy ceiling cancels exactly from the ratio, so the
+    # hazard mapping is invariant to it even though absolute occupancy
+    # is not. Computed rather than asserted: the phase I plateau of
+    # 0.72 is not a maximum, and the peak was 0.85, so it matters that
+    # the choice does not drive the result.
+    def ratio_at(rmax):
+        def o(dose, tau):
+            c = dose / (CL_MEDIAN * tau)
+            return rmax * c / (EC50_MEDIAN + c)
+        return o(240, 14) / o(20, 14)
+
+    ceiling_check = [(rm, float(ratio_at(rm))) for rm in (0.60, 0.72, 0.85, 1.00)]
+
     return {
         "draws": N,
         "rows": rows,
         "target_hr": TARGET_HR,
         "central_ratio": float(central_ratio),
+        "ceiling_check": ceiling_check,
+        "occ_at_085": {r["regimen"]: float(0.85 * (r["c_avg"])
+                                           / (EC50_MEDIAN + r["c_avg"]))
+                       for r in rows},
         "beta_series": [(b, float(central_ratio ** b)) for b in BETAS],
         "span_fold": std["c_avg"] / first["c_avg"],
         "pair_fold": std["c_avg"] / low["c_avg"],
@@ -250,20 +286,31 @@ def main():
     print("  %.4f  (%.4f - %.4f)"
           % (f["predicted_hr"], f["predicted_lo"], f["predicted_hi"]))
     print()
+    print("Occupancy ceiling cancels from the hazard ratio")
+    for rm, r in f["ceiling_check"]:
+        print("  Rmax %.2f -> ratio %.6f" % (rm, r))
+
+    print()
     print("What each pooled estimate could have detected")
     for p in f["pooled"]:
         print()
         print("  %s" % p["name"])
-        print("    reported HR %.2f (%.2f - %.2f), %s patients"
-              % (p["hr"], p["lo"], p["hi"], f"{p['patients']:,}"))
+        print("    reported HR %.2f (%.2f - %.2f)%s"
+              % (p["hr"], p["lo"], p["hi"],
+                 ", %s patients" % f"{p['patients']:,}"
+                 if p["os_denominator_reported"] else ""))
         print("    standard error of log HR                : %.5f" % p["se_log_hr"])
         print("    smallest HR detectable at 80%% power     : %.3f" % p["mde"])
         print("    share of the prediction within reach    : %.6f" % p["in_reach"])
-        print("    patients needed at the predicted median : %s" % f"{p['needed']:,}")
-        print("    patients needed at the upper bound      : %s"
-              % f"{p['needed_at_upper']:,}")
-        print("    shortfall against what was pooled       : %.0f-fold"
-              % p["shortfall"])
+        if p["os_denominator_reported"]:
+            print("    OS denominator reported                 : %s patients"
+                  % f"{p['patients']:,}")
+            print("    patients needed at HR %.3f            : %s"
+                  % (TARGET_HR, f"{p['needed']:,}"))
+            print("    shortfall against what was pooled       : %.0f-fold"
+                  % p["shortfall"])
+        else:
+            print("    OS denominator reported                 : no -- N* not estimable")
 
 
 if __name__ == "__main__":
@@ -328,7 +375,8 @@ def make_figures(outdir="."):
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200)
     h = np.linspace(1.004, 1.40, 500)
     colours = [TEAL, "#B07A2A"]
-    for (p, col) in zip(f["pooled"], colours):
+    for (p, col) in zip([x for x in f["pooled"]
+                         if x["os_denominator_reported"]], colours):
         short = p["name"].split(" (")[0]
         ax.plot(h, p["patients"] * ((np.log(p["mde"]) / np.log(h)) ** 2),
                 color=col, lw=1.6, label=short, zorder=3)
