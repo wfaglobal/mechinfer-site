@@ -476,6 +476,25 @@ footer .f-nav a { color: var(--ink-soft); }
   .nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.35rem; }
   .nav a.page { font-size: 0.72rem; }
 }
+
+/* Mobile-only pointer to the research note. The desktop nav already
+   carries Research; on a phone that link is hidden, so this stands in
+   for it rather than taking room in the bar. Hidden by default so the
+   desktop page is untouched. */
+.rline { display: none; }
+@media (max-width: 62rem) {
+  .rline { display: block; border-bottom: 1px solid var(--rule); }
+  .rline .wrap { padding-block: 0.7rem; font-size: 0.84rem; line-height: 1.45; }
+  .rline b {
+    display: block; font-size: 0.6rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--teal); font-weight: 600;
+    margin-bottom: 0.15rem;
+  }
+  .rline a {
+    color: var(--ink-soft); text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+  }
+}
 </style>
 
 <!--mi-furniture-css-->
@@ -563,6 +582,8 @@ footer .f-nav a { color: var(--ink-soft); }
 </header>
 
 <main id="top">
+
+  <div class="rline"><div class="wrap"><b>Research note</b><a href="/research/">What the reduced-dose immunotherapy evidence can and cannot settle</a></div></div>
 
   <div class="hero">
     <div class="wrap">
