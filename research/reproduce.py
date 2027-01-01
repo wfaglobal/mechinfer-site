@@ -231,13 +231,25 @@ def figures():
     # is not. Computed rather than asserted: the phase I plateau of
     # 0.72 is not a maximum, and the peak was 0.85, so it matters that
     # the choice does not drive the result.
-    def ratio_at(rmax):
-        def o(dose, tau):
-            c = dose / (CL_MEDIAN * tau)
-            return rmax * c / (EC50_MEDIAN + c)
-        return o(240, 14) / o(20, 14)
+    def ratio_at(median_ceiling):
+        """
+        The occupancy ratio, draw by draw, at a given ceiling.
 
-    ceiling_check = [(rm, float(ratio_at(rm))) for rm in (0.60, 0.72, 0.85, 1.00)]
+        Reported per draw rather than as a ratio of medians: the
+        ceiling cancels exactly inside each draw, whereas the ratio of
+        marginal medians shifts slightly because a median of ratios is
+        not a ratio of medians.
+        """
+        rmax = logit_normal(median_ceiling, RO_MAX_SPREAD, SEED + 2)
+        def o(dose, tau):
+            c = dose / (cl * tau)
+            return rmax * c / (ec50 + c)
+        r = o(240, 14) / o(20, 14)
+        lo_m, hi_m = np.median(o(20, 14)), np.median(o(240, 14))
+        return (float(np.median(r)), float(r.min()), float(r.max()),
+                float(hi_m / lo_m))
+
+    ceiling_check = [(rm,) + ratio_at(rm) for rm in (0.60, 0.72, 0.85, 0.95)]
 
     def occ_at_ceiling(cl_draws, ec50_draws, median_ceiling):
         """
@@ -302,9 +314,12 @@ def main():
     print("  %.4f  (%.4f - %.4f)"
           % (f["predicted_hr"], f["predicted_lo"], f["predicted_hi"]))
     print()
-    print("Occupancy ceiling cancels from the hazard ratio")
-    for rm, r in f["ceiling_check"]:
-        print("  Rmax %.2f -> ratio %.6f" % (rm, r))
+    print("Occupancy ceiling cancels within each draw")
+    print("  %-7s %-16s %-14s %-14s %s"
+          % ("ceiling", "per-draw median", "min", "max", "ratio of medians"))
+    for rm, med, lo, hi, rom in f["ceiling_check"]:
+        print("  %-7.2f %-16.10f %-14.10f %-14.10f %.6f"
+              % (rm, med, lo, hi, rom))
 
     print()
     print("What each pooled estimate could have detected")
