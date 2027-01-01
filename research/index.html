@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0D1B3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://mechinfer.com/research/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MechInfer">
+<meta property="og:title" content="What the evidence on reduced-dose checkpoint inhibition can and cannot settle">
+<meta property="og:url" content="https://mechinfer.com/research/">
+<meta property="og:description" content="Receptor occupancy cannot identify dose, and the pooled evidence could not have detected the difference the saturation argument predicts. Every figure is reproducible from published inputs.">
+<meta name="twitter:card" content="summary_large_image">
+<title>MechInfer &mdash; research</title>
+<meta name="description" content="Receptor occupancy cannot identify dose, and the pooled reduced-dose evidence could not have detected the effect the saturation argument predicts. With a runnable reproduction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+
+<style>
+:root {
+  --ink: #15202E; --ink-soft: #4A586B; --ink-faint: #8694A7;
+  --paper: #FBFBFA; --panel: #F2F3F2; --card: #FFFFFF; --rule: #DDE0E2;
+  --navy: #0D1B3E; --teal: #2E7D82; --teal-soft: #E7F0F0;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #E6EAEF; --ink-soft: #A5B2C2; --ink-faint: #6D7C8E;
+    --paper: #0E1620; --panel: #121C27; --card: #16202C; --rule: #26323F;
+    --navy: #C9D6EA; --teal: #67B3B6; --teal-soft: #15282B;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6.5rem; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body);
+  font-size: 17px; line-height: 1.65; margin: 0;
+}
+a { color: inherit; }
+.wrap {
+  max-width: 76rem; margin: 0 auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2rem; min-height: 5.5rem;
+}
+.mark { display: flex; align-items: center; gap: 1rem; text-decoration: none; }
+.mark svg { flex: none; }
+.mark-type b {
+  font-family: var(--display); font-weight: 400; font-size: 2.1rem;
+  letter-spacing: -0.01em; color: var(--navy);
+}
+.mark-type b i { font-style: normal; color: var(--teal); }
+.nav { display: flex; align-items: center; gap: 2rem; }
+.nav a { text-decoration: none; font-size: 0.9rem; font-weight: 500; color: var(--ink-soft); }
+.nav a:hover { color: var(--teal); }
+@media (max-width: 62rem) { .nav { gap: 1.1rem; } }
+
+/* ---- the paper ---- */
+.paper { max-width: 44rem; margin: 0 auto; padding: 4.5rem 0 2rem; }
+.kicker {
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--teal); font-weight: 600; margin: 0 0 1.4rem;
+}
+h1 {
+  font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 2.9rem);
+  line-height: 1.17; letter-spacing: -0.015em; margin: 0 0 1.5rem; color: var(--navy);
+}
+.standfirst {
+  font-size: 1.16rem; line-height: 1.6; color: var(--ink-soft);
+  margin: 0 0 2rem; font-family: var(--display);
+}
+.byline {
+  font-size: 0.85rem; color: var(--ink-faint); border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule); padding: 0.9rem 0; margin: 0 0 3rem;
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem;
+}
+h2 {
+  font-family: var(--display); font-weight: 500; font-size: 1.5rem;
+  letter-spacing: -0.01em; margin: 3.4rem 0 1rem; color: var(--navy);
+}
+h3 {
+  font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-faint); font-weight: 600; margin: 2.4rem 0 0.7rem;
+}
+p { margin: 0 0 1.25rem; }
+blockquote {
+  margin: 1.8rem 0; padding: 0 0 0 1.4rem; border-left: 2px solid var(--teal);
+  font-family: var(--display); font-size: 1.05rem; color: var(--ink-soft);
+}
+blockquote p:last-child { margin-bottom: 0; }
+.finding {
+  background: var(--panel); border-left: 3px solid var(--navy);
+  padding: 1.5rem 1.6rem; margin: 2rem 0;
+}
+.finding p { margin: 0; }
+.finding .lab {
+  display: block; font-size: 0.7rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--teal); font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.6rem 0 0.6rem; font-size: 0.88rem; }
+caption {
+  caption-side: bottom; text-align: left; font-size: 0.8rem;
+  color: var(--ink-faint); padding-top: 0.9rem; line-height: 1.5;
+}
+th, td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--rule); text-align: left; }
+thead th {
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-faint); font-weight: 600; border-bottom: 1px solid var(--ink-faint);
+  vertical-align: bottom;
+}
+tbody th { font-weight: 500; white-space: nowrap; }
+td.n { font-family: var(--data); text-align: right; white-space: nowrap; }
+td.ci { font-family: var(--data); color: var(--ink-faint); font-size: 0.82rem; white-space: nowrap; }
+tr.std th, tr.std td { background: var(--teal-soft); }
+.tablewrap { overflow-x: auto; }
+code {
+  font-family: var(--data); font-size: 0.88em;
+  background: var(--panel); padding: 0.12em 0.38em;
+}
+.runbox {
+  border: 1px solid var(--rule); background: var(--card);
+  padding: 1.5rem 1.6rem; margin: 2rem 0;
+}
+.runbox h3 { margin-top: 0; }
+.runbox p:last-child { margin-bottom: 0; }
+.runbox a.dl {
+  font-family: var(--data); font-size: 0.85rem; color: var(--teal);
+  font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--teal);
+}
+ol.refs { list-style: none; counter-reset: r; padding: 0; margin: 1.5rem 0 0; }
+ol.refs li {
+  counter-increment: r; position: relative; padding-left: 2.3rem;
+  margin-bottom: 1.15rem; font-size: 0.86rem; line-height: 1.55;
+}
+ol.refs li::before {
+  content: counter(r) "."; position: absolute; left: 0; top: 0;
+  font-family: var(--data); color: var(--ink-faint); font-size: 0.8rem;
+}
+ol.refs .au { color: var(--ink-soft); }
+ol.refs .ti { display: block; margin: 0.15rem 0; }
+ol.refs a { color: var(--teal); text-decoration: none; }
+ol.refs .pmid { color: var(--ink-faint); font-family: var(--data); font-size: 0.78rem; }
+sup.c { font-family: var(--data); font-size: 0.68rem; color: var(--teal); }
+sup.c a { text-decoration: none; }
+footer {
+  border-top: 1px solid var(--rule); margin-top: 4.5rem;
+  padding: 2.2rem 0 3rem; font-size: 0.82rem; color: var(--ink-faint);
+}
+footer .wrap { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; justify-content: space-between; }
+footer a { color: var(--ink-soft); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="MechInfer home">
+      <svg width="80" height="58" viewBox="0 0 68 64" aria-hidden="true">
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--navy)">
+          <path d="M10 32 H58" stroke-width="1.6" opacity="0.5"/>
+          <line x1="10" y1="24" x2="10" y2="40" stroke-width="2.4"/>
+          <line x1="6" y1="24" x2="14" y2="24" stroke-width="2.2"/>
+          <line x1="6" y1="40" x2="14" y2="40" stroke-width="2.2"/>
+        </g>
+        <g stroke="currentColor" fill="none" stroke-linecap="round" style="color:var(--teal)">
+          <line x1="34" y1="16" x2="34" y2="48" stroke-width="2.4"/>
+          <line x1="30" y1="16" x2="38" y2="16" stroke-width="2.2"/>
+          <line x1="30" y1="48" x2="38" y2="48" stroke-width="2.2"/>
+          <g opacity="0.75">
+            <line x1="58" y1="10" x2="58" y2="54" stroke-width="2.4"/>
+            <line x1="54" y1="10" x2="62" y2="10" stroke-width="2.2"/>
+            <line x1="54" y1="54" x2="62" y2="54" stroke-width="2.2"/>
+          </g>
+        </g>
+        <g fill="currentColor" style="color:var(--navy)">
+          <circle cx="10" cy="32" r="3.4"/><circle cx="34" cy="32" r="3.4"/><circle cx="58" cy="32" r="3.4"/>
+        </g>
+      </svg>
+      <span class="mark-type"><b>Mech<i>Infer</i></b></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/approach/">Approach</a>
+      <a href="/bio/">Bio</a>
+      <a href="/tech/">Tech</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<article class="paper">
+
+<p class="kicker">Research note &middot; Life Sciences</p>
+
+<h1>What the evidence on reduced-dose checkpoint inhibition can and cannot settle</h1>
+
+<p class="standfirst">Receptor occupancy is being used to argue that a
+twelfth of the approved nivolumab dose is enough. Occupancy cannot carry
+that argument, because it barely moves across the range in dispute. And
+the pooled clinical evidence could not have detected the difference the
+argument predicts, by a factor of about 277. Neither point
+depends on the other, and both can be checked by running the script
+below.</p>
+
+<p class="byline">
+  <span>Ravi S. Bhagavatula, PhD, CFA &middot; MechInfer</span>
+  <span>Posted 1 January 2027</span>
+  <span>No patient-level data were used</span>
+</p>
+
+<h2>The claim in dispute</h2>
+
+<p>Nivolumab is approved at 240&nbsp;mg every two weeks. A body of work
+from Tata Memorial Hospital has tested far less: 20&nbsp;mg every three
+weeks alongside metronomic chemotherapy in head and neck cancer,<sup
+class="c"><a href="#patil2023">5</a></sup> and, in the DELII trial,
+20&nbsp;mg every two weeks against chemotherapy in relapsed or
+refractory solid tumours.<sup class="c"><a href="#noronha2026">1</a></sup>
+These are serious trials answering a real problem: at standard dose the
+drug is out of reach for most patients who could benefit.</p>
+
+<p>The pharmacological case made for the low dose is an occupancy
+argument. In a recent commentary, three of the DELII authors put it
+this way:<sup class="c"><a href="#limaye2026">7</a></sup></p>
+
+<blockquote>
+<p>&ldquo;Near-complete PD-1 receptor occupancy on circulating T cells
+is achieved at doses far below those currently approved&rdquo;, and
+exposure&ndash;response relationships &ldquo;plateau once a minimal
+effective threshold is met&rdquo;.</p>
+</blockquote>
+
+<p>The same commentary cites about 1.2&nbsp;&micro;g/mL as the
+concentration required for efficacy against about 33.7&nbsp;&micro;g/mL
+at standard dosing &mdash; &ldquo;a more than 28-fold excess&rdquo;
+&mdash; and describes DELII as showing that PD-1 saturation at
+ultra-low doses is sufficient to generate durable antitumour immunity.</p>
+
+<p>This note examines that inference. It does not dispute the trial
+results, which we take as reported.</p>
+
+<h2>What DELII established, and what it did not</h2>
+
+<p>DELII randomised 500 patients to 20&nbsp;mg nivolumab every two weeks
+or to standard chemotherapy &mdash; docetaxel or paclitaxel by tumour
+type &mdash; and found median overall survival of 5.88 against 4.70
+months, a hazard ratio of 0.80 (95% CI 0.66 to 0.97, <i>P</i>&nbsp;=&nbsp;.022),
+with fewer grade&nbsp;3 or higher treatment-related adverse events
+(42.5% against 60.8%).<sup class="c"><a href="#noronha2026">1</a></sup>
+That is a positive superiority trial and it supports a clear
+conclusion: in this population, ultra-low-dose nivolumab is better than
+chemotherapy.</p>
+
+<p>It does not establish that the ultra-low dose is <i>sufficient</i>,
+because no standard-dose arm was run. The comparison that would settle
+sufficiency was not made. This is not a criticism of the trial, which
+never claimed otherwise; it is a limit on what the result can be
+carried to mean. The commentary quoted above does not note it.</p>
+
+<div class="finding">
+  <span class="lab">The question this leaves</span>
+  <p>A trial against chemotherapy can show that a low dose works. Only
+  a trial against the standard dose, or evidence that stands in for
+  one, can show that nothing was given up. The occupancy argument is
+  being asked to stand in for one.</p>
+</div>
+
+<h2>Finding 1 &mdash; occupancy cannot identify the dose</h2>
+
+<p>The occupancy argument is self-limiting, and the reason is the shape
+of the binding curve it rests on. Saturable binding means occupancy
+stops responding to concentration well before the top of the dose
+range. That is what makes the low dose plausible. It is also what makes
+occupancy useless for telling the doses apart.</p>
+
+<p>The table gives average steady-state exposure and the occupancy it
+implies, for a one-compartment system at the clearance the regulator
+and the published population analysis agree
+on.<sup class="c"><a href="#fda2014">10</a></sup><sup class="c"><a href="#bajaj2017">6</a></sup>
+Intervals are 95% and carry the stated uncertainty in clearance, in the
+half-maximal concentration, and in the measured occupancy ceiling.</p>
+
+<div class="tablewrap">
+<table>
+<caption>Table 1. Exposure and occupancy by regimen. The approved
+regimen is shaded. Across an 18-fold difference in exposure
+between 20&nbsp;mg every three weeks and the approved regimen,
+occupancy differs by 0.022 &mdash; about 2.2 percentage
+points. Monte Carlo, 200,000 draws.</caption>
+<thead>
+<tr><th scope="col">Regimen</th>
+    <th scope="col" colspan="2">Exposure, &micro;g/mL</th>
+    <th scope="col" colspan="2">Occupancy</th></tr>
+<tr><th scope="col"></th><th scope="col">median</th><th scope="col">95%</th>
+    <th scope="col">median</th><th scope="col">95%</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">1 mg q3w</th><td class="n">0.21</td><td class="ci">0.08&ndash;0.52</td><td class="n">0.47</td><td class="ci">0.20&ndash;0.71</td></tr>
+<tr><th scope="row">5 mg q3w</th><td class="n">1.04</td><td class="ci">0.42&ndash;2.62</td><td class="n">0.64</td><td class="ci">0.42&ndash;0.80</td></tr>
+<tr><th scope="row">20 mg q3w</th><td class="n">4.18</td><td class="ci">1.67&ndash;10.47</td><td class="n">0.70</td><td class="ci">0.50&ndash;0.84</td></tr>
+<tr><th scope="row">80 mg q3w</th><td class="n">16.71</td><td class="ci">6.67&ndash;41.90</td><td class="n">0.71</td><td class="ci">0.51&ndash;0.85</td></tr>
+<tr><th scope="row">20 mg q2w</th><td class="n">6.27</td><td class="ci">2.50&ndash;15.71</td><td class="n">0.70</td><td class="ci">0.50&ndash;0.85</td></tr>
+<tr class="std"><th scope="row">240 mg q2w</th><td class="n">75.20</td><td class="ci">30.02&ndash;188.54</td><td class="n">0.72</td><td class="ci">0.52&ndash;0.86</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Exposure rises roughly two orders of magnitude across this range.
+Occupancy moves by 2.2 percentage points. A measurement of
+occupancy, however precise, therefore cannot tell you which dose
+produced it &mdash; the quantity is not identifiable from the
+observation. This is not a limitation of any particular assay; it is a
+property of the curve.</p>
+
+<p>The clinical literature says the same thing in measured form. The
+original phase&nbsp;I study reported a sustained mean occupancy of 70%
+of PD-1 molecules on circulating T cells two months after infusion
+&mdash; in the authors&rsquo; words, <i>regardless of
+dose</i>&nbsp;&mdash; across 0.3 to 10&nbsp;mg/kg, a
+33-fold range.<sup class="c"><a href="#brahmer2010">4</a></sup></p>
+
+<div class="finding">
+  <span class="lab">Finding 1</span>
+  <p>Receptor occupancy is consistent with the low dose and with the
+  approved dose alike. It cannot discriminate between them, so it
+  cannot be the evidence that nothing is lost by reducing the dose. An
+  argument that the plateau has been reached is an argument that the
+  measurement has stopped being informative.</p>
+</div>
+
+<h2>Finding 2 &mdash; the pooled evidence could not have detected the difference</h2>
+
+<p>Suppose the occupancy difference is real and matters. How large an
+effect would it produce, and could the published comparisons have seen
+it?</p>
+
+<p>To answer the first part we need a link from occupancy to hazard,
+and none is established. We use the most generous one available:
+hazard scales inversely with occupancy achieved, raised to an unknown
+power drawn across roughly sixteen-fold either side of strict
+proportionality. This is far more favourable to the dose-matters
+position than any published exposure&ndash;response analysis supports.
+It yields a predicted hazard ratio for 20&nbsp;mg against 240&nbsp;mg,
+both fortnightly, of 1.015 (95% credible interval 1.002 to
+1.126).</p>
+
+<p>For the second part we take the reported interval of each pooled
+reduced-against-standard-dose estimate, recover its standard error, and
+ask what the smallest hazard ratio it could have detected at 80% power
+was.</p>
+
+<div class="tablewrap">
+<table>
+<caption>Table 2. What each pooled estimate could have detected. The
+rightmost column is how many patients would be needed to detect the
+predicted hazard ratio of 1.015 at 80% power, holding precision per
+patient fixed.</caption>
+<thead>
+<tr><th scope="col">Pooled estimate</th><th scope="col">Patients</th>
+    <th scope="col" colspan="2">Reported HR</th>
+    <th scope="col">Detectable HR</th><th scope="col">Patients needed</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Schwengber 2026 (NSCLC, 7 studies)</th><td class="n">3,337</td><td class="n">0.86</td><td class="ci">0.72&ndash;1.01</td><td class="n">1.27</td><td class="n">924,505</td></tr>
+<tr><th scope="row">Wu 2026 (six agents, 22 tumour types)</th><td class="n">1,084</td><td class="n">1.19</td><td class="ci">0.97&ndash;1.47</td><td class="n">1.35</td><td class="n">453,093</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The larger and better-designed of the two is the
+non&ndash;small-cell lung cancer analysis, which makes the comparison
+that matters &mdash; reduced against standard dose rather than against
+chemotherapy &mdash; reconstructs pseudo-individual patient data from
+published curves, and reports a pooled overall-survival hazard ratio of
+0.86 (95% CI 0.72 to 1.01) with low heterogeneity.<sup class="c"><a href="#schwengber2026">2</a></sup>
+Its authors describe their findings as hypothesis-generating and call
+for prospective randomised testing. On our figures the smallest effect
+it could have detected is a hazard ratio of 1.27. The mechanism
+predicts 1.015.</p>
+
+<div class="finding">
+  <span class="lab">Finding 2</span>
+  <p>Detecting the effect the saturation argument predicts would take
+  on the order of 924,505 patients. The largest pooled comparison
+  has 3,337. The absence of a detected difference between
+  reduced and standard dose is therefore uninformative about whether
+  one exists: these studies were never in a position to find it. That
+  cuts both ways &mdash; it is not evidence that the doses differ
+  either.</p>
+</div>
+
+<p>What the intervals do permit is worth stating plainly. Neither
+excludes a hazard ratio above 1. The lung-cancer analysis is
+consistent with anything up to 1.01, and the broader
+one<sup class="c"><a href="#wu2026">3</a></sup> with up to 1.47 &mdash;
+a 47% increase in hazard from reducing the dose remains compatible with
+the data. Equivalence has not been shown; it has not been tested at a
+resolution that could show it.</p>
+
+<h2>What this does not establish</h2>
+
+<p>Several things, and they bound the conclusion rather than
+decorate it.</p>
+
+<p>The exposure step treats clearance as constant. The published
+population analysis finds nivolumab pharmacokinetics linear but with a
+<i>time-varying</i> clearance,<sup class="c"><a href="#bajaj2017">6</a></sup>
+so a constant-clearance steady state is an approximation. Its size is
+visible in our own check: against the regulator&rsquo;s simulated
+exposure for the approved regimen, this calculation comes out at a
+ratio of 0.80, about a fifth low. That is an argument for treating
+the exposure column as indicative, not exact. It does not touch
+Finding&nbsp;1, which depends on the <i>shape</i> of the curve rather
+than its calibration, and it does not touch Finding&nbsp;2, which
+depends on the reported intervals.</p>
+
+<p>Occupancy here is peripheral occupancy on circulating T cells,
+because that is what has been measured. Occupancy in the tumour
+microenvironment may behave differently and is the quantity that
+matters. The occupancy required for effect has never been measured at
+all; we carry it as an explicitly wide unknown, which is why the final
+column of the underlying run is a probability rather than a verdict.</p>
+
+<p>The link from occupancy to hazard is assumed, not established. We
+have made it generous on purpose, so that the conclusion survives a
+reader who thinks dose matters more than we do. A reader who rejects
+the link entirely should note that the detectability threshold in
+Table&nbsp;2 does not depend on it: that column is a property of the
+published intervals alone, and any predicted effect smaller than
+1.27 was out of reach whatever produced it.</p>
+
+<p>The pooled analyses are of retrospective, non-randomised cohorts,
+as their authors say. Confounding by indication runs in the direction
+of making reduced dosing look better than it is, since patients given
+less are often those judged less able to tolerate more &mdash; or, in
+other series, those doing well. We have not attempted to correct for
+it.</p>
+
+<p>Finally, a correspondence exchange on the statistical and
+methodological evaluation of ultra-low-dose nivolumab has been
+published in the same
+journal,<sup class="c"><a href="#li2026">8</a></sup> with a reply from
+the trial&rsquo;s authors.<sup class="c"><a href="#prabhash2026">9</a></sup>
+We have not been able to read either. Readers should consult them
+before treating anything here as the first statement of the point.</p>
+
+<h2>Why this was published as a refusal</h2>
+
+<p>These two findings came out of an assessment engine that is required
+to return &ldquo;not estimable&rdquo; when a quantity cannot be
+recovered from the data offered, rather than returning a number with a
+wide interval. Asked whether the low dose is adequate, it declined, and
+named the reason: occupancy does not identify dose. The detectability
+calculation is the same discipline applied to the clinical literature
+&mdash; asking what a reported interval was capable of detecting
+before asking what it found.</p>
+
+<p>We think the refusal is the useful output here. A number would have
+implied the question had been answered.</p>
+
+<div class="runbox">
+<h3>Check this</h3>
+<p>Every figure above is produced by one script, which imports no
+MechInfer code and depends on nothing but NumPy. It states each
+published input with its source, and runs in under a second.</p>
+<p><a class="dl" href="/research/reproduce.py" download>reproduce.py</a></p>
+<p>The page you are reading takes its numbers from that script at build
+time, so the two cannot disagree. Figures are Monte Carlo estimates at
+200,000 draws; what carries the argument is the order of magnitude,
+not the last digit. Corrections are welcome at
+<a href="mailto:ravi@wfaglobal.com">ravi@wfaglobal.com</a>.</p>
+</div>
+
+<h2>References</h2>
+
+<ol class="refs">
+<li id="noronha2026"><span class="au">Noronha V, Patil VM, Menon NN, Shah MJ, Ostwal VS, Ramaswamy A, Bhargava PG, Shah S, Nawale KP, Shetake A, Mathrudev V, Sahu L, Mehta S, Deshmukh C, Gaikwad S, Chavan S, Narayan R, Ingale R, Dhumal SB, Kumar RK, Pai T, Purandare NC, Janu A, Chakrabarty N, Sahu A, Haria P, Vaidyanathan A, Trikha M, Gedela S, Banavali SD, Badwe RA, Prabhash K.</span> <span class="ti">Efficacy and Safety of Ultra-Low-Dose Immunotherapy in Relapsed Refractory Solid Tumors: Phase III Superiority Randomized Trial (DELII).</span> <a href="https://doi.org/10.1200/JCO-25-01546">J Clin Oncol. 2026;44(12):1083&amp;ndash;1097.</a> <span class="pmid">PMID 41604598</span></li>
+<li id="schwengber2026"><span class="au">Schwengber WK, Michelon IF, Chung K, Hoyek C, da Silva LFL, Pereira RA, Tumelero M, Lenz G, Batalini F, Hazim AZ, Lopes GL Jr, Ernani V.</span> <span class="ti">Low- Versus Standard-Dose Anti&ndash;PD-1 Immunotherapy for Non&ndash;Small Cell Lung Cancer: A Systematic Review and Reconstructed Pseudo-Individual Patient Data Meta-Analysis.</span> <a href="https://doi.org/10.1200/GO-26-00587">JCO Glob Oncol. 2026;12(12):e2600587.</a> <span class="pmid">PMID 43159640</span></li>
+<li id="wu2026"><span class="au">Wu Y, Qin J, Jin X, Qian Y.</span> <span class="ti">Comparative efficacy and safety of low dose vs. standard-dose immune checkpoint inhibitors: A systematic review and meta-analysis.</span> <a href="https://doi.org/10.1016/j.isci.2026.117685">iScience. 2026;29(11):117685.</a> <span class="pmid">PMID 42960237</span></li>
+<li id="brahmer2010"><span class="au">Brahmer JR, Drake CG, Wollner I, Powderly JD, Picus J, Sharfman WH, Stankevich E, Pons A, Salay TM, McMiller TL, Gilson MM, Wang C, Selby M, Taube JM, Anders R, Chen L, Korman AJ, Pardoll DM, Lowy I, Topalian SL.</span> <span class="ti">Phase I study of single-agent anti-programmed death-1 (MDX-1106) in refractory solid tumors: safety, clinical activity, pharmacodynamics, and immunologic correlates.</span> <a href="https://doi.org/10.1200/JCO.2009.26.7609">J Clin Oncol. 2010;28(19):3167&amp;ndash;3175.</a> <span class="pmid">PMID 20516446</span></li>
+<li id="patil2023"><span class="au">Patil VM, Noronha V, Menon N, Rai R, Bhattacharjee A, Singh A, Nawale K, Jogdhankar S, Tambe R, Dhumal S, Sawant R, Alone M, Karla D, Peelay Z, Pathak S, Balaji A, Kumar S, Purandare N, Agarwal A, Puranik A, Mahajan A, Janu A, Kumar Singh G, Mittal N, Yadav S, Banavali S, Prabhash K.</span> <span class="ti">Low-Dose Immunotherapy in Head and Neck Cancer: A Randomized Study.</span> <a href="https://doi.org/10.1200/JCO.22.01015">J Clin Oncol. 2023;41(2):222&amp;ndash;232.</a> <span class="pmid">PMID 36265101</span></li>
+<li id="bajaj2017"><span class="au">Bajaj G, Wang X, Agrawal S, Gupta M, Roy A, Feng Y.</span> <span class="ti">Model-Based Population Pharmacokinetic Analysis of Nivolumab in Patients With Solid Tumors.</span> <a href="https://doi.org/10.1002/psp4.12143">CPT Pharmacometrics Syst Pharmacol. 2017;6(1):58&amp;ndash;66.</a> <span class="pmid">PMID 28019091</span></li>
+<li id="limaye2026"><span class="au">Limaye S, Noronha V, Prabhash K.</span> <span class="ti">Evidence for Dose Optimization of Immune Checkpoint Inhibitors.</span> <a href="https://doi.org/10.36401/JIPO-26-X7">J Immunother Precis Oncol. 2026;9(4):252&amp;ndash;253.</a></li>
+<li id="li2026"><span class="au">Li QL, Shao Z, Xu XL, Mao WM.</span> <span class="ti">Statistical and Methodological Considerations in the Evaluation of Ultra-Low-Dose Nivolumab.</span> <a href="https://doi.org/10.1200/JCO-26-00565">J Clin Oncol. 2026;44(32):3174&amp;ndash;3175.</a> <span class="pmid">PMID 42536990</span></li>
+<li id="prabhash2026"><span class="au">Prabhash K, Noronha V, Pawar A, Shetake A, Badwe RA.</span> <span class="ti">Reply to: Statistical and Methodological Considerations in the Evaluation of Ultra-Low-Dose Nivolumab.</span> <a href="https://doi.org/10.1200/JCO-26-01376">J Clin Oncol. 2026;44(32):3175&amp;ndash;3176.</a> <span class="pmid">PMID 42536983</span></li>
+<li id="fda2014"><span class="au">Center for Drug Evaluation and Research, US Food and Drug Administration.</span> <span class="ti">Clinical Pharmacology and Biopharmaceutics Review(s), BLA 125554 (Opdivo, nivolumab).</span> <a href="https://www.accessdata.fda.gov/drugsatfda_docs/nda/2014/125554orig1s000clinpharmr.pdf">Application 125554Orig1s000, 2014.</a></li>
+</ol>
+
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MechInfer &middot; mechanism-informed inference</span>
+    <span><a href="/bio/">Bio</a> &middot; <a href="/tech/">Tech</a> &middot; <a href="/approach/">Approach</a></span>
+    <span>Incubated by <a href="https://www.wfaglobal.com/">WFA Global Investments</a> &middot; &copy; 2027</span>
+  </div>
+</footer>
+
+</body>
+</html>
