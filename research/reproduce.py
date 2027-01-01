@@ -93,7 +93,8 @@ REGIMENS = [("1 mg q3w", 1, 21), ("5 mg q3w", 5, 21), ("20 mg q3w", 20, 21),
 # determine is the same discipline the paper is arguing for.
 METAS = [
     ("Schwengber 2026 (NSCLC)", 0.86, 0.72, 1.01, 3337),
-    ("Wu 2026 (six agents, 22 tumour types)", 1.19, 0.97, 1.47, None),
+    ("Wu 2026 (pooled overall survival, seven studies)",
+     1.19, 0.97, 1.47, None),
 ]
 ALPHA, POWER = 0.05, 0.80
 
@@ -238,15 +239,30 @@ def figures():
 
     ceiling_check = [(rm, float(ratio_at(rm))) for rm in (0.60, 0.72, 0.85, 1.00)]
 
+    def occ_at_ceiling(cl_draws, ec50_draws, median_ceiling):
+        """
+        Table 1's occupancy medians recomputed with a different ceiling.
+
+        The ceiling is redrawn at the new median on the same logit
+        spread and the same seed, and the same draws of clearance and
+        of the half-maximal concentration are reused, so the result is
+        a Monte Carlo median directly comparable with Table 1 rather
+        than a central-value calculation standing beside it.
+        """
+        rm = logit_normal(median_ceiling, RO_MAX_SPREAD, SEED + 2)
+        out = {}
+        for name, dose, tau in REGIMENS:
+            c = dose / (cl_draws * tau)
+            out[name] = float(np.median(rm * c / (ec50_draws + c)))
+        return out
+
     return {
         "draws": N,
         "rows": rows,
         "target_hr": TARGET_HR,
         "central_ratio": float(central_ratio),
         "ceiling_check": ceiling_check,
-        "occ_at_085": {r["regimen"]: float(0.85 * (r["c_avg"])
-                                           / (EC50_MEDIAN + r["c_avg"]))
-                       for r in rows},
+        "occ_at_085": occ_at_ceiling(cl, ec50, 0.85),
         "beta_series": [(b, float(central_ratio ** b)) for b in BETAS],
         "span_fold": std["c_avg"] / first["c_avg"],
         "pair_fold": std["c_avg"] / low["c_avg"],
